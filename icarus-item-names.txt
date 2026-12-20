@@ -1,0 +1,3226 @@
+RowName	DisplayName	Category
+Acidic_Glands	Acidic Glands	Resource
+Advanced_Alteration_Bench	Advanced Alteration Bench	Deployable
+Advanced_Aquarium	Advanced Aquarium	Deployable
+Advanced_Armor_Bench	Advanced Textiles Bench	Deployable
+Advanced_Cloth_Arms	Wayfarer Arms Armor	Armor
+Advanced_Cloth_Chest	Wayfarer Chest Armor	Armor
+Advanced_Cloth_Feet	Wayfarer Feet Armor	Armor
+Advanced_Cloth_Head	Wayfarer Head Armor	Armor
+Advanced_Cloth_Legs	Wayfarer Leg Armor	Armor
+Advanced_Exotic_Delivery_Interface	Advanced Orbital Exchange Interface	Deployable
+Advanced_Fishing_Trap	Advanced Fishing Trap	Deployable
+Advanced_Iron_Lure	Advanced Iron Lure	Attachment
+Advanced_Kitchen_Bench	Marble Kitchen Bench	Deployable
+Advanced_Kitchen_Corner_Bench	Marble Kitchen Corner Bench	Deployable
+Advanced_Kitchen_Sink	Marble Plumbed Sink	Deployable
+Advanced_Kitchen_Storage	Marble Kitchen Storage	Deployable
+Advanced_Leather	Cured Leather	Resource
+Advanced_Leather_Process	Curing Leather	Resource
+Agave	Agave	Food
+Agave_Syrup	Agave Syrup	Food
+AlienFossil_Conch	Decorative shell	Deployable
+AlienFossil_Pottery	Broken Pottery	Deployable
+Alloy_Armor_Arms	Bastion Armor Arms	Armor
+Alloy_Armor_Chest	Bastion Armor Chest	Armor
+Alloy_Armor_Feet	Bastion Armor Feet	Armor
+Alloy_Armor_Head	Bastion Head Armor	Armor
+Alloy_Armor_Legs	Bastion Armor Legs	Armor
+Alpha_Sandworm_Statue_Bronze	Bronze Alpha Sandworm Statue	Deployable
+AlphaWolf_Attachment_Melee	Black Wolf Wounding Attachment	Attachment
+Alphawolf_Head	Black Wolf Vestige	Animal
+Alphawolf_Trophy	Black Wolf Trophy	Animal
+Alteration_Bench	Alteration Bench	Deployable
+Aluminium	Aluminium Ingot	Resource
+Aluminium_Arrow	Aluminium Arrow	Ammo
+Aluminium_Screw	Aluminium Screw	Resource
+Ammo_AssaultRifle_Round	5.56mm Round	Ammo
+Ammo_AssaultRifle_Round_Armor_Piercing	5.56mm Armor Piercing Round	Ammo
+Ammo_AssaultRifle_Round_Cold_Steel	5.56mm Cold Steel Round	Ammo
+Ammo_AssaultRifle_Round_Explosive	5.56mm Explosive Round	Ammo
+Ammo_AssaultRifle_Round_Incendiary	5.56mm Incendiary Round	Ammo
+Ammo_AssaultRifle_Round_Iron_Wood	5.56mm Miasmic Round	Ammo
+Ammo_AssaultRifle_Round_Lithium	5.56mm Lithium Round	Ammo
+Ammo_AssaultRifle_Round_Obsidian	5.56mm Obsidian Round	Ammo
+Ammo_AssaultRifle_Round_Uranium	5.56mm Uranium Round	Ammo
+Ammo_AssaultRifle_Round_Workshop	5.56mm CHAC Round	Ammo
+Ammo_AssaultRifle_Round_Workshop_Bundle	5.56mm CHAC Ammo Box	Ammo
+Ammo_Casing	Ammo Casing	Resource
+Ammo_Crude	Crude Ammo	Ammo
+Ammo_EDS	Enzymatic Mutation Ammo	Ammo
+Ammo_Pistol_Round	9mm Round	Ammo
+Ammo_Pistol_Round_Armor_Piercing	9mm Armor Piercing Round	Ammo
+Ammo_Pistol_Round_Cold_Steel	9mm Cold Steel Round	Ammo
+Ammo_Pistol_Round_Explosive	9mm Explosive Round	Ammo
+Ammo_Pistol_Round_Incendiary	9mm Incendiary Round	Ammo
+Ammo_Pistol_Round_Iron_Wood	9mm Miasmic Round	Ammo
+Ammo_Pistol_Round_Lithium	9mm Lithium Round	Ammo
+Ammo_Pistol_Round_Obsidian	9mm Obsidian Round	Ammo
+Ammo_Pistol_Round_Uranium	9mm Uranium Round	Ammo
+Ammo_Pistol_Round_Workshop	9mm CHAC Ammo 	Ammo
+Ammo_Pistol_Round_Workshop_Bundle	9mm CHAC Ammo Box	Ammo
+Ammo_Rifle_Round	7.62mm Round	Ammo
+Ammo_Rifle_Round_Armor_Piercing	7.62mm Armor Piercing Round	Ammo
+Ammo_Rifle_Round_Cold_Steel	7.62mm Cold Steel Round	Ammo
+Ammo_Rifle_Round_Explosive	7.62mm Explosive Round	Ammo
+Ammo_Rifle_Round_Incendiary	7.62mm Incendiary Round	Ammo
+Ammo_Rifle_Round_Iron_Wood	7.62mm Miasmic Round	Ammo
+Ammo_Rifle_Round_Lithium	7.62mm Lithium Round	Ammo
+Ammo_Rifle_Round_Obsidian	7.62mm Obsidian Round	Ammo
+Ammo_Rifle_Round_Uranium	7.62mm Uranium Round	Ammo
+Ammo_Rifle_Round_Workshop	7.62mm CHAC Round	Ammo
+Ammo_Rifle_Round_Workshop_Bundle	7.62mm CHAC Ammo Box	Ammo
+Ammo_Shell_Buckshot	12-Gauge Buckshot Shell	Ammo
+Ammo_Shell_ColdSteel	12-Gauge Cold Steel Shell	Ammo
+Ammo_Shell_Explosive	12-Gauge Explosive Shell	Ammo
+Ammo_Shell_Ironwood	12-Gauge Miasmic Shell	Ammo
+Ammo_Shell_Lithium	12-Gauge Lithium Shell	Ammo
+Ammo_Shell_Obsidian	12-Gauge Obsidian Shell	Ammo
+Ammo_Shell_Slug	12-Gauge Slug	Ammo
+Ammo_Shell_Uranium	12-Gauge Uranium Shell	Ammo
+Ammo_Shell_Workshop	12-Gauge CHAC Shell	Ammo
+Ammo_Shell_Workshop_Bundle	12-Gauge CHAC Shell Box	Ammo
+Ammo_Sniper_Round	12.7mm CHAC Round	Ammo
+Ammo_Sniper_Round_Illumination	INVTEXT("[DNT] 12.7mm CHAC Illumination Round")	Ammo
+Ammo_Sniper_Round_Incendiary	12.7mm CHAC Incendiary Round	Ammo
+Ammo_Sniper_Round_Incendiary_Workshop_Bundle	12.7mm CHAC Incendiary Ammo Box	Ammo
+Ammo_Sniper_Round_Workshop_Bundle	12.7mm CHAC Ammo Box	Ammo
+Animal_Bed	Animal Bed	Deployable
+Animal_Bed_Burlap	Burlap Animal Bed	Deployable
+Animal_Bed_Emperor	Regent Animal Bed	Deployable
+Animal_Bed_Heated	Heated Animal Bed	Deployable
+Animal_Bed_Leopard	Jaguar Buffalo Animal Bed	Deployable
+Animal_Bed_Nesting	Animal Nesting Bed	Deployable
+Animal_Bed_Royal	Royal Animal Bed	Deployable
+Animal_Bed_SnowLeopardSkin	Snow Leopard Skin Animal Bed	Deployable
+Animal_Bed_Striker	Striker Terrenus Animal Bed	Deployable
+Animal_Bed_Tusker	Black Tusker Animal Bed	Deployable
+Animal_Bed_WolfSkin	Wolfskin Animal Bed	Deployable
+Animal_Bed_Zebra	Zebra Animal Bed	Deployable
+Animal_Bench	Ranching Station	Deployable
+Animal_Fat	Animal Fat	Resource
+Animal_Gruel_Fish	Animal Fish Gruel	Animal
+Animal_Gruel_Fruit	Animal Fruit Gruel	Animal
+Animal_Gruel_Meat	Animal Meat Gruel	Animal
+Animal_Gruel_Rotten	Stale Animal Gruel	Animal
+Animal_Gruel_Vegetable	Animal Vegetable Gruel	Animal
+Animal_Silage	Silage	Animal
+AnimalCarcass_Alpha_Desert_Wolf	Alpha Hyena Carcass	Animal
+AnimalCarcass_Alpha_Snow_Wolf	Black Wolf Carcass	Animal
+AnimalCarcass_Alpha_Wolf	Black Wolf Carcass	Animal
+AnimalCarcass_Ape	Garganutan Prime Carcass	Animal
+AnimalCarcass_Ape_Juvenile	Garganutan Carcass	Animal
+AnimalCarcass_Ape_Juvenile_Wounded	Wounded Garganutan	Animal
+AnimalCarcass_Arctic_Moa	Arctic Moa Carcass	Animal
+AnimalCarcass_Arctic_Moa_Juvenile	Juvenile Arctic Moa Carcass	Animal
+AnimalCarcass_Arctic_Moa_Mount	Arctic Moa Carcass	Animal
+AnimalCarcass_BabyDeer	Small Deer Carcass	Animal
+AnimalCarcass_BatDog	Drac Carcass	Animal
+AnimalCarcass_Bear	Bear Carcass	Animal
+AnimalCarcass_Bear_Contaminated	Contaminated Bear Carcass	Animal
+AnimalCarcass_Bear_Mount	Bear Carcass	Animal
+AnimalCarcass_BearCub	Bear Cub Carcass	Animal
+AnimalCarcass_BlueBack	Blueback Carcass	Animal
+AnimalCarcass_BlueBack_Lava	Redback Carcass	Animal
+AnimalCarcass_Blueback_Lava_Mount	Redback Carcass	Animal
+AnimalCarcass_Blueback_Mount	Blueback Carcass	Animal
+AnimalCarcass_Blueback_Mount_Daisy	"Daisy" Carcass	Animal
+AnimalCarcass_Boar_Juvenile	Juvenile Boar Carcass	Animal
+AnimalCarcass_Bounder_Desert	Korrin Carcass	Animal
+AnimalCarcass_Broodling	Lava Broodling Carcass	Animal
+AnimalCarcass_Broodling_WorldSpawn	Lava Broodling Carcass	Animal
+AnimalCarcass_Buffalo	Buffalo Carcass	Animal
+AnimalCarcass_Buffalo_Juvenile	Juvenile Buffalo Carcass	Animal
+AnimalCarcass_Buffalo_Mount	Buffalo Carcass	Animal
+AnimalCarcass_Bull	Bull Carcass	Animal
+AnimalCarcass_Calf	Calf Carcass	Animal
+AnimalCarcass_Chamois_M	Chamois Carcass	Animal
+AnimalCarcass_Chamois_Var	Chala Carcass	Animal
+AnimalCarcass_Chew	Draven Carcass	Animal
+AnimalCarcass_Chew_Juvenile	Juvenile Draven Carcass	Animal
+AnimalCarcass_Chew_Mount	Draven Carcass	Animal
+AnimalCarcass_Chick	Chick Carcass	Animal
+AnimalCarcass_Chicken	Chicken Carcass	Animal
+AnimalCarcass_Conifer_Wolf	Wolf Carcass	Animal
+AnimalCarcass_Conifer_Wolf_Juvenile	Juvenile Wolf Carcass	Animal
+AnimalCarcass_Conifer_Wolf_Tame	Wolf Carcass	Animal
+AnimalCarcass_Cougar_Alpha	Alpha Cougar Carcass	Animal
+AnimalCarcass_Cow	Cow Carcass	Animal
+AnimalCarcass_Crocodile	Crocodile Carcass	Animal
+AnimalCarcass_Deer	Deer Carcass	Animal
+AnimalCarcass_Deer_Variant	Plains Equix Carcass	Animal
+AnimalCarcass_DeerDesert	Antelope Carcass	Animal
+AnimalCarcass_DeerDesertLarge	Large Antelope Carcass	Animal
+AnimalCarcass_DeerLarge	Large Deer Carcass	Animal
+AnimalCarcass_Desert_Striker	Arid Striker Carcass	Animal
+AnimalCarcass_Desert_Wolf	Hyena Carcass	Animal
+AnimalCarcass_DragonFly	Venomfly Carcass	Animal
+AnimalCarcass_Elephant	Elephant Carcass	Animal
+AnimalCarcass_Flightless_Tank	Sandhorn Carcass	Animal
+AnimalCarcass_Flying_Tank	Ravager Carcass	Animal
+AnimalCarcass_GeothermalSpider	Geothermal Spider Carcass	Animal
+AnimalCarcass_Ghost_Crocodile	Trapjaw Carcass	Animal
+AnimalCarcass_Giant_Roach	Clicker Carcass	Animal
+AnimalCarcass_Hammerhead_Slug_Small	Hammerhead Carcass	Animal
+AnimalCarcass_HoppingCreature	Hopper Carcass	Animal
+AnimalCarcass_HoppingCreature_Swamp	Swamp Hopper Carcass	Animal
+AnimalCarcass_Horse	Terrenus Carcass	Animal
+AnimalCarcass_Horse_Mount	Terrenus Carcass	Animal
+AnimalCarcass_Ice_Mammoth	Rimetusk Carcass	Animal
+AnimalCarcass_Irradiated_Abomination	Revenant Carcass	Animal
+AnimalCarcass_Irradiated_Mutation	Wraith Carcass	Animal
+AnimalCarcass_Irradiated_Prospector	Spectre Carcass	Animal
+AnimalCarcass_Jaguar	Jaguar Carcass	Animal
+AnimalCarcass_Jaguar_Black	Black Jaguar Carcass	Animal
+AnimalCarcass_JuvieHorse	Juvenile Terrenus Carcass	Animal
+AnimalCarcass_Kea	Kea Carcass	Animal
+AnimalCarcass_Kiwi	Kiwi Carcass	Animal
+AnimalCarcass_Komodo	Komodo Carcass	Animal
+AnimalCarcass_Lamb	Lamb Carcass	Animal
+AnimalCarcass_Lava_Komodo	Ashen Drake Carcass	Animal
+AnimalCarcass_Lava_Slug	Ignari Carcass	Animal
+AnimalCarcass_LavaBomber	Lava Bomber Carcass	Animal
+AnimalCarcass_Lion_F	Cougar Carcass	Animal
+AnimalCarcass_Mammoth	Woolly Mammoth Carcass	Animal
+AnimalCarcass_Mammoth_Icy	Rimetusk Carcass	Animal
+AnimalCarcass_MammothDesert	Columbian Mammoth Carcass	Animal
+AnimalCarcass_Mange_Wolf	Skulmutt Carcass	Animal
+AnimalCarcass_Mange_Wolf_Alpha	Skulmutt Prime Carcass	Animal
+AnimalCarcass_MiniHippo	Dribbo Carcass	Animal
+AnimalCarcass_Moa	Moa Carcass	Animal
+AnimalCarcass_Moa_Juvenile	Juvenile Moa Carcass	Animal
+AnimalCarcass_Moa_Mount	Moa Carcass	Animal
+AnimalCarcass_Mount_Horse_Standard	Horse Carcass	Animal
+AnimalCarcass_Needler	Needler Carcass	Animal
+AnimalCarcass_Needler_Fire	Fire Needler Carcass	Animal
+AnimalCarcass_Orka_Arctic	Skulk Carcass	Animal
+AnimalCarcass_Orka_Mount	Skulk Carcass	Animal
+AnimalCarcass_Pack_Wolf	Pack Wolf Carcass	Animal
+AnimalCarcass_Pig	Pig Carcass	Animal
+AnimalCarcass_Piglet	Piglet Carcass	Animal
+AnimalCarcass_PolarBear	Polar Bear Carcass	Animal
+AnimalCarcass_PolarBearCub	Polar Bear Cub Carcass	Animal
+AnimalCarcass_PredatorBird	Dreadwing Carcass	Animal
+AnimalCarcass_Pronghorn	Pronghorn Carcass	Animal
+AnimalCarcass_Rabbit	Rabbit Carcass	Animal
+AnimalCarcass_Rabbit_Variant	Pygmy Lop Carcass	Animal
+AnimalCarcass_Rabbit_Variant_Snow	Snow Pygmy Lop Carcass	Animal
+AnimalCarcass_Ram	Ram Carcass	Animal
+AnimalCarcass_Raptor	Raptor Carcass	Animal
+AnimalCarcass_Raptor_Desert	Dune Raptor Carcass	Animal
+AnimalCarcass_Raptor_Desert_Juvenile	Juvenile Raptor Carcass	Animal
+AnimalCarcass_Raptor_Desert_Mount	Dune Raptor Carcass	Animal
+AnimalCarcass_Raptor_Juvenile	Juvenile Raptor Carcass	Animal
+AnimalCarcass_Raptor_Mount	Raptor Carcass	Animal
+AnimalCarcass_Reaver	Reaver Carcass	Animal
+AnimalCarcass_Roat_Lava	Lava Roat Carcass	Animal
+AnimalCarcass_Roat_Swamp	Swamp Roat Carcass	Animal
+AnimalCarcass_RockDog	Stonejaw Carcass	Animal
+AnimalCarcass_RockGolem_Juvie	Quarrite Carcass	Animal
+AnimalCarcass_RockGolem_Juvie_Arctic	Arctic Quarrite Carcass	Animal
+AnimalCarcass_Rooster	Rooster Carcass	Animal
+AnimalCarcass_SandScuttle	Scuttler Carcass	Animal
+AnimalCarcass_Sandwyrm_Queen	Sandwyrm Queen Carcass	Animal
+AnimalCarcass_Scorpion	Scorpion Carcass	Animal
+AnimalCarcass_Scorpion_Arctic	Arctic Scorpion Carcass	Animal
+AnimalCarcass_Scorpion_Armored	Armored Scorpion Carcass	Animal
+AnimalCarcass_Sheep	Sheep Carcass	Animal
+AnimalCarcass_Slinker	Slinker Carcass	Animal
+AnimalCarcass_Slinker_Juvenile	Juvenile Slinker Carcass	Animal
+AnimalCarcass_Slinker_Mount	Slinker Carcass	Animal
+AnimalCarcass_Snow_Rabbit	Snow Rabbit Carcass	Animal
+AnimalCarcass_Snow_Striker	Snow Stalker Carcass	Animal
+AnimalCarcass_Snow_Striker_Mount	Snow Stalker Carcass	Animal
+AnimalCarcass_Snow_Wolf	Snow Wolf Carcass	Animal
+AnimalCarcass_Snow_Wolf_Juvenile	Juvenile Snow Wolf Carcass	Animal
+AnimalCarcass_SnowLeopard	Snow Leopard Carcass	Animal
+AnimalCarcass_SnowLeopard_Alpha	Alpha Snow Leopard Carcass	Animal
+AnimalCarcass_SpeederBike	Destroyed Hoverframe	Animal
+AnimalCarcass_Spider	Spider Carcass	Animal
+AnimalCarcass_Stomper	Stomper Carcass	Animal
+AnimalCarcass_Stomper_Juvenile	Juvenile Moa Carcass	Animal
+AnimalCarcass_Stomper_Matriarch	Stomper Matriarch Carcass	Animal
+AnimalCarcass_Storca	Storca Carcass	Animal
+AnimalCarcass_Swamp_Quad	Stryder Carcass	Animal
+AnimalCarcass_Swamp_Slug	Viscid Carcass	Animal
+AnimalCarcass_Swamp_Slug_Enzyme	Spliced Viscid Carcass	Animal
+AnimalCarcass_SwampBird	Ubis Carcass	Animal
+AnimalCarcass_SwampBird_Juvenile	Juvenile Ubis Carcass	Animal
+AnimalCarcass_SwampBird_Mount	Ubis Carcass	Animal
+AnimalCarcass_SwampQuad_Mount	Stryder Carcass	Animal
+AnimalCarcass_Tame_Bunny_A	Long-Haired Bunny Carcass	Animal
+AnimalCarcass_Tame_Bunny_B	Spotted Bunny Carcass	Animal
+AnimalCarcass_Tame_Cat_A	Cat Carcass	Animal
+AnimalCarcass_Tame_Cat_B	Cat Carcass	Animal
+AnimalCarcass_Tame_Cat_C	Cat Carcass	Animal
+AnimalCarcass_Tame_Dog_A	Labrador Carcass	Animal
+AnimalCarcass_Tame_Dog_B	German Shepherd Carcass	Animal
+AnimalCarcass_Tame_Dog_C	Pug Carcass	Animal
+AnimalCarcass_Tame_Dog_C2	Pug Carcass	Animal
+AnimalCarcass_Tame_Dog_D	Laika Carcass	Animal
+AnimalCarcass_Tame_Dog_E	Pug Carcass	Animal
+AnimalCarcass_Tame_Fox_A	Red Fox Carcass	Animal
+AnimalCarcass_Tame_Lizard_A	Lizard Carcass	Animal
+AnimalCarcass_Tame_Tortoise_A	Tortoise Carcass	Animal
+AnimalCarcass_Tundra_Deer	Drosik Carcass	Animal
+AnimalCarcass_Tundra_Monkey	Gribbler Carcass	Animal
+AnimalCarcass_Tundra_Monkey_Juvenile	Juvenile Gribbler Carcass	Animal
+AnimalCarcass_Tusker	Tusker Carcass	Animal
+AnimalCarcass_Tusker_Juvenile	Juvenile Tusker Carcass	Animal
+AnimalCarcass_Tusker_Mount	Tusker Carcass	Animal
+AnimalCarcass_WildBoar	Wild Boar Carcass	Animal
+AnimalCarcass_WildBoar_Tame	Wild Boar Carcass	Animal
+AnimalCarcass_WoollyMammoth_Juvenile	Juvenile Woolly Mammoth	Animal
+AnimalCarcass_WoollyMammoth_Mount	Woolly Mammoth Carcass	Animal
+AnimalCarcass_Wooly_Zebra	Shaggy Zebra Carcass	Animal
+AnimalCarcass_Wooly_Zebra_Juvenile	Juvenile Shaggy Zebra Carcass	Animal
+AnimalCarcass_Wooly_Zebra_Mount	Shaggy Zebra Carcass	Animal
+AnimalCarcass_Yeti	Frostfoot Carcass	Animal
+AnimalCarcass_Zebra	Zebra Carcass	Animal
+AnimalCarcass_Zebra_Mount	Zebra Carcass	Animal
+Antibiotic_Paste	Antibiotic Paste	Medical
+Antibiotic_Pill	Antibiotic Pill	Medical
+Antibiotic_Tonic	Antibiotic Tonic	Medical
+Antiparasitic_Paste	Anti-parasitic Paste	Medical
+Antiparasitic_Pill	Anti-parasitic Pill	Medical
+Antiparasitic_Tonic	Anti-parasitic Tonic	Medical
+Antipoison_Item	Anti-poison	Medical
+Antipoison_Paste	Anti-poison Paste	Medical
+Antipoison_Pill	Anti-poison Pill	Medical
+Antipoison_Tonic	Anti-poison Tonic	Medical
+AntiRadiation_Injection	Anti-Radiation Injection	Medical
+AntiRadiation_Tonic	Anti-Radiation Tonic	Medical
+AntiRadiation_Transfusion	Anti-Radiation Transfusion	Medical
+Antiseptic_Paste	Antibiotics	Medical
+Anvil_Bench	Anvil Bench	Deployable
+Anvil_Bench_T3	Forge	Deployable
+Anvil_Bench_T4	Foundry	Deployable
+Anvil_Bench_T4_v2	Foundry	Deployable
+Any_Water_Container	Water Container	Drink
+Ape_Armor_Arms	Garganutan Arms Armor	Armor
+Ape_Armor_Chest	Garganutan Chest Armor	Armor
+Ape_Armor_Feet	Garganutan Feet Armor	Armor
+Ape_Armor_Head	Garganutan Head Armor	Armor
+Ape_Armor_Legs	Garganutan Legs Armor	Armor
+Ape_Attachment	Garganutan Force Attachment	Attachment
+Ape_Attractor	Garganutan Sonic Attractor	Deployable
+Ape_Bicep	Garganutan Tendon	Resource
+Ape_Fishing_Trap	Garganutan Fishing Trap	Deployable
+Ape_Grenade	Garganutan Grenade	Weapon
+Ape_Head	Garganutan Prime Vestige	Animal
+Ape_Hide	Garganutan Hide	Resource
+Ape_Module	Garganutan Damage Module	Alteration
+Ape_Rug	Garganutan Rug	Deployable
+Ape_Tonic	Garganutan Frenzy Tonic	Medical
+Ape_Trophy	Garganutan Prime Trophy	Animal
+Aquarium	Aquarium	Deployable
+Arctic_Bat_Head	Arctic Vesper Vestige	Animal
+Arctic_Bat_Trophy	Arctic Vesper Trophy	Animal
+Arctic_Rabbit_Trophy	Snow Rabbit Trophy	Animal
+Arctic_Scorpion_Head	Arctic Scorpion Vestige	Animal
+Arctic_Scorpion_Trophy	Arctic Scorpion Trophy	Animal
+ArcticArmor_Arms	Arctic Survival Arms Armor	Armor
+ArcticArmor_Chest	Arctic Survival Chest Armor	Armor
+ArcticArmor_Feet	Arctic Survival Feet Armor	Armor
+ArcticArmor_Head	Arctic Survival Head Armor	Armor
+ArcticArmor_Legs	Arctic Survival Legs Armor	Armor
+Armor_Attachment_Comfort_1	Comfort Attachment	Attachment
+Armor_Attachment_Comfort_2	Specialist Comfort Attachment	Attachment
+Armor_Bench	Textiles Bench	Deployable
+Armour_Stand	Wooden Armor Stand	Deployable
+Armour_Stand_T4	Advanced Armor Stand	Deployable
+Arms_Attachment_FistDamage_1	Punch Damage Attachment	Attachment
+Arms_Attachment_FistDamage_2	Specialist Punch Damage Attachment	Attachment
+Arms_Attachment_ThrowAccuracy_1	Throw Accuracy Attachment	Attachment
+Arms_Attachment_ThrowAccuracy_2	Specialist Throw Accuracy Attachment	Attachment
+Arms_Attachment_Tool_Use_1	Calibrated Grip Attachment	Attachment
+Arms_Attachment_Tool_Use_2	Advanced Calibrated Grip Attachment	Attachment
+Ashen_Drake_Head	Ashen Drake Vestige	Animal
+Ashen_Drake_Trophy	Ashen Drake Trophy	Animal
+Ashlands_Blocker	INVTEXT("[DNT] Man-made Barricade")	Deployable
+Avocado	Avocado	Food
+Axe_Attachment_Felling_Yield_1	Wood Yield Attachment	Attachment
+Axe_Attachment_Felling_Yield_2	Advanced Wood Yield Attachment	Attachment
+Axe_Attachment_FellingDamage_1	Felling Damage Attachment	Attachment
+Axe_Attachment_FellingDamage_2	Advanced Felling Damage Attachment	Attachment
+Bacon_Sandwich	Bacon Butty	Food
+Bait	Animal Bait	Deployable
+Banana	Banana	Food
+Banana_Bread	Banana Bread	Food
+Banana_Porridge	Banana Porridge	Food
+Banana_Tart	Banana Tart	Food
+Banana_Toast	Banana Toast	Food
+Bandage_Basic	Basic Bandage	Medical
+Bandage_Cooling	Cooling Bandage	Medical
+Bandage_Heat	Heat Bandage	Medical
+Bandage_Poultice	Poultice Bandage	Medical
+Bark_Lure	Bark Lure	Attachment
+Basic_Backpack	Leather Backpack	Pouch
+Basic_Bandolier	Chou Bandolier	Pouch
+Basic_Ceiling_Light	Bunker Light	Deployable
+Basic_Fertilizer	Basic Fertilizer	Resource
+Basic_Fishing_Rod	Basic Fishing Rod	Tool
+Basic_Fishing_Trap	Basic Fishing Trap	Deployable
+Basic_Oxite_Dissolver	Oxidizer	Deployable
+Basic_Quiver	Archer's Backpack	Pouch
+Basic_Wall_Light	Basic Wall Light	Deployable
+Battery_Lantern	Battery Powered Lantern	Tool
+Battery_Shelf_T3	Basic Battery Rack	Deployable
+Battery_Shelf_T4	Advanced Battery Rack	Deployable
+Bauxite	Aluminium Ore	Ore
+Beacon_Tool	Prototype Trail Beacon Tool	Deployable
+Bean	Soy Bean	Food
+Bear_Head	Bear Vestige	Animal
+Bear_Statue_Bronze	Bronze Bear Statue	Deployable
+Bear_Trophy	Bear Trophy	Animal
+Bed_Bedroll	Bedroll	Deployable
+Bed_Interior_Wood	Wooden Bed	Deployable
+Bed_Wood	Wood Bed	Deployable
+Beehive	Beehive	Deployable
+Beehive_BreedingCenter	Beehive Breeding Center	Deployable
+Beehive_Expansion	Small Beehive Expansion	Deployable
+Beehive_Expansion2	Large Beehive Expansion	Deployable
+Beehive_Extractor	Beehive Extractor	Deployable
+Beer	Beer	Drink
+Beeswax	Beeswax	Resource
+Berry	Wild Berry	Food
+Big_Breakfast	Big Breakfast	Food
+Binoculars	Binoculars	Tool
+Bio_Needle	Bio-Warhead	Other
+Biofuel_Can_Meta	MXC Fuel Canister	Deployable
+Biofuel_Lamp	Biofuel Lamp	Tool
+Biofuel_Water_Pump	Biofuel Water Pump	Deployable
+Biomass	Legendary Biomass	Resource
+Birdhouse	Birdhouse	Deployable
+Black_Fur	Black Wolf Fur	Resource
+Black_Wolf_Arms	Black Wolf Arm Armor	Armor
+Black_Wolf_Arrow	Black Wolf Arrow	Ammo
+Black_Wolf_Chest	Black Wolf Chest Armor	Armor
+Black_Wolf_Feet	Black Wolf Feet Armor	Armor
+Black_Wolf_Head	Black Wolf Head Armor	Armor
+Black_Wolf_Knife	Black Wolf Knife	Tool
+Black_Wolf_Legs	Black Wolf Legs Armor	Armor
+Black_Wolf_Lure	Black Wolf Lure	Attachment
+Black_Wolf_Module	Black Wolf Forest Module	Alteration
+Black_Wolf_Shield	Black Wolf Shield	Armor
+Black_Wolf_Throwing_Knife	Black Wolf Throwing Knife	Tool
+Black_Wolf_Tooth	Black Wolf Tooth	Resource
+Black_Wolf_Trap	Black Wolf Claw Trap	Deployable
+Black_Wolf_Trophy	Running Black Wolf Trophy	Animal
+Black_Wolf_Trophy_Howl	Howling Black Wolf Trophy	Animal
+Black_Wolf_Trophy_Sit	Sitting Black Wolf Trophy	Animal
+Blood_Thinner	Blood Thinner	Medical
+Blood_Thinning_Paste	Blood Thinning Paste	Medical
+Blood_Thinning_Pill	Blood Thinning Pill	Medical
+Blood_Thinning_Tonic	Blood Thinning Tonic	Medical
+Blue_Reed_Lure	Blue Reed Lure	Attachment
+Blueback_Head	Blueback Vestige	Animal
+Blueback_Trophy	Blueback Trophy	Animal
+Body_Attachment_Stomach_Capacity	Nutrition Attachment	Attachment
+Body_Head_Attachment_Quick_Healing	Recovery Attachment	Attachment
+Body_Legs_Arms_Attachment_Carrying_Bonus_1	Pockets Attachment	Attachment
+Body_Legs_Arms_Attachment_Carrying_Bonus_2	Advanced Pockets Attachment	Attachment
+Body_Legs_Attachment_Regen_Resistance_1	Plating Attachment	Attachment
+Body_Legs_Attachment_Regen_Resistance_2	Advanced Plating Attachment	Attachment
+Bone	Bone	Resource
+Bone_Arms	Bone Arm Armor	Armor
+Bone_Arrow	Bone Arrow	Ammo
+Bone_Chest	Bone Chest Armor	Armor
+Bone_Feet	Bone Feet Armor	Armor
+Bone_Head	Bone Head Armor	Armor
+Bone_Knife	Bone Knife	Tool
+Bone_Legs	Bone Leg Armor	Armor
+Bone_Lure	Bone Lure	Attachment
+Bone_Sickle	Bone Sickle	Tool
+Bone_Spear	Bone Spear	Weapon
+Bone_Throwing_Knife	Bone Throwing Knife	Tool
+Bone_Throwing_Spear	Bone Javelin	Weapon
+Bounder_Head	Korrin Vestige	Animal
+Bounder_Trophy	Korrin Trophy	Animal
+Bramble	Bramble Bush	Deployable
+Brazier	Brazier	Deployable
+Brick_Sign_Small	Small Clay Brick Sign	Deployable
+BrownBear_Armor_Head	Brown Bear Head Armor	Armor
+Brownbear_Arms	Brown Bear Arm Armor	Armor
+Brownbear_Chest	Brown Bear Chest Armor	Armor
+Brownbear_Feet	Brown Bear Feet Armor	Armor
+Brownbear_Legs	Brown Bear Leg Armor	Armor
+Brutalist_Bed	Brutalist Bed	Deployable
+Brutalist_Bench_Sitting	Brutalist Sitting Bench	Deployable
+Brutalist_Bookshelf	Brutalist Bookshelf	Deployable
+Brutalist_Cabinet	Brutalist Display Cabinet	Deployable
+Brutalist_Candle	Brutalist Candlestick	Deployable
+Brutalist_CoffeeTable	Brutalist Coffee Table	Deployable
+Brutalist_Dining_Chair	Brutalist Dining Chair	Deployable
+Brutalist_Dining_Table_10	Brutalist 10-Seater Table	Deployable
+Brutalist_Dining_Table_6	Brutalist 6-Seater Table	Deployable
+Brutalist_Dining_Table_Round	Brutalist Octagonal Table	Deployable
+Brutalist_Dresser	Brutalist Dresser	Deployable
+Brutalist_Lamp	Brutalist Lamp	Deployable
+Brutalist_Lamp_Square	Brutalist Square Lamp	Deployable
+Brutalist_Living_Chair	Brutalist Lounge Chair	Deployable
+Brutalist_Living_Couch_2	Brutalist 2-Seater Couch	Deployable
+Brutalist_Living_Couch_3	Brutalist 3-Seater Couch	Deployable
+Brutalist_Nightstand	Brutalist Nightstand 	Deployable
+Brutalist_Shelf_Wall	Brutalist Wall Shelf	Deployable
+Brutalist_Stool	Brutalist Stool	Deployable
+Brutalist_Wardrobe	Brutalist Wardrobe	Deployable
+Buffalo_Head	Buffalo Vestige	Animal
+Buffalo_Statue_Stone	Stone Buffalo Statue	Deployable
+Buffalo_Statue_Wood	Wood Buffalo Statue	Deployable
+Buffalo_Trophy	Buffalo Trophy	Animal
+Building_RepairTool	Wood Hammer	Tool
+Bulky_Armor_Arms	Stabilization Arm Armor 	Armor
+Bulky_Armor_Chest	Stabilization Chest Armor 	Armor
+Bulky_Armor_Feet	Stabilization Feet Armor	Armor
+Bulky_Armor_Head	Stabilization Head Armor 	Armor
+Bulky_Armor_Legs	Stabilization Leg Armor	Armor
+Bull_Head	Bull Vestige	Animal
+Bull_Trophy	Bull Trophy	Animal
+Bunker_Aircon	Damaged Air Conditioning Unit	Deployable
+Bunker_Antenna	Damaged Communication Antenna	Deployable
+Bunker_Base_Sign	Base Sign	Deployable
+Bunker_Broken_Window	Cracked Window	Building
+Bunker_BunkBed	Bunk Bed	Deployable
+Bunker_BunkBed_TopBunk	Top Bunk	Deployable
+Bunker_ExtinguisherWallMount	Fire Extinguisher Wall Mount	Deployable
+Bunker_Locker	Equipment Locker	Deployable
+Bunker_Poster	Posters	Deployable
+Bunker_Prop	Damaged Electrical Equipment	Deployable
+Bunker_Sign	Ruaumoko Base Sign	Deployable
+Bunker_SolarPanel	Damaged Solar Panel	Deployable
+Bunker_Whiteboard	White Board	Deployable
+Bunny_Head_A1	White Long-Haired Bunny Vestige	Animal
+Bunny_Head_A2	Black Long-Haired Bunny Vestige	Animal
+Bunny_Head_B1	Spotted Bunny Vestige	Animal
+Bunny_Trophy_A1	White Long-Haired Bunny Trophy	Animal
+Bunny_Trophy_A2	Black Long-Haired Bunny Trophy	Animal
+Bunny_Trophy_B1	Spotted Bunny Trophy	Animal
+Butcher_Knife	Butcher's Cleaver	Tool
+Butchery_Bench	Butchery Bench	Deployable
+Butter	Butter	Resource
+Butterfly_Hutch	Butterfly Hutch	Deployable
+Calf_Head	Calf Vestige	Animal
+Calf_Trophy	Calf Trophy	Animal
+Campfire	Campfire	Deployable
+Canteen	Canteen	Drink
+Captured_Juvenile_Bear	Captured Bear Cub	Deployable
+Caramel_Fruit_Tart	Caramel Berry Tart	Food
+Caramelized_Onions	Caramelized Onions	Food
+Carbon_Arms	Naneo Arms Armor	Armor
+Carbon_Arrow	Carbon Arrow	Ammo
+Carbon_Chest	Naneo Chest Armor	Armor
+Carbon_Feet	Naneo Feet Armor	Armor
+Carbon_Fiber	Carbon Fiber	Resource
+Carbon_Fishing_Rod	Carbon Fishing Rod	Tool
+Carbon_Head	Naneo Head Armor	Armor
+Carbon_Legs	Naneo Legs Armor	Armor
+Carbon_Paste	Carbon Paste	Resource
+Carbon_Spear	Carbon Spear	Weapon
+Carbon_Throwing_Spear	Carbon Javelin	Weapon
+Carpentry_Bench	Carpentry Bench	Deployable
+Carpentry_Bench_T4	Electric Carpentry Bench	Deployable
+Carrot	Carrot	Food
+Carrot_Cake	Carrot Cake	Food
+Carrot_Cake_Piece	Carrot Cake Piece	Food
+Carved_Bed	Carved Wood Bed	Deployable
+Carved_Bookshelf	Carved Wood Bookshelf	Deployable
+Carved_Candle	Carved Wood Candlestick	Deployable
+Carved_Chair_Dining	Carved Wood Chair	Deployable
+Carved_Chair_Living	Carved Wood Armchair	Deployable
+Carved_Chair_Living_2Seater	Carved Wood 2-Seater Couch	Deployable
+Carved_Chair_Living_3Seater	Carved Wood 3-Seater Couch	Deployable
+Carved_Coffee_Table	Carved Wood Coffee Table	Deployable
+Carved_Desk_Lamp	Carved Wood Desk Lamp	Deployable
+Carved_Display_Cabinet	Carved Wood Cabinet	Deployable
+Carved_Dresser	Carved Wood Dresser	Deployable
+Carved_Narrow_Wardrobe	Carved Wood Narrow Wardrobe	Deployable
+Carved_Nightstand	Carved Wood Nightstand	Deployable
+Carved_Sitting_Bench	Carved Wood Sitting Bench	Deployable
+Carved_Stool	Carved Wood Stool	Deployable
+Carved_Table_10Seater	Carved Wood Large Table	Deployable
+Carved_Table_6Seater	Carved Wood Table	Deployable
+Carved_Table_Round	Carved Wood Round Table	Deployable
+Carved_Wall_Shelf	Carved Wood Wall Shelf	Deployable
+Carved_Wardrobe	Carved Wood Wardrobe	Deployable
+Cat_Bowl_Food	Cat Food Bowl	Deployable
+Cat_Bowl_Water	Cat Water Bowl	Deployable
+Cat_Head_A1	Grey Tabby Cat Vestige	Animal
+Cat_Head_A2	Orange Tabby Cat Vestige	Animal
+Cat_Head_A3	Black Cat Vestige	Animal
+Cat_Trophy_A1	Grey Tabby Cat Trophy	Animal
+Cat_Trophy_A2	Orange Tabby Cat Trophy	Animal
+Cat_Trophy_A3	Black Cat Trophy	Animal
+Cave_Bat_Head	Cave Vesper Vestige	Animal
+Cave_Bat_Trophy	Cave Vesper Trophy	Animal
+CaveLight	Battery Cavelight	Deployable
+CaveSpotLight	Battery Spotlight	Deployable
+Caveworm_Arrow	Caveworm Arrow	Ammo
+Caveworm_Bow	Caveworm Bow	Weapon
+Caveworm_Head	Caveworm Vestige	Animal
+Caveworm_Knife	Caveworm Knife	Tool
+Caveworm_Scale	Worm Scale	Resource
+Caveworm_Spear	Caveworm Spear	Weapon
+CaveWorm_Spit	CaveWorm Spit	Other
+Caveworm_Spit_Large	Caveworm Spit Large	Other
+Caveworm_Statue_Stone	Stone Caveworm Statue	Deployable
+Caveworm_Throwing_Knife	Caveworm Throwing Knife	Tool
+Caveworm_Throwing_Spear	Caveworm Javelin	Weapon
+Caveworm_Trophy	Caveworm Trophy	Animal
+CavewormScale_Arms	Caveworm Arms Armor	Armor
+CavewormScale_Chest	Caveworm Chest Armor	Armor
+CavewormScale_Feet	Caveworm Feet Armor	Armor
+CavewormScale_Head	Caveworm Head Armor	Armor
+CavewormScale_Legs	Caveworm Leg Armor	Armor
+Cement_Mixer	Cement Mixer	Deployable
+Chain_Link_Floor	Chain-Link Floor	Building
+Chain_Link_Ramp	Chain-Link Ramp	Building
+Chain_Link_Wall	Chain-Link Wall	Building
+Chainsaw	Chainsaw	Tool
+Chainsaw_Sawblade	Sawblade	Ammo
+Chala_Head	Chala Vestige	Animal
+Chala_Trophy	Chala Trophy	Animal
+Chamios_Head	Chamois Vestige	Animal
+Chamios_Trophy	Chamois Trophy	Animal
+Charcoal	Charcoal	Resource
+Charging_Device	Charging Station	Deployable
+Charging_Device_Wall	Wall Charging Station	Deployable
+Checkered_Flag	Checkered Flag	Deployable
+Cheese	Cheese	Food
+Cheese_Pizza	Cheese Pizza Slice	Food
+Cheese_Roll	Cheese Roll	Food
+Chefs_Backpack	Culinex Backpack	Pouch
+Chemistry_Bench	Chemistry Bench	Deployable
+Chest_Attachment_Oxygen_1	Oxygen Attachment	Attachment
+Chest_Attachment_Oxygen_2	Specialist Oxygen Attachment	Attachment
+Chest_Attachment_StomachCapacity_2	Advanced Nutrition Attachment	Attachment
+Chew_Head	Draven Vestige	Animal
+Chew_Trophy	Draven Trophy	Animal
+Chick_Head	Chick Vestige	Animal
+Chick_Trophy	Chick Trophy	Animal
+Chicken_Coop	Rustic Chicken Coop	Deployable
+Chicken_Coop_Red	Luxury Chicken Coop	Deployable
+Chicken_Head	Red Chicken Vestige	Animal
+Chicken_Head_A2	Black Chicken Vestige	Animal
+Chicken_Head_A3	White Chicken Vestige	Animal
+Chicken_Trophy	Red Chicken Trophy	Animal
+Chicken_Trophy_A2	Black Chicken Trophy	Animal
+Chicken_Trophy_A3	White Chicken Trophy	Animal
+Choc_Chip_Cookie	Choc-Chip Cookie	Food
+Chocolate_Cake	Chocolate Cake	Food
+Chocolate_Cake_Piece	Chocolate Cake Piece	Food
+Clay	Clay	Ore
+Clay_Brick	Clay Brick	Resource
+Clay_Brick_Beam	Clay Brick Beam	Building
+Clay_Brick_Door	Steel Barred Door	Building
+Clay_Brick_Floor	Clay Brick Floor	Building
+Clay_Brick_Halfpiece	Clay Brick Halfpieces	Building
+Clay_Brick_Railing	Steel Barred Railing	Building
+Clay_Brick_Railing_Gate	Steel Barred Railing Gate	Building
+Clay_Brick_Ramp	Clay Brick Ramp	Building
+Clay_Brick_Roof_Corner	Clay Brick Roof Corner	Building
+Clay_Brick_Roof_Half_Pitch	Clay Brick Halfpitches	Building
+Clay_Brick_TrapDoor	Steel Barred Trapdoor Hatch	Building
+Clay_Brick_Wall	Clay Brick Wall	Building
+Clay_Brick_Wall_Angle	Clay Brick Wall Angle	Building
+Clay_Brick_Window	Steel Barred Window	Building
+ClayBrick_Advanced_Beam_Set	Clay Brick Advanced Beams	Building
+ClayBrick_Curved_Set	Clay Brick Curved Buildings	Building
+ClayBrick_Diagonal_Curved_Wall_Angles	Clay Brick Curved Wall Angles	Building
+ClayBrick_Diagonal_Set	Clay Brick Diagonal Buildings	Building
+ClayBrick_Roof_CurvedAngles	Clay Brick Roof Curved Angle	Building
+ClayBrick_Wall_Curved	Clay Brick Wall/Roof Curved	Building
+Cloth_Arms	Cloth Arm Armor	Armor
+Cloth_Chest	Cloth Chest Armor	Armor
+Cloth_Feet	Cloth Feet Armor	Armor
+Cloth_Head	Cloth Head Armor	Armor
+Cloth_Legs	Cloth Leg Armor	Armor
+Coal_Ore	Coal Ore	Ore
+Cocoa	Cocoa	Resource
+Coconut_Cake	Coconut Cake	Food
+Coconut_Cake_Piece	Coconut Cake Piece	Food
+Coconut_Cookie	Chewy Coconut Cookie	Food
+Coconut_Fish_Curry	Coconut Fish Curry	Food
+Coconut_mature	Mature Coconut	Food
+Coconut_mid	Ripe Coconut	Food
+Coconut_young	Young Coconut	Food
+Coffee	Coffee Bean	Resource
+Cold_Steel_Arrow	Cold Steel Arrow	Ammo
+Cold_Steel_Axe	Cold Steel Axe	Tool
+Cold_Steel_Bolt	Cold Steel Bolt	Ammo
+Cold_Steel_Ingot	Cold Steel Ingot	Resource
+Cold_Steel_Knife	Cold Steel Knife	Tool
+Cold_Steel_Pickaxe	Cold Steel Pickaxe	Tool
+Cold_Steel_Sickle	Cold Steel Sickle	Tool
+Cold_Steel_Sledgehammer	Cold Steel Sledgehammer	Tool
+Cold_Steel_Spear	Cold Steel Spear	Weapon
+Cold_Steel_Throwing_Knife	Cold Steel Throwing Knife	Tool
+Cold_Steel_Throwing_Spear	Cold Steel Javelin	Weapon
+Collectable_Audio_Log	Audio Log	Deployable
+Collectable_Clipboard	Note	Deployable
+Collectable_Laptop	Laptop	Deployable
+Collectable_Logbook	Log Book	Deployable
+Collectable_Note	Note	Deployable
+Collectable_Note_NoDeploy	Note	Other
+Combat_Knife	Combat Knife	Tool
+Composite_Arms	Composite Arms Armor	Armor
+Composite_Arrow	Composite Arrow	Ammo
+Composite_Chest	Composite Chest Armor	Armor
+Composite_Feet	Composite Feet Armor	Armor
+Composite_Head	Composite Head Armor	Armor
+Composite_Legs	Composite Legs Armor	Armor
+Composite_Paste	Composite Paste	Resource
+Composite_Sign_Small	Small Composite Sign	Deployable
+Composite_Spear	Composite Spear	Weapon
+Composite_Throwing_Spear	Composite Javelin	Weapon
+Composites	Composites	Resource
+Composter	Biofuel Composter	Deployable
+Composter_Electric	Electric Composter	Deployable
+Composter_Wood	Wood Composter	Deployable
+Compound_Bow	Compound Bow	Weapon
+Compounds	Compounds	Resource
+Concrete_Advanced_Beam_Set	Concrete Advanced Beams	Building
+Concrete_Beam	Concrete Beam	Building
+Concrete_Curved_Set	Concrete Curved Buildings	Building
+Concrete_Diagonal_Curved_Wall_Angles	Concrete Curved Wall Angles	Building
+Concrete_Diagonal_Set	Concrete Diagonal Buildings	Building
+Concrete_Door	Concrete Door	Building
+Concrete_Floor	Concrete Floor	Building
+Concrete_Frame	Concrete Frame	Building
+Concrete_Furnace_V2	Concrete Furnace	Deployable
+Concrete_Half_Pitch	Concrete Halfpitches	Building
+Concrete_Halfpiece	Concrete Halfpieces	Building
+Concrete_Mix	Concrete Mix	Resource
+Concrete_Railing	Concrete Railing	Building
+Concrete_Railing_Gate	Concrete Railing Gate	Building
+Concrete_Ramp	Concrete Ramp/Stairs	Building
+Concrete_Roof_Corner	Steel Roofing	Building
+Concrete_Roof_CurvedAngles	Concrete Roof Curved Angle	Building
+Concrete_TrapDoor	Heavy Trapdoor	Building
+Concrete_Wall	Concrete Wall	Building
+Concrete_Wall_Angle	Concrete Wall Angled	Building
+Concrete_Wall_Curved	Concrete Wall/Roof Curved	Building
+Concrete_Window	Heavy Glass Window	Building
+Condensed_Enzymes	Condensed Enzymes	Resource
+Condensed_Exotic	Exotic Shard	Ore
+ConiferWolf_Head	Wolf Vestige	Animal
+ConiferWolf_Trophy	Wolf Trophy	Animal
+Cooked_Agave	Cooked Agave	Food
+Cooked_Bacon	Cooked Bacon	Food
+Cooked_Banana	Roasted Banana	Food
+Cooked_Carrot	Barbecue Carrot	Food
+Cooked_Corn	Charred Corn	Food
+Cooked_Eggs	Fried Eggs	Food
+Cooked_Fish	Steamed Fish	Food
+Cooked_Garlic	Cooked Garlic	Food
+Cooked_Kumara	Broiled Kumara	Food
+Cooked_Meat	Cooked Meat	Food
+Cooked_Mushroom	Seared Mushroom	Food
+Cooked_Onion	Cooked Onion	Food
+Cooked_Potato	Crispy Potato	Food
+Cooked_PricklyPear	Cooked Prickly Pear	Food
+Cooked_Pumpkin	Grilled Pumpkin	Food
+Cooked_Rhubarb	Sauteed Rhubarb	Food
+Cooked_Soy_Bean	Crunchy Soy Bean	Food
+Cooked_Squash	Roast Squash	Food
+Cooked_Tomato	Fried Tomato	Food
+Cooked_Truffle	Cooked Truffle	Food
+Cooking_Station	Cooking Station	Deployable
+Cooking_Station_V2	Cooking Station	Deployable
+Cooler_Large	Heavy Air Conditioner	Deployable
+Copper_Bolt	Copper Bolt	Ammo
+Copper_Nail	Copper Nail	Resource
+Copper_Ore	Copper Ore	Ore
+Copper_Wire	Copper Wire	Resource
+Corn	Corn	Food
+Cougar_Head	Cougar Vestige	Animal
+Cougar_Statue_Bronze	Bronze Cougar Statue	Deployable
+Cougar_Trophy	Cougar Trophy	Animal
+Cow_Head	Cow Vestige	Animal
+Cow_Trophy	Cow Trophy	Animal
+Crafting_Bench	Crafting Bench	Deployable
+Cream	Cream	Resource
+CreatureBait_Boar	Wild Boar Bait	Animal
+CreatureBait_Hyena	Hyena Bait	Animal
+CreatureBait_Kiwi	Kiwi Bait	Animal
+CreatureBait_Orka	Skulk Bait	Animal
+CreatureBait_Storca	Storca Bait	Animal
+CreatureBait_Tundra_Monkey	Gribbler Bait	Animal
+CreatureBait_Wolf	Wolf Bait	Animal
+Crispy_Bacon	Crispy Bacon	Food
+Crocodile_Head	Crocodile Vestige	Animal
+Crocodile_Trophy	Crocodile Trophy	Animal
+Crossbow	Crossbow	Weapon
+Crude_Oil_Refiner	Crude Oil Refiner	Deployable
+Crumbed_Saltwater_Fillet	Crumbed Saltwater Fillet	Food
+Crushed_Bone	Crushed Bone	Resource
+Crushed_Limestone	Crushed Limestone	Resource
+Cured_Leather_Lure	Cured Leather Lure	Attachment
+Dead_Ape	Dead Ape	Deployable
+Dead_Colonist	Dead Colonist	Deployable
+Dead_EI_Agent	Eris Inquisition Agent	Deployable
+Dead_Miner	Dead Miner	Deployable
+Dead_Researcher	Dead Researcher	Deployable
+Debug_Target	Bone	Deployable
+DebugViking	Raw Meat	Food
+DecalDeployable	INVTEXT("[DNT] Dev Deployable Decal")	Deployable
+Deep_Freeze	Deep Freeze	Deployable
+Deep_Mining_Drill_Biofuel	Biofuel Deep-Mining Drill	Deployable
+Deep_Mining_Drill_Electric	Electric Deep-Mining Drill	Deployable
+Deep_Mining_Drill_Oil	Oil Deep-Mining Drill	Deployable
+Deer_Head	Deer Vestige	Animal
+Deer_Statue_Stone	Stone Deer Statue	Deployable
+Deer_Statue_Wood	Wood Deer Statue	Deployable
+Deer_Trophy	Deer Trophy	Animal
+Dehumidifier	Dehumidifier	Deployable
+Delivery_Object	Terraforming Flechette	Other
+Delivery_Object_Temperature	Unstable Terraforming Flechette	Other
+Desert_Deer_Head	Antelope Vestige	Animal
+Desert_Deer_Trophy	Antelope Trophy	Animal
+Desert_Mammoth_Head	Columbian Mammoth Vestige	Animal
+Desert_Mammoth_Trophy	Columbian Mammoth Trophy	Animal
+Desert_Striker_Head	Arid Striker Vestige	Animal
+Desert_Striker_Trophy	Arid Striker Trophy	Animal
+DesertWolf_Head	Hyena Vestige	Animal
+DesertWolf_Trophy	Hyena Trophy	Animal
+DEV_Bug_Tool	Bug Tool	Other
+DEV_Fireball	Fireball	Other
+DEV_Inspection_Tool	Inspection Tool	Tool
+DEV_Pyromancy_Flame	Pyromancy Flame	Other
+DEV_Transform_Tool	Transform Tool	Tool
+Digested_Enzymes	Partially Digested Enzymes	Other
+Dirt	Dirt	Resource
+Dirt_Corner	Dirt Corner	Building
+Dirt_Frame	Dirt Foundation	Building
+Dirt_Mound	Dirt Mound	Deployable
+Dirt_Ramp	Dirt Ramp	Building
+Dog_Accessory_D	Laika's Jumpsuit	Other
+Dog_Bowl_Food	Dog Food Bowl	Deployable
+Dog_Bowl_Water	Dog Water Bowl	Deployable
+Dog_Head_A1	Golden Labrador Vestige	Animal
+Dog_Head_A2	Chocolate Labrador Vestige	Animal
+Dog_Head_B1	German Shepherd Vestige	Animal
+Dog_Head_B2	Panda German Shepherd Vestige	Animal
+Dog_Head_C1	Pug Vestige	Animal
+Dog_Head_D1	Tan Laika Vestige	Animal
+Dog_Head_D2	Brown Laika Vestige	Animal
+Dog_Trophy_A1	Golden Labrador Trophy	Animal
+Dog_Trophy_A2	Chocolate Labrador Trophy	Animal
+Dog_Trophy_B1	German Shepherd Trophy	Animal
+Dog_Trophy_B2	Panda German Shepherd Trophy	Animal
+Dog_Trophy_C1	Pug Trophy	Animal
+Dog_Trophy_D1_1	Tan Laika Trophy	Animal
+Dog_Trophy_D1_2	Tan Laika Jumpsuit Trophy	Animal
+Dog_Trophy_D2_1	Brown Laika Trophy	Animal
+Dog_Trophy_D2_2	Brown Laika Jumpsuit Trophy	Animal
+Dogtags_Lure	Dogtags Lure	Attachment
+Dough_Bread	Bread Dough	Resource
+Dough_Flatbread	Flatbread Dough	Resource
+Drac_Head	Drac Vestige	Animal
+Drac_Trophy	Drac Trophy	Animal
+DragonFly_Head	Venomfly Vestige	Animal
+DragonFly_Trophy	Venomfly Trophy	Animal
+Dreadwing_Head	Dreadwing Vestige	Animal
+Dreadwing_Trophy	Dreadwing Trophy	Animal
+Dressing_Kit	Survival Kit	Medical
+Dried_Avocado	Dried Avocado	Food
+Dried_Banana	Dried Banana Chips	Food
+Dried_Fish_Chunks	Dried Fish Chunks	Food
+Dried_Freshwater_Fillet	Dried Freshwater Fillet	Food
+Dried_Kiwifruit	Dried Kiwifruit Chips	Food
+Dried_Meat_Generic	Basic Dried Meat	Food
+Dried_Rhubarb	Dried Rhubarb	Food
+Dried_Saltwater_Fillet	Dried Saltwater Fillet	Food
+Dried_Tomato	Dried Tomato	Food
+Drill_Arrow	Prototype Drill Arrow	Ammo
+DropShip	Drop Ship	Other
+Dropship_Grenade_Flare	Dropship Grenade Flare	Other
+Dropship_Grenade_T4	Composite Dropship Recall Beacon	Weapon
+Dropship_Grenade_Workshop	Sinotai Dropship Recall Beacon	Weapon
+Drying_Rack	Drying Rack	Deployable
+Dynamic_Mission_Beacon	Prototype Portable Beacon	Deployable
+Eden_NPC_Chef	Food Shop	Deployable
+Eden_NPC_Farmer	Cultivation Specialist Henrickson	Deployable
+Eden_NPC_Fisher	Chief Fisheries Officer Dunski	Deployable
+Eden_NPC_Hunter	Predator Control Specialist Liardet	Deployable
+Eden_NPC_Norex	Norex Liaison 'Agent'	Deployable
+EdenStation_OEI	Eden Orbital Exchange Interface	Deployable
+Egg	Egg	Food
+Egg_Salad	Tomato & Egg Bowl	Food
+Electric_Armor_Bench	Electric Textiles Bench	Deployable
+Electric_Dehumidifier	Electric Dehumidifier	Deployable
+Electric_Dehumidifier_V2	Electric Dehumidifier	Deployable
+Electric_Fireplace	Electric Fireplace	Deployable
+Electric_Fireplace_Cap	Electric Chimney Cap	Deployable
+Electric_Fireplace_Ext	Electric Chimney Extension	Deployable
+Electric_Furnace_Large	Electric Furnace	Deployable
+Electric_Oxite_Dissolver	Electrolytic Oxygen Synthesizer	Deployable
+Electric_Seed_Extractor	Electric Seed Extractor	Deployable
+Electric_Stove	Electric Stove	Deployable
+Electronics	Electronics	Resource
+Elephant_Head	Elephant Vestige	Animal
+Elephant_Statue_Bronze	Bronze Elephant Statue	Deployable
+Elephant_Statue_Stone	Stone Elephant Statue	Deployable
+Elephant_Trophy	Elephant Trophy	Animal
+Elephant_Tusk	Elephant Tusk	Resource
+Enemy_Turret_Flamethrower	Blackmarket Auto-Turret: Flamethrower	Deployable
+Enemy_Turret_Pistol	Blackmarket Auto-Turret: Pistol	Deployable
+Energy_Bar	Energy Bar	Food
+Envirosuit	Xigo Envirosuit	Armor
+Envirosuit_Deluxe	First Cohort Envirosuit	Armor
+Envirosuit_Inaris_Alpha	Inaris "Lua" Envirosuit	Armor
+Envirosuit_Larkwell_Alpha	Larkwell "Haulier" Envirosuit	Armor
+Envirosuit_Larkwell_Bravo	Larkwell "Bulwark" Envirosuit	Armor
+Envirosuit_Larkwell_White	Scouts Arctic Envirosuit	Armor
+Envirosuit_Sand	Xigo S5 Envirosuit	Armor
+Envirosuit_Shengong	Shengong "Bihu" Envirosuit	Armor
+Envirosuit_Shengong_2	Shengong "Dongtian" Envirosuit	Armor
+Envirosuit_Tier2	Xigo S5-II Envirosuit	Armor
+Envirosuit_Tier3	Xigo S5-X Envirosuit	Armor
+Envirosuit_Tier4	Xigo "Gustav" S5 Envirosuit	Armor
+Envirosuit_Tier5	Xigo "Duo" S5 Envirosuit	Armor
+Envirosuit_Tier6	Xigo "Hark" S5 Envirosuit	Armor
+Envirosuit_Tier7	Xigo "Fermi" S5 Envirosuit	Armor
+Enzyme_Cannon_Hub	Localized Terraforming Device	Deployable
+Enzyme_Elixir	Luriform Serum	Medical
+Epoxy	Epoxy	Resource
+Equix_Head	Equix Vestige	Animal
+Equix_Trophy	Equix Trophy	Animal
+Exotic_Delivery_Interface	Orbital Exchange Interface	Deployable
+Exotic_Harvester	Exotic Harvester	Deployable
+Exotic_Processor	Organic Residue Cleanser	Deployable
+Exotic_Red	Stabilized Exotic	Resource
+Exotic_Red_Raw	Volatile Raw Exotic	Resource
+Exotic_Uranium_Collector	Uranium Extraction Unit	Deployable
+ExperimentalGoop	Experimental Goop	Other
+Explorers_Backpack	Explorer Backpack	Pouch
+Exposed_Ceiling_Light	Exposed Light	Deployable
+Exposed_Ceiling_Light_Foggy	Frosted Light	Deployable
+Exposed_Wall_Light	Exposed Wall Light	Deployable
+Exposed_Wall_Light_Foggy	Frosted Wall Light	Deployable
+Extractor_Biofuel	Biofuel Extractor	Deployable
+Extractor_Electric	Electric Extractor	Deployable
+Extractor_Meta	IC-001 Extractor	Deployable
+Fabricator	Fabricator	Deployable
+Faction_MIssion_Analyzer	Electric Composter	Deployable
+Faction_Mission_AquaScanner	Hydro-scanner	Deployable
+Faction_Mission_DownLaser	Ground Penetrating Vapor Laser	Deployable
+Faction_Mission_Drill	Biofuel Drill	Deployable
+Faction_Mission_Frozen_Mammoth_Sample	Frozen Mammoth Sample	Other
+Faction_Mission_Laser	Vapor Laser	Deployable
+Faction_Mission_Mammoth_Sample	Mammoth Sample	Other
+Faction_Mission_Radar	Radar	Deployable
+Faction_Mission_WallDrill	Tunnelling Drill	Deployable
+FactionMission_Tech1	Device Component	Other
+FactionMission_Tech2	Device Component	Other
+FactionMission_Tech3	Device Component	Other
+FactionMission_TechRecombined	Larkwell Martinez Device	Other
+Farmers_Backpack	Cultivar Backpack	Pouch
+Farmers_Shotgun	Rusty Shotgun	Weapon
+Farming_CropPlot_T2_v2	Wood Crop Plot	Deployable
+Farming_CropPlot_T3_v2	Iron Crop Plot	Deployable
+Farming_CropPlot_T4_v2	Hydroponic Crop Plot	Deployable
+Farming_CropPlot_Workshop	Aeroponic Crop Plot	Deployable
+Fatty_Tbone	Raw Fatty T-Bone	Food
+Fatty_Tbone_Cooked	Cooked Fatty T-Bone	Food
+Fatty_Tbone_Dried	Dried Fatty T-Bone	Food
+Faux_Log	Faux Log	Deployable
+Faux_Rock_Arctic	Faux Arctic Boulder	Deployable
+Faux_Rock_Desert	Faux Desert Boulder	Deployable
+Faux_Rock_Forest	Faux Forest Boulder	Deployable
+Faux_Rock_Mossy	Faux Swamp Boulder	Deployable
+Faux_Rock_Volcanic	Faux Volcanic Boulder	Deployable
+Feet_Arms_Attachment_Fall_Resistance_1	Rubberized Attachment	Attachment
+Feet_Arms_Attachment_Fall_Resistance_2	Advanced Rubberized Attachment	Attachment
+Feet_Body_Legs_Attachment_Stealth_Movement_1	Noise Suppression Attachment	Attachment
+Feet_Body_Legs_Attachment_Stealth_Movement_2	Advanced Noise Suppression Attachment	Attachment
+Feet_Legs_Attachment_Movement_Bonus_1	Aerodynamic Attachment	Attachment
+Feet_Legs_Attachment_Movement_Bonus_2	Advanced Aerodynamic Attachment	Attachment
+Fertility_Serum_Boar	Boar Fertility Serum	Animal
+Fertility_Serum_Buffalo	Buffalo Fertility Serum	Animal
+Fertility_Serum_Chicken	Rooster Fertility Serum	Animal
+Fertility_Serum_Cow	Bull Fertility Serum	Animal
+Fertility_Serum_Mammoth_Arctic	Woolly Mammoth Fertility Serum	Animal
+Fertility_Serum_Moa	Moa Fertility Serum	Animal
+Fertility_Serum_Pig	Pig Fertility Serum	Animal
+Fertility_Serum_Raptor	Raptor Fertility Serum	Animal
+Fertility_Serum_Sheep	Ram Fertility Serum	Animal
+Fertility_Serum_Slinker	Slinker Fertility Serum	Animal
+Fertility_Serum_SwampBird	Ubis Fertility Serum	Animal
+Fertility_Serum_Tundra_Monkey	Gribbler Fertility Serum	Animal
+Fertility_Serum_Tusker	Tusker Fertility Serum	Animal
+Fertility_Serum_Wolf	Wolf Fertility Serum	Animal
+Fiber	Fiber	Resource
+Fiber_Lure	Fiber Lure	Attachment
+FieldGuide_Biofuel	Biofuel	Other
+FieldGuide_Character	Character Crafting	Deployable
+FieldGuide_CrudeOil	Crude Oil	Other
+FieldGuide_Electricity	Electricity	Other
+FieldGuide_Milk	Milk	Other
+FieldGuide_Oxygen	Oxygen	Other
+FieldGuide_PyriticCrust	Noxious Crust (Various Ores)	Ore
+FieldGuide_RefinedOil	Refined Oil	Other
+FieldGuide_Water	Water	Other
+Filletting_Station	Fishing Bench	Deployable
+Fire_Arrow	Fire Arrow	Ammo
+FireExtinguisher	Fire Extinguisher	Tool
+FirePit	Firepit	Deployable
+Fireplace	Fireplace	Deployable
+Fireplace_Chimney_Cap	Chimney Cap	Deployable
+Fireplace_Chimney_Cap_Half	Chimney Cap Half	Deployable
+Fireplace_Chimney_Ext	Chimney Extension	Deployable
+FireWhacker	Fire Whacker	Tool
+Fish_01	Spotted Snapper	Fish
+Fish_01_Var2	Ember Snapper	Fish
+Fish_01_Var3	Crimson Snapper	Fish
+Fish_01_Var4	Emerald Snapper	Fish
+Fish_02	Sunset Jack	Fish
+Fish_02_Var2	Banded Jack	Fish
+Fish_02_Var3	Emerald Jack	Fish
+Fish_02_Var4	Ember Jack	Fish
+Fish_03	Oceanic Piranha	Fish
+Fish_03_Var2	Crimson Piranha	Fish
+Fish_03_Var3	Crystal Piranha	Fish
+Fish_03_Var4	Titan Piranha	Fish
+Fish_04	Coral Ripjaw	Fish
+Fish_04_Var2	Titan Ripjaw	Fish
+Fish_04_Var3	Opal Ripjaw	Fish
+Fish_04_Var4	Sunset Ripjaw	Fish
+Fish_05	Sea Darter	Fish
+Fish_05_Var2	Crimson Darter	Fish
+Fish_05_Var3	Sunset Darter	Fish
+Fish_05_Var4	Coral Darter	Fish
+Fish_06	Titan Triggerfish	Fish
+Fish_06_Var2	Crimson Triggerfish	Fish
+Fish_06_Var3	Sunset Triggerfish	Fish
+Fish_06_Var4	Void Triggerfish	Fish
+Fish_07	Pearl Perch	Fish
+Fish_07_Var2	Spotted Perch	Fish
+Fish_07_Var3	Sunset Perch	Fish
+Fish_07_Var4	Ember Perch	Fish
+Fish_08	Neon Tetra	Fish
+Fish_08_Var2	Spotted Tetra	Fish
+Fish_08_Var3	Sunset Tetra	Fish
+Fish_08_Var4	Banded Tetra	Fish
+Fish_09	Sunset Trout	Fish
+Fish_09_Var2	Opal Trout	Fish
+Fish_09_Var3	Ember Trout	Fish
+Fish_09_Var4	Void Trout	Fish
+Fish_10	Emerald Danio	Fish
+Fish_10_Var2	Azure Danio	Fish
+Fish_10_Var3	Coral Danio	Fish
+Fish_10_Var4	Pearl Danio	Fish
+Fish_11	Banded Dory	Fish
+Fish_11_Var2	Neon Dory	Fish
+Fish_11_Var3	Crimson Dory	Fish
+Fish_11_Var4	Titan Dory	Fish
+Fish_12	Crimson Wrasse	Fish
+Fish_12_Var2	Crystal Wrasse	Fish
+Fish_12_Var3	Spotted Wrasse	Fish
+Fish_12_Var4	Ember Wrasse	Fish
+Fish_13	Emerald Dorado	Fish
+Fish_13_Var2	Coral Dorado	Fish
+Fish_13_Var3	Neon Dorado	Fish
+Fish_13_Var4	Ember Dorado	Fish
+Fish_14	Black Diamond Discus	Fish
+Fish_14_Var2	Opal Discus	Fish
+Fish_14_Var3	Banded Discus	Fish
+Fish_14_Var4	Crystal Discus	Fish
+Fish_15	Ghostly Tang	Fish
+Fish_15_Var2	Coral Tang	Fish
+Fish_16	Electric Wraith	Fish
+Fish_16_Var2	Emerald Wraith	Fish
+Fish_17	Ember Gar	Fish
+Fish_17_Var2	Spotted Gar	Fish
+Fish_18	Ghostly Puffer	Fish
+Fish_18_Var2	Neon Puffer	Fish
+Fish_18_Var3	Cobalt Puffer	Fish
+Fish_18_Var4	Crystal Puffer	Fish
+Fish_19	Crimson Springfield	Fish
+Fish_19_Var2	Striped Springfield	Fish
+Fish_19_Var3	Sunset Springfield	Fish
+Fish_19_Var4	Void Springfield	Fish
+Fish_20	Blinky	Fish
+Fish_And_Chips	Fish and Chips	Food
+Fish_Chowder	Fish Chowder	Food
+Fish_Chunk_Stew	Fish Chunk Stew	Food
+Fish_Chunks	Fish Chunks	Food
+Fish_Fillet_Pie	Fish Pie	Food
+Fish_Paste	Fish Paste	Resource
+Fish_Paste_Lure	Fish Paste Lure	Attachment
+Fish_Pond	Fish Pond	Deployable
+Fish_Pond_Large	Large Fish Pond	Deployable
+Fish_Wall_Mount	Fish Trophy Mount	Deployable
+Fishing_Bench	Fishing Bench	Deployable
+Flame_Thrower	Flamethrower	Weapon
+Flamethrower_Fireball	Flamethrower Fireball	Other
+Flare_Arrow	Flare Arrow	Ammo
+Flare_Blue	Flare (Blue)	Ammo
+Flare_Green	Flare (Green)	Ammo
+Flare_Gun	Flare Gun	Weapon
+Flare_Red	Flare (Red)	Ammo
+Flare_Yellow	Flare (Yellow)	Ammo
+Flashlight	Flashlight	Tool
+Flat_Solar_Panel	Flat Solar Panel	Deployable
+FlavoredDrinkIcon_Cocoa	Hot Cocoa	Drink
+FlavoredDrinkIcon_Coffee	Coffee	Drink
+FlavoredDrinkIcon_CoffeeCream	Coffee With Cream	Drink
+FlavoredDrinkIcon_Gorse	Wild Tea	Drink
+FlavoredDrinkIcon_GreenTea	Green Tea	Drink
+FlavoredDrinkIcon_Honey	Honey Tea	Drink
+FlavoredDrinkIcon_Ice	Ice Water	Drink
+FlavoredDrinkIcon_PurificationPill	Purified Water	Drink
+FlavoredDrinkIcon_Smoothie	Fruit Smoothie	Drink
+FlavoredDrinkIcon_Water	Water	Drink
+FlavoredDrinkIcon_XigoPuri	Purified Water	Drink
+Flightless_Tank_Head	Sandhorn Vestige	Animal
+Flightless_Tank_Horn	Sandhorn Horn	Resource
+Flightless_Tank_Trophy	Sandhorn Trophy	Animal
+Flint_Arrow	Flint Arrow	Ammo
+Flour	Flour	Resource
+Flow_Meter	Flow Meter	Deployable
+Flying_Tank_Head	Ravager Vestige	Animal
+Flying_Tank_Trophy	Ravager Trophy	Animal
+Food_Animal_Feed	Seed Animal Feed	Animal
+Food_Animal_Feed_Bean	Survival Animal Feed	Animal
+Food_Animal_Feed_Carrot	Sprinters Animal Feed	Animal
+Food_Animal_Feed_CarryWeight	Seed Animal Feed	Animal
+Food_Animal_Feed_Corn	Endurance Animal Feed	Animal
+Food_Animal_Feed_High_Quality	Omni Animal Feed	Animal
+Food_Animal_Feed_Mushroom	Mountaineering Animal Feed	Animal
+Food_Animal_Feed_Potato	Volcanic Animal Feed	Animal
+Food_Animal_Feed_Pumpkin	Arctic Animal Feed	Animal
+Food_Animal_Feed_Speed	Seed Animal Feed	Animal
+Food_Animal_Feed_Squash	Desert Animal Feed	Animal
+Food_Berry_Bar	Berry & Seed Bar	Food
+Food_Bread	Bread	Food
+Food_Corn_Soup	Sweetcorn Soup	Food
+Food_Creamed_Corn	Creamed Corn	Food
+Food_Crumbed_Fish_Fillet	Crumbed Fish Fillet	Food
+Food_Fish_Dish	Fish curry	Food
+Food_Flatbread	Flatbread	Food
+Food_Fried_Soy_Beans	Soy Bean Stir-fry	Food
+Food_Fruit_Pie	Fruit Pie	Food
+Food_Fruit_Salad	Fruit Salad	Food
+Food_Hearty_Salad	Hearty Salad	Food
+Food_Honey_Bar	Honeycomb Bar	Food
+Food_Meat_Pie	Meat Pie	Food
+Food_Meat_Stew	Stew	Food
+Food_Mushroom_Soup	Mushroom Soup	Food
+Food_Pickled_Carrot	Pickled Carrot	Food
+Food_Pickled_Tomato	Pickled Tomato	Food
+Food_Potato_Bread	Potato Bread	Food
+Food_Potato_Carrot_Fries	Potato and Carrot Fries	Food
+Food_Pumpkin_Bread	Pumpkin Bread	Food
+Food_Roasted_Vegetables	Roast Vegetables	Food
+Food_Seed_Bread	Seed Bread	Food
+Food_Seed_Cracker	Seed Cracker	Food
+Food_Shepherds_Pie	Shepherd's Pie	Food
+Food_Tomato_Soup	Tomato Soup	Food
+Food_Trough	Food Trough	Deployable
+Food_Trough_Glass	Glass Food Trough	Deployable
+Food_Trough_Large	Large Food Trough	Deployable
+Food_Trough_Metal	Metal Food Trough	Deployable
+Food_Trough_Rustic	Rustic Food Trough	Deployable
+Food_Trough_T4	Electronic Food Trough	Deployable
+Food_Vegetable_Pie	Vegetable Pie	Food
+Food_Wild_Salad	Wild Salad	Food
+Fortification_Concrete_Gate	Concrete Gate Fortification	Building
+Fortification_Concrete_Platform	Concrete Platform Fortification	Building
+Fortification_Concrete_Spikes	Concrete Spikes Fortification	Building
+Fortification_Concrete_Walkway	Concrete Walkway Fortification	Building
+Fortification_Concrete_Wall	Concrete Wall Fortification	Building
+Fortification_Stone_Gate	Stone Gate Fortification	Building
+Fortification_Stone_Platform	Refined Wood Platform Fortification	Building
+Fortification_Stone_Spikes	Refined Wood Spikes Fortification	Building
+Fortification_Stone_Walkway	Refined Wood Walkway Fortification	Building
+Fortification_Stone_Wall	Stone Wall Fortification	Building
+Fortification_Wood_Gate	Wood Gate Fortification	Deployable
+Fortification_Wood_Spikes	Wood Spikes Fortification	Deployable
+Fortification_Wood_Walkway	Wood Walkway Fortification	Deployable
+Fortification_Wood_Wall	Wood Wall Fortification	Deployable
+Fox_Head_A1	Red Fox Vestige	Animal
+Fox_Head_A2	White Fox Vestige	Animal
+Fox_Head_A3	Brown Fox Vestige	Animal
+Fox_Trophy_A1	Red Fox Trophy	Animal
+Fox_Trophy_A2	White Fox Trophy	Animal
+Fox_Trophy_A3	Brown Fox Trophy	Animal
+Frag_Grenade	Frag Grenade	Weapon
+Frag_Grenade_Impact	Impact Grenade	Weapon
+French_Onion_Soup	French Onion Soup	Food
+Freshwater_Fillet_Curry	Freshwater Fillet Curry	Food
+Freshwater_Fish_Fillet	Freshwater Fish Fillet	Food
+Freshwater_Tartare	Freshwater Tartare	Food
+Fried_Chicken	Fried Chicken	Food
+Fried_Chunky_Vegetables	Fried Chunky Vegetables	Food
+Fried_Fish_Chunks	Fried Fish Chunks	Food
+Frozen_Banana	Frozen Banana	Food
+Frozen_Kiwi	Cryogenically Frozen Kiwi	Deployable
+Frozen_Ore	Frozen Ore	Ore
+Frozen_Wood	Frozen Wood	Resource
+Frozen_Wool	Frozen Wool	Resource
+Fruit_Muffin	Fruit Muffin	Food
+Fruit_Snack_Pack	Fruit Snack Pack	Food
+Fur	Fur	Resource
+Fur_Arms	Fur Arm Armor	Armor
+Fur_Chest	Fur Chest Armor	Armor
+Fur_Curtain_Door	Fur Curtain Door	Building
+Fur_Curtain_Window	Fur Curtain Window	Building
+Fur_Feet	Fur Feet Armor	Armor
+Fur_Head	Fur Head Armor	Armor
+Fur_Legs	Fur Leg Armor	Armor
+Fur_Stack	Fur Stack	Resource
+Gamey_Meat	Raw Gamey Meat	Food
+Gamey_Meat_Cooked	Cooked Gamey Meat	Food
+Gamey_Meat_Dried	Dried Gamey Meat	Food
+Garden_Waterfall	Garden Waterfall	Deployable
+Garlic	Garlic	Food
+Garlic_Bread	Garlic Bread	Food
+Garlic_Butter	Garlic Butter	Food
+Garlic_Pizza	Garlic Pizza	Food
+Gas_Fireplace	Biofuel Fireplace	Deployable
+Gas_Fireplace_Cap	Biofuel Chimney Cap	Deployable
+Gas_Fireplace_Ext	Biofuel Chimney Extension	Deployable
+GasFlyer_Projectile	GasFlyer Projectile	Other
+Geode_Lamp_Burst_Copper	Copper Cluster Lamp	Deployable
+Geode_Lamp_Burst_Gold	Gold Cluster Lamp	Deployable
+Geode_Lamp_Burst_Oxite	Oxite Cluster Lamp	Deployable
+Geode_Lamp_Cut_Copper	Copper Geode Lamp	Deployable
+Geode_Lamp_Cut_Gold	Gold Geode Lamp	Deployable
+Geode_Lamp_Cut_Oxite	Oxite Geode Lamp	Deployable
+Geode_Lamp_Monolith_Copper	Copper Monolith Lamp	Deployable
+Geode_Lamp_Monolith_Gold	Gold Monolith Lamp	Deployable
+Geode_Lamp_Monolith_Oxite	Oxite Monolith Lamp	Deployable
+Geode_Lamp_Rock_Copper	Raw Copper Lamp	Deployable
+Geode_Lamp_Rock_Gold	Raw Gold Lamp	Deployable
+Geode_Lamp_Rock_Oxite	Raw Oxite Lamp	Deployable
+Geothermal_Bat_Head	Sulfur Vesper Vestige	Animal
+Geothermal_Bat_Trophy	Sulfur Vesper Trophy	Animal
+Geothermal_Spider_Head	Geothermal Spider Vestige	Animal
+Geothermal_Spider_Trophy	Geothermal Spider Trophy	Animal
+Ghillie_Arms	Ghillie Arms Armor	Armor
+Ghillie_Chest	Ghillie Chest Armor	Armor
+Ghillie_Feet	Ghillie Feet Armor	Armor
+Ghillie_Head	Ghillie Head Armor	Armor
+Ghillie_Legs	Ghillie Leg Armor	Armor
+Ghost_Crocodile_Head	Trapjaw Vestige	Animal
+Ghost_Crocodile_Trophy	Trapjaw Trophy	Animal
+Giant_Roach_Head	Clicker Vestige	Animal
+Giant_Roach_Trophy	Clicker Trophy	Animal
+Giant_Steak	Raw Giant Steak	Food
+Giant_Steak_Cooked	Cooked Giant Steak	Food
+Giant_Steak_Dried	Dried Giant Steak	Food
+Glass	Glass	Resource
+Glass_Advanced_Beam_Set	Glass Advanced Beams	Building
+Glass_Advanced_Beam_Set_Tempered	Reinforced Glass Advanced Beams	Building
+Glass_Beam	Glass Beam	Building
+Glass_Beam_Tempered	Reinforced Glass Beam	Building
+Glass_Bottle	Glass Bottle	Resource
+Glass_Bottle_Beer	Beer Bottle	Resource
+Glass_Bottle_Wine	Wine Bottle	Resource
+Glass_Curved_Set	Glass Curved Buildings	Building
+Glass_Curved_Set_Tempered	Reinforced Glass Curved Buildings	Building
+Glass_Diagonal_Curved_Wall_Angles	Glass Curved Wall Angles	Building
+Glass_Diagonal_Curved_Wall_Angles_Tempered	Reinforced Glass Curved Wall Angles	Building
+Glass_Diagonal_Set	Glass Diagonal Buildings	Building
+Glass_Diagonal_Set_Tempered	Reinforced Glass Diagonal Buildings	Building
+Glass_Door	Glass Door	Building
+Glass_Door_Reinforced	Reinforced Glass Door	Building
+Glass_Floor	Glass Floor	Building
+Glass_Floor_Tempered	Reinforced Glass Floor	Building
+Glass_Half_Pitch	Glass Halfpitches	Building
+Glass_Half_Pitch_Tempered	Reinforced Glass Halfpitches	Building
+Glass_Halfpiece	Glass Halfpieces	Building
+Glass_Halfpiece_Tempered	Reinforced Glass Halfpieces	Building
+Glass_Jar	Glass Jar	Resource
+Glass_Jar_Honey	Jarred Honey	Food
+Glass_Jar_Jam	Berry Jam	Food
+Glass_Ramp	Glass Roof	Building
+Glass_Ramp_Tempered	Reinforced Glass Roof	Building
+Glass_Roof_Corner	Glass Roof Corner	Building
+Glass_Roof_Corner_Tempered	Reinforced Glass Roof Corner	Building
+Glass_Roof_CurvedAngles	Glass Roof Curved Angle	Building
+Glass_Roof_CurvedAngles_Tempered	Reinforced Glass Roof Curved Angle	Building
+Glass_Wall	Glass Wall	Building
+Glass_Wall_Angle	Glass Wall Angled	Building
+Glass_Wall_Angle_Tempered	Reinforced Glass Wall Angled	Building
+Glass_Wall_Curved	Glass Wall/Roof Curved	Building
+Glass_Wall_Curved_Tempered	Reinforced Glass Wall/Roof Curved	Building
+Glass_Wall_Tempered	Reinforced Glass Wall	Building
+Glass_Window	Glass Window	Building
+Glass_Window_Reinforced	Reinforced Glass Window	Building
+Glassworking_Bench	Glassworking Bench	Deployable
+Glassworking_Bench_V2	Glassworking Bench	Deployable
+Glazed_Carrots	Glazed Carrots	Food
+Gold_Bed	Art Deco Bed	Deployable
+Gold_Bookshelf	Art Deco Bookshelf	Deployable
+Gold_Candle	Art Deco Candlestick	Deployable
+Gold_Chandelier	Art Deco Chandelier	Deployable
+Gold_Dining_Chair	Art Deco Dining Chair	Deployable
+Gold_Dresser	Art Deco Dresser	Deployable
+Gold_Fireplace	Art Deco Fireplace	Deployable
+Gold_Fireplace_Cap	Art Deco Fireplace Cap	Deployable
+Gold_Fireplace_Ext	Art Deco Fireplace Extension	Deployable
+Gold_Living_Chair	Art Deco Lounge Chair 	Deployable
+Gold_Living_Chair2	Art Deco 2-Seater Couch	Deployable
+Gold_Living_Chair3	Art Deco 3-Seater Couch	Deployable
+Gold_Nightstand	Art Deco Nightstand	Deployable
+Gold_Ore	Gold Ore	Ore
+Gold_Ore_Lure	Gold Ore Lure	Attachment
+Gold_Partition	Art Deco Partition	Deployable
+Gold_Rug	Art Deco Rug	Deployable
+Gold_Safe	Art Deco Safe	Deployable
+Gold_Shelf_Wall	Art Deco Wall Shelf	Deployable
+Gold_Sitting_Bench	Art Deco Sitting Bench	Deployable
+Gold_Standing_Lamp	Art Deco Floor Lamp	Deployable
+Gold_Table_10Seater	Art Deco 10-Seater Table	Deployable
+Gold_Table_6Seater	Art Deco 6-Seater Table	Deployable
+Gold_Table_Round	Art Deco Round Table	Deployable
+Gold_Vase	Art Deco Vase	Deployable
+Gold_Vault	Art Deco Vault	Deployable
+Gold_Wall_Light	Art Deco Wall Light	Deployable
+Gold_Wall_Sign	Art Deco Wall Sign	Deployable
+Gold_Wardrobe	Art Deco Wardrobe	Deployable
+Gold_Wire	Gold Wire	Resource
+Gorse_Flower_Lure	Gorse Flower Lure	Attachment
+Great_Hunt_Device	NOREX Boss Tracker Upgrade	Other
+GreatApe_Log_Projectile	GreatApe Log Projectile	Other
+GreatApe_Rock_Projectile	GreatApe Rock Projectile	Other
+GreatApe_Rock_Projectile_Fast	GreatApe Rock Projectile Fast	Other
+GreenTea	Tea	Resource
+Grilled_Chicken	Chargrilled Chicken	Food
+Grilled_Freshwater_Fish	Grilled Freshwater Fillet	Food
+Grilled_Saltwater_Fish	Grilled Saltwater Fillet	Food
+Gruel	Gruel	Food
+Guano	Guano	Resource
+Gunpowder	Gunpowder	Resource
+Guns_Attachment_Damage_1	Projectile Damage Attachment	Attachment
+Guns_Attachment_Damage_2	Specialist Projectile Damage Attachment	Attachment
+Guns_Attachment_ExtendedAmmo_1	Extended Ammo Attachment	Attachment
+Guns_Attachment_ExtendedAmmo_2	Specialist Extended Ammo Attachment	Attachment
+Hammer_Attachment_Repair_1	Repair Speed Attachment	Attachment
+Hammer_Attachment_Repair_2	Advanced Repair Speed Attachment	Attachment
+HammerheadSlug_Spit	HammerheadSlug Spit	Other
+Hard_Leather_Arms	Cured Leather Arms Armor	Armor
+Hard_Leather_Chest	Cured Leather Chest Armor	Armor
+Hard_Leather_Feet	Cured Leather Feet Armor	Armor
+Hard_Leather_Head	Cured Leather Head Armor	Armor
+Hard_Leather_Legs	Cured Leather Leg Armor	Armor
+Hay_Bale	Hay Bale	Deployable
+Hazmat_Arms	Hazmat Arm Armor	Armor
+Hazmat_Chest	Hazmat Chest Armor	Armor
+Hazmat_Feet	Hazmat Feet Armor	Armor
+Hazmat_Head	Hazmat Head Armor	Armor
+Hazmat_Legs	Hazmat Leg Armor	Armor
+Head_Attachment_Boss_Tracker	Tracking Attachment	Attachment
+Health_Elixir	Health Recovery Elixir	Medical
+Health_Enhancement_Tonic	Health Recovery Tonic	Medical
+Health_Remedy	Health Recovery Concoction	Medical
+Heater_Large	Heavy Heater 	Deployable
+Heavy_Glass_Floor	Fortified Glass Floor	Building
+Heavy_Glass_Ramp	Fortified Glass Ramp	Building
+Heavy_Glass_Wall	Fortified Glass Wall	Building
+Heavy_Obsidian_Arms	Heavy Obsidian Arm Armor	Armor
+Heavy_Obsidian_Chest	Heavy Obsidian Chest Armor	Armor
+Heavy_Obsidian_Feet	Heavy Obsidian Feet Armor	Armor
+Heavy_Obsidian_Head	Heavy Obsidian Head Armor	Armor
+Heavy_Obsidian_Legs	Heavy Obsidian Leg Armor	Armor
+Helmet_Attachment_Cave_Resistance_1	Supplemental Respiration Attachment	Attachment
+Helmet_Attachment_Cave_Resistance_2	Advanced Supplemental Respiration Attachment	Attachment
+Helmet_Attachment_Poison_Water_1	Supplemental Filtration Attachment	Attachment
+Helmet_Attachment_Poison_Water_2	Advanced Supplemental Filtration Attachment	Attachment
+Helmet_Attachment_Storm_Resistance_1	Storm Visor Attachment	Attachment
+Helmet_Attachment_Storm_Resistance_2	Advanced Storm Visor Attachment	Attachment
+Herbalism_Bench	Herbalism Bench	Deployable
+Hitching_Post	Hitching Post	Deployable
+Hitching_Rope	Hitching Rope	Other
+Homestead_Barbed_Wire_Fence	Barbed Wire Fence	Building
+Homestead_BarnDoor	Barn Door	Deployable
+Homestead_BirdBath_Gold	Homestead Gold Bird Bath	Deployable
+Homestead_BirdBath_Iron	Homestead Iron Bird Bath	Deployable
+Homestead_BirdFeeder	Homestead Bird Feeder	Deployable
+Homestead_Butter_Churn	Homestead Barrel Butter Churn	Deployable
+Homestead_Butter_Churn_Large	Homestead Dash Butter Churn	Deployable
+Homestead_Cabinet	Homestead Cabinet	Deployable
+Homestead_Cabinet_LRG	Large Homestead Cabinet	Deployable
+Homestead_Cheese	Homestead Aged Cheese	Deployable
+Homestead_Coffee_Grinder	Homestead Coffee Grinder	Deployable
+Homestead_Copper_Pot	Homestead Copper Pot	Deployable
+Homestead_Cuckcoo_Clock	Homestead Cuckcoo Clock	Deployable
+Homestead_Curtain	Homestead Curtain	Building
+Homestead_Cushion_A	Homestead Soft Cushion	Deployable
+Homestead_Cushion_B	Homestead Hard Cushion	Deployable
+Homestead_Farm_Railing	Farm Fence	Building
+Homestead_Farm_Railing_Gate	Farm Fence Gate	Building
+Homestead_Fireplace	Homestead Fireplace	Deployable
+Homestead_Fireplace_Bellows	Homestead Fireplace Bellows	Deployable
+Homestead_Fireplace_Cap	Homestead Fireplace Cap	Deployable
+Homestead_Fireplace_Ext	Homestead Fireplace Extension	Deployable
+Homestead_Fireplace_Screen	Homestead Fireplace Screen	Deployable
+Homestead_Fireplace_Tools	Homestead Fireplace Tools	Deployable
+Homestead_Flower_Pot_A	Flower Pot Classic	Deployable
+Homestead_Flower_Pot_B	Flower Pot Short	Deployable
+Homestead_Flower_Pot_C	Flower Pot Round Large	Deployable
+Homestead_Flower_Pot_D	Flower Pot Tall	Deployable
+Homestead_Flower_Pot_E	Flower Pot Round	Deployable
+Homestead_Food_Silo	Homestead Silo	Deployable
+Homestead_Hanging_Meat	Homestead Hanging Meat	Deployable
+Homestead_Honey_Pot	Homestead Honey Pot	Deployable
+Homestead_Iron_Stove	Homestead Iron Stove	Deployable
+Homestead_Kitchen_Bench	Homestead Kitchen Bench	Deployable
+Homestead_Kitchen_Butchery	Homestead Butchery Bench	Deployable
+Homestead_Kitchen_Corner	Homestead Kitchen Corner Bench	Deployable
+Homestead_Kitchen_Herbalism	Homestead Medicine Bench	Deployable
+Homestead_Kitchen_Sink	Homestead Kitchen Sink	Deployable
+Homestead_Kitchen_Storage	Homestead Kitchen Storage Block	Deployable
+Homestead_Kitchen_Stove	Homestead Kitchen Stove	Deployable
+Homestead_Knitting_Decor	Homestead Knitting Decor	Deployable
+Homestead_Lamp_Ground	Homestead Lamp Post	Deployable
+Homestead_Lamp_Wall	Homestead Wall Lamp	Deployable
+Homestead_Lantern	Homestead Rustic Lamp	Deployable
+Homestead_Picnic_Table	Homestead Picnic Table	Deployable
+Homestead_Pitchfork	Homestead Pitchfork	Tool
+Homestead_PlanterBox_SML	Homestead Planter Box	Deployable
+Homestead_Quilted_Bed	Homestead Quilted Bed	Deployable
+Homestead_Ranch_Gate_Sign	Ranch Gate Sign	Deployable
+Homestead_Ranch_Sign	Ranch Sign	Deployable
+Homestead_Refrigerator	Homestead Refrigerator	Deployable
+Homestead_Retaining_Wall	Retaining Wall	Building
+Homestead_Rocking_Chair_Double	Homestead Double Rocking Chair	Deployable
+Homestead_Rocking_Chair_Single	Homestead Rocking Chair	Deployable
+Homestead_Saloon_Door	Homestead Saloon Door	Building
+Homestead_Sewing_Machine	Homestead Sewing Machine	Deployable
+Homestead_Shutter	Homestead Shutter	Building
+Homestead_Soft_Sofa_Double	Homestead Soft Sofa	Deployable
+Homestead_Soft_Sofa_Single	Homestead Soft Armchair	Deployable
+Homestead_Spawn_Blocker_Scarecrow	Homestead Scarecrow	Deployable
+Homestead_Spinning_Wheel	Homestead Spinning Wheel	Deployable
+Homestead_Swing_Chair	Homestead Swing Chair	Deployable
+Homestead_Vintage_Jar	Homestead Vintage Jar	Deployable
+Homestead_Wall_Candle	Homestead Wall Candle	Deployable
+Homestead_Water_Tank	Homestead Water Tank	Deployable
+Homestead_Weapon_Rack	Wooden Weapon Rack (Double)	Deployable
+Homestead_Weapon_Rack_Single	Wooden Weapon Rack (Single)	Deployable
+Homestead_Weather_Vane	Homestead Weather Vane	Deployable
+Homestead_Well	Homestead Well	Deployable
+Homestead_Wildflower_Bluebell	Wildflower (Bluebell)	Deployable
+Homestead_Wildflower_Daisy	Wildflower (Daisy)	Deployable
+Homestead_Wildflower_Lavender	Wildflower (Lavender)	Deployable
+Homestead_Wildflower_Poppy	Wildflower (Poppy)	Deployable
+Homestead_Wildflower_Strawflower	Wildflower (Strawflower)	Deployable
+Honey	Honey	Food
+Honey_Mead	Honey Mead	Drink
+Honey_Pastry	Honey Glazed Pastry	Food
+Honey_Tea	Honey Tea	Other
+Honeycomb	Honeycomb	Food
+Hopping_Creature_Head	Hopper Vestige	Animal
+Hopping_Creature_Swamp_Head	Swamp Hopper Vestige	Animal
+Hopping_Creature_Swamp_Trophy	Swamp Hopper Trophy	Animal
+Hopping_Creature_Trophy	Hopper Trophy	Animal
+Horse_Head_A1	Brown Horse Vestige	Animal
+Horse_Head_A2	Black Horse Vestige	Animal
+Horse_Head_A3	White Horse Vestige	Animal
+Horse_Trophy_A1	Brown Horse Trophy	Animal
+Horse_Trophy_A2	Black Horse Trophy	Animal
+Horse_Trophy_A3	White Horse Trophy	Animal
+Hunter_Arms	Hunter Arms Armor	Armor
+Hunter_Chest	Hunter Chest Armor	Armor
+Hunter_Feet	Hunter Feet Armor	Armor
+Hunter_Head	Hunter Head Armor	Armor
+Hunter_Legs	Hunter Leg Armor	Armor
+Hunters_Backpack	Xenon Backpack	Pouch
+Hyena_Statue_Bronze	Bronze Hyena Statue	Deployable
+Ice	Ice	Resource
+Ice_Advanced_Beam_Set	Ice Advanced Beams	Building
+Ice_Armor_Fragment	Ice Armor Fragment	Resource
+Ice_Beam	Ice Beam	Building
+Ice_Borer	Ice Borer	Deployable
+Ice_Curved_Set	Ice Curved Buildings	Building
+Ice_Diagonal_Curved_Wall_Angles	Ice Curved Wall Angles	Building
+Ice_Diagonal_Set	Ice Diagonal Buildings	Building
+Ice_Floor	Ice Floor	Building
+Ice_Half_Pitch	Ice Halfpitches	Building
+Ice_Halfpiece	Ice Halfpieces	Building
+Ice_Ramp	Ice Roof/Ramp	Building
+Ice_Roof_Corner	Ice Roof Corner	Building
+Ice_Roof_CurvedAngles	Ice Curved Roof Angles	Building
+Ice_Wall	Ice Wall	Building
+Ice_Wall_Angle	Ice Wall Angled	Building
+Ice_Wall_Curved	Ice Wall/Roof Curved	Building
+IceBox	Ice Box	Deployable
+Icebox_Backpack	Portable Icebox Backpack	Pouch
+IceMammoth_Armor_Arms	Rimetusk Arms Armor	Armor
+IceMammoth_Armor_Chest	Rimetusk Chest Armor	Armor
+IceMammoth_Armor_Feet	Rimetusk Feet Armor	Armor
+IceMammoth_Armor_Head	Rimetusk Head Armor	Armor
+IceMammoth_Armor_Legs	Rimetusk Legs Armor	Armor
+IceMammoth_Attachment_Melee	Rimetusk Frost Attachment	Attachment
+IceMammoth_Fractured_Ice	IceMammoth Fractured Ice	Other
+IceMammoth_Head	Rimetusk Matriarch Vestige	Animal
+IceMammoth_Ice_Projectile	IceMammoth Ice Projectile	Other
+IceMammoth_Module	Rimetusk Arctic Module	Alteration
+IceMammoth_Shield	Rimetusk Shield	Armor
+IceMammoth_Spear	Rimetusk Spear	Weapon
+IceMammoth_Throwing_Spear	Rimetusk Javelin	Weapon
+IceMammoth_Trap	Rimetusk Snap Trap	Deployable
+IceMammoth_Trophy_Chandelier	Rimetusk Chandelier	Animal
+IceMammoth_Trophy_Feature	Rimetusk Display Trophy	Animal
+IceMammoth_Trophy_Head	Rimetusk Head Trophy	Animal
+Infected_Bark	Infected Bark	Resource
+Interior_Wood_Beam	Interior Wood Beam	Building
+Interior_Wood_Crate_Medium	Medium Interior Wood Crate	Deployable
+Interior_Wood_Crate_Small	Small Interior Wood Crate	Deployable
+Interior_Wood_Cupboard	Interior Wood Cupboard	Deployable
+Interior_Wood_Cupboard_Small	Small Interior Wood Cupboard	Deployable
+Interior_Wood_Ladder	Interior Wood Ladder	Building
+Iron_Beam	Aluminium Beam	Building
+Iron_Bucket	Iron Bucket	Other
+Iron_Door	Aluminium Door	Building
+Iron_Floor	Aluminium Floor	Building
+Iron_Half_Pitch	Aluminium Halfpitches	Building
+Iron_Halfpiece	Aluminium Halfpieces	Building
+Iron_Hammer	Iron Hammer	Tool
+Iron_Lure	Iron Lure	Attachment
+Iron_Nail	Iron Nail	Resource
+Iron_Railing	Aluminium Railing	Building
+Iron_Railing_Gate	Aluminium Railing Gate	Building
+Iron_Ramp	Aluminium Roof/Ramp	Building
+Iron_Roof_Corner	Aluminium Roof Corner	Building
+Iron_Shears	Iron Shears	Tool
+Iron_Sign_Small	Small Iron Sign	Deployable
+Iron_TrapDoor	Aluminium Trapdoor	Building
+Iron_Wall	Aluminium Wall	Building
+Iron_Wall_Angle	Aluminium Wall Angled	Building
+Iron_Window	Aluminium Window	Building
+Iron_Wood_Arrow	Miasmic Arrow	Ammo
+Iron_Wood_Axe	Miasmic Axe	Tool
+Iron_Wood_Bolt	Miasmic Bolt	Ammo
+Iron_Wood_Knife	Miasmic Knife	Tool
+Iron_Wood_Pickaxe	Miasmic Pickaxe	Tool
+Iron_Wood_Sickle	Miasmic Sickle	Tool
+Iron_Wood_Sledgehammer	Miasmic Sledgehammer	Tool
+Iron_Wood_Spear	Miasmic Spear	Weapon
+Iron_Wood_Throwing_Knife	Miasmic Throwing Knife	Tool
+Iron_Wood_Throwing_Spear	Miasmic Javelin	Weapon
+Item_Medicine_Bag	Medical Satchel	Pouch
+Jackhammer	Jackhammer	Tool
+Jaguar_Black_Head	Black Jaguar Vestige	Animal
+Jaguar_Black_Trophy	Black Jaguar Trophy	Animal
+Jaguar_Head	Jaguar Vestige	Animal
+Jaguar_Statue_Bronze	Bronze Jaguar Statue	Deployable
+Jaguar_Trophy	Jaguar Trophy	Animal
+Jerry_Can_Water	Water Can	Other
+Jerrycan	Biofuel Can	Other
+Juvenile_Ape_Head	Garganutan Vestige	Animal
+Juvenile_Ape_Trophy	Garganutan Trophy	Animal
+Juvenile_Rock_Golem_Trophy	Quarrite Trophy	Animal
+Kea_Head	Kea Vestige	Animal
+Kea_Trophy	Kea Trophy	Animal
+Kit_Concrete_Furnace	Concrete Furnace	Deployable
+Kit_Electric_Furnace	Electric Furnace	Deployable
+Kit_Floor_Torch	Floor Torch	Deployable
+Kit_Generator	Biofuel Generator	Deployable
+Kit_Machining_Bench	Machining Bench	Deployable
+Kit_Metal_Cupboard	Iron Cupboard	Deployable
+Kit_Mortar_And_Pestle	Mortar and Pestle	Deployable
+Kit_Oxite_Dissolver	Oxite Dissolver	Deployable
+Kit_Radar	Radar	Deployable
+Kit_Road	Road Kit	Other
+Kit_Skinning_Bench	Skinning Bench	Deployable
+Kit_Stone_Furnace	Stone Furnace	Deployable
+Kit_Wall_Torch	Wall Torch	Deployable
+Kit_Wood_Cupboard	Wood Cupboard	Deployable
+Kitchen_Bench	Kitchen Bench	Deployable
+Kitchen_Corner_Bench	Kitchen Corner Bench	Deployable
+Kitchen_Sink	Plumbed Sink	Deployable
+Kitchen_Storage	Kitchen Storage Block	Deployable
+Kitchen_Stove	Biofuel Stove	Deployable
+Kiwi_Fruit	Kiwifruit	Food
+Kiwi_Head	Kiwi Vestige	Animal
+Kiwi_Nest	Makeshift Kiwi Nest	Deployable
+Kiwi_Trophy	Kiwi Trophy	Animal
+Kiwifruit_Jam	Kiwifruit Jam	Food
+Kiwifruit_Sorbet	Kiwifruit Sorbet	Food
+Knife_Attachment_Bone_Yield_1	Carcass Harvesting Attachment	Attachment
+Knife_Attachment_Bone_Yield_2	Advanced Carcass Harvesting Attachment	Attachment
+Knife_Attachment_Leather_Yield_1	Leather Attachment	Attachment
+Knife_Attachment_Leather_Yield_2	Advanced Leather Attachment	Attachment
+Knife_Attachment_Prime_Meat_Chance_1	Prime Meat Attachment	Attachment
+Knife_Attachment_Prime_Meat_Chance_2	Advanced Prime Meat Attachment	Attachment
+Knife_Attachment_VestigeChance_1	Knife Vestige Attachment	Attachment
+Knife_Attachment_VestigeChance_2	Specialist Knife Vestige Attachment	Attachment
+Komodo_Head	Komodo Vestige	Animal
+Komodo_Statue_Stone	Stone Komodo Statue	Deployable
+Komodo_Trophy	Komodo Trophy	Animal
+Kumara	Kumara	Food
+Lab_Stool	Battered Stool	Deployable
+Lamb_Head	Lamb Vestige	Animal
+Lamb_Trophy	Lamb Trophy	Animal
+Land_Shark_Head	Landshark Vestige	Animal
+Landing_Pad_Player	Dropship Landing Pad	Deployable
+Landing_Pad_Prop	TPS Landing Pad	Deployable
+Landmine	Makeshift Landmine	Deployable
+Landmine_Burn	Incendiary Landmine	Deployable
+Landmine_Enemy	Makeshift Landmine	Deployable
+Landmine_Freeze	Cryo Landmine	Deployable
+Landmine_Poison	Poison Gas Landmine	Deployable
+Landmine_Shock	Volt Landmine	Deployable
+Landshark_Spit	Landshark Spit	Other
+Landshark_Spit_Large	Landshark Spit Large	Other
+Landshark_Trophy	Landshark Trophy	Animal
+Lantern	Lantern	Tool
+Large_Advanced_Aquarium	Large Advanced Aquarium	Deployable
+Larkwell_Armor_Alpha_Arms	Larkwell Martinez Tachyon Arm Armor	Armor
+Larkwell_Armor_Alpha_Chest	Larkwell Martinez Tachyon Chest Armor	Armor
+Larkwell_Armor_Alpha_Feet	Larkwell Martinez Tachyon Feet Armor	Armor
+Larkwell_Armor_Alpha_Head	Larkwell Martinez Tachyon Head Armor	Armor
+Larkwell_Armor_Alpha_Legs	Larkwell Martinez Tachyon Legs Armor	Armor
+Larkwell_Armor_Black_Arms	LM Beastmaster Arm Armor	Armor
+Larkwell_Armor_Black_Chest	LM Beastmaster Chest Armor	Armor
+Larkwell_Armor_Black_Feet	LM Beastmaster Feet Armor	Armor
+Larkwell_Armor_Black_Head	LM Beastmaster Head Armor	Armor
+Larkwell_Armor_Black_Legs	LM Beastmaster Leg Armor	Armor
+Laser_Attachment_Electric	Electric Conversion Attachment	Attachment
+Laser_Attachment_Fire	Fire Conversion Attachment	Attachment
+Laser_Attachment_Frost	Frost Conversion Attachment	Attachment
+Laser_Attachment_Poison	Poison Conversion Attachment	Attachment
+Laser_Pistol	Laser Sidearm	Weapon
+Laser_Pistol_Ammo	Laser Pistol Ammo	Ammo
+Laser_Tripwire_Enemy	Laser Tripwire	Deployable
+Launcher_Ammo_Rudimentary_Grenade	Crude Grenade	Weapon
+Launcher_Ammo_Rudimentary_Smoke	Smoke Bomb	Weapon
+Lava_Broodling_Head	Lava Broodling Vestige	Animal
+Lava_Hunter_Attachment	Lava Hunter Scorch Attachment	Attachment
+Lava_Hunter_Backpack	Lava Hunter Heated Backpack	Pouch
+Lava_Hunter_Broodling_Trophy	Lava Broodling Trophy	Animal
+Lava_Hunter_Chair	Lava Hunter Throne	Animal
+Lava_Hunter_Feature	Lava Hunter Display	Animal
+Lava_Hunter_Head	Lava Hunter Vestige	Animal
+Lava_Hunter_Horn	Hardened Horn	Resource
+Lava_Hunter_Magma	Hardened Magma	Resource
+Lava_Hunter_Mine	Lava Hunter Bomber Mine	Deployable
+Lava_Hunter_Module	Lava Hunter Volcanic Module	Alteration
+Lava_Hunter_Sickle	Lava Hunter Sickle	Tool
+Lava_Hunter_Trophy	Lava Hunter Trophy	Animal
+Lava_Viscid_Head	Ignari Vestige	Animal
+Lava_Viscid_Trophy	Ignari Trophy	Animal
+LavaHunter_Spit	LavaHunter Spit	Other
+Layered_Plating	Layered Plating	Deployable
+Leather	Leather	Resource
+Leather_Arms	Leather Arms Armor	Armor
+Leather_Chest	Leather Chest Armor	Armor
+Leather_Curtain_Door	Leather Curtain Door	Building
+Leather_Curtain_Window	Leather Curtain Window	Building
+Leather_Feet	Leather Feet Armor	Armor
+Leather_Head	Leather Head Armor	Armor
+Leather_Legs	Leather Leg Armor	Armor
+LegendaryWeapon_Ape_Club	Biotech Maul	Tool
+LegendaryWeapon_Black_Wolf_Revolver	Frontier Revolver	Weapon
+LegendaryWeapon_Bow	Tactical Bow	Weapon
+LegendaryWeapon_GolemGauntlet	Mining Armature	Weapon
+LegendaryWeapon_IceMammoth_Sledgehammer	Frostbreaker	Tool
+LegendaryWeapon_IceMammoth_Sledgehammer_Ammo	Ice	Resource
+LegendaryWeapon_LavaHunter_FlameThrower	Heavy Flamethrower	Weapon
+LegendaryWeapon_Sandworm_Crossbow	Javelin Launcher	Weapon
+LegendaryWeapon_Sandwyrm_Chainsaw	Timber Extraction Unit	Tool
+LegendaryWeapon_Scorpion_Rifle	Kinetic Rifle	Weapon
+LegendaryWeapon_Sniper	Anti-materiel Rifle	Weapon
+Legs_Attachment_Jump_1	Jump Attachment	Attachment
+Legs_Attachment_Jump_2	Specialist Jump Attachment	Attachment
+Licence	Legendary Licence	Resource
+Light_Worklamp_Directional	Directional Worklamp	Deployable
+Light_Worklamp_Omnidirectional	Worklamp	Deployable
+LightningRod_Basic	Lightning Rod	Deployable
+LightningRod_Platinum	Platinum Lightning Rod	Deployable
+Lily	Lily	Resource
+Limestone	Limestone	Resource
+Limestone_Advanced_Beam_Set	Limestone Advanced Beams	Building
+Limestone_Beam	Limestone Beam	Building
+Limestone_Curved_Set	Limestone Curved Buildings	Building
+Limestone_Diagonal_Curved_Wall_Angles	Limestone Curved Wall Angles	Building
+Limestone_Diagonal_Set	Limestone Diagonal Buildings	Building
+Limestone_Floor	Limestone Floor	Building
+Limestone_Frame	Limestone Frame	Building
+Limestone_Half_Pitch	Limestone Halfpitches	Building
+Limestone_Halfpiece	Limestone Halfpieces	Building
+Limestone_Ramp	Limestone Ramp	Building
+Limestone_Roof_Corner	Limestone Roof Corner	Building
+Limestone_Roof_CurvedAngles	Limestone Roof Curved Angle	Building
+Limestone_Wall	Limestone Wall	Building
+Limestone_Wall_Angle	Limestone Wall Angled	Building
+Limestone_Wall_Curved	Limestone Wall/Roof Curved	Building
+Lithium_Arrow	Lithium Arrow	Ammo
+Lithium_Axe	Lithium Axe	Tool
+Lithium_Bolt	Lithium Bolt	Ammo
+Lithium_Bow	Lithium Bow	Weapon
+Lithium_Crossbow	Lithium Crossbow	Weapon
+Lithium_Knife	Lithium Knife	Tool
+Lithium_Ore	Lithium Ore	Ore
+Lithium_Pickaxe	Lithium Pickaxe	Tool
+Lithium_Refined	Active Lithium	Resource
+Lithium_Shield	Lithium Shield	Armor
+Lithium_Sickle	Lithium Sickle	Tool
+Lithium_Sledgehammer	Lithium Sledgehammer	Tool
+Lithium_Spear	Lithium Spear	Weapon
+Lithium_Throwing_Knife	Lithium Throwing Knife	Tool
+Lithium_Throwing_Spear	Lithium Javelin	Weapon
+Lizard_Head_A1	Spotted Lizard Vestige	Animal
+Lizard_Head_A2	Blue Lizard Vestige	Animal
+Lizard_Head_A3	Green Lizard Vestige	Animal
+Lizard_Head_A4	Grey Lizard Vestige	Animal
+Lizard_Head_A5	Red Lizard Vestige	Animal
+Lizard_Head_A6	Striped Lizard Vestige	Animal
+Lizard_Head_A7	Yellow Lizard Vestige	Animal
+Lizard_Head_A8	Mottled Lizard Vestige	Animal
+Lizard_Head_A9	Ghost Lizard Vestige	Animal
+Lizard_Trophy_A1	Spotted Lizard Trophy	Animal
+Lizard_Trophy_A2	Blue Lizard Trophy	Animal
+Lizard_Trophy_A3	Green Lizard Trophy	Animal
+Lizard_Trophy_A4	Grey Lizard Trophy	Animal
+Lizard_Trophy_A5	Red Lizard Trophy	Animal
+Lizard_Trophy_A6	Striped Lizard Trophy	Animal
+Lizard_Trophy_A7	Yellow Lizard Trophy	Animal
+Lizard_Trophy_A8	Mottled Lizard Trophy	Animal
+Lizard_Trophy_A9	Ghost Lizard Trophy	Animal
+Longbow	Longbow	Weapon
+Machete	Machete	Tool
+MakeshiftRadio	Makeshift Radio	Deployable
+Mammoth_Head	Woolly Mammoth Vestige	Animal
+Mammoth_Trophy	Woolly Mammoth Trophy	Animal
+Mammoth_Tusk	Mammoth Tusk	Resource
+Mange_Wolf_Alpha_Head	Skulmutt Prime Vestige	Animal
+Mange_Wolf_Alpha_Trophy	Skulmutt Prime Trophy	Animal
+Mange_Wolf_Head	Skulmutt Vestige	Animal
+Mange_Wolf_Trophy	Skulmutt Trophy	Animal
+Manufacturer	Manufacturer	Deployable
+Masonry_Bench	Masonry Bench	Deployable
+Masonry_Bench_T3	Advanced Masonry Bench	Deployable
+Masonry_Bench_T4	Electric Masonry Bench	Deployable
+Material_Processor	Material Processor	Deployable
+Medic_Backpack	Biomore Backpack	Pouch
+Medic_Cabinet	Medic Cabinet	Deployable
+Medicine_Bench	Medicine Bench	Deployable
+Meta_Agave_Seed	Agave Farming Packet	Seed
+Meta_Antibiotic_Vaccine_Alpha	Antibiotic Vaccine I	Medical
+Meta_Antibiotic_Vaccine_Beta	Antibiotic Vaccine II	Medical
+Meta_Antibiotic_Vaccine_Charlie	Antibiotic Vaccine III	Medical
+Meta_Antiparasitic_Vaccine_Alpha	Anti-parasitic Vaccine I	Medical
+Meta_Antiparasitic_Vaccine_Beta	Anti-parasitic Vaccine II	Medical
+Meta_Antiparasitic_Vaccine_Charlie	Anti-parasitic Vaccine III	Medical
+Meta_Antipoison_Vaccine_Alpha	Anti-poison Vaccine I	Medical
+Meta_Antipoison_Vaccine_Beta	Anti-poison Vaccine II	Medical
+Meta_Antipoison_Vaccine_Charlie	Anti-poison Vaccine III	Medical
+Meta_Arrow_Inaris_Alpha	Inaris "Aruda" Arrow	Ammo
+Meta_Arrow_Inaris_Bravo	Inaris "Rouge" Arrow	Ammo
+Meta_Arrow_Inaris_Charlie	Inaris "Biana" Arrow	Ammo
+Meta_Arrow_Inaris_Delta	Inaris "Netch" Arrow	Ammo
+Meta_Arrow_Inaris_Set_Bravo	Inaris "Rouge" Arrow Bundle	Ammo
+Meta_Arrow_Inaris_Set_Charlie	Inaris "Biana" Arrow Bundle	Ammo
+Meta_Arrow_Inaris_Set_Delta	Inaris "Netch" Arrow Bundle	Ammo
+Meta_Arrow_Larkwell_Ballistic	Larkwell Martinez Ballistic Arrow	Ammo
+Meta_Arrow_Larkwell_Bleed	Larkwell Martinez Bleed Arrow	Ammo
+Meta_Arrow_Larkwell_Standard	Larkwell Martinez Arrow	Ammo
+Meta_Arrow_Larkwell_Tazer	Larkwell Martinez Tazer Arrow	Ammo
+Meta_Arrow_Printed_Alpha	MXC Venom Arrow	Ammo
+Meta_Arrow_Printed_Beta	MXC Nerve Arrow	Ammo
+Meta_Arrow_Printed_Charlie	MXC Flange Arrow	Ammo
+Meta_Arrow_Set_Inaris_Alpha	Inaris "Aruda" Arrow Bundle	Ammo
+Meta_Arrow_Set_Larkwell_Ballistic	Larkwell Ballistic Arrow Bundle	Ammo
+Meta_Arrow_Set_Larkwell_Bleed	Larkwell Bleed Arrow Bundle	Ammo
+Meta_Arrow_Set_Larkwell_Standard	Larkwell Arrow Bundle	Ammo
+Meta_Arrow_Set_Larkwell_Tazer	Larkwell Tazer Arrow Bundle	Ammo
+Meta_Arrow_Set_Printed_Alpha	MXC Venom Arrow Bundle	Ammo
+Meta_Arrow_Set_Printed_Beta	MXC Nerve Arrow Bundle	Ammo
+Meta_Arrow_Set_Printed_Charlie	MXC Flange Arrow Bundle	Ammo
+Meta_Arrow_Set_Shengong	Shengong "Wenhe" Arrow Bundle	Ammo
+Meta_Arrow_Shengong	Shengong "Wenhe" Arrow	Ammo
+Meta_Avocado_Seed	Avocado Farming Packet	Seed
+Meta_Axe	Xigo "Jack" Axe	Tool
+Meta_Axe_Inaris_Alpha	Inaris "Dias" Axe	Tool
+Meta_Axe_Inaris_Bravo	Inaris "Sali" Axe	Tool
+Meta_Axe_Inaris_Charlie	Inaris "Ersa" Axe	Tool
+Meta_Axe_Inaris_Delta	Inaris "Dawn" Axe	Tool
+Meta_Axe_Larkwell	Larkwell Martinez Axe	Tool
+Meta_Axe_Printed	MXC Axe	Tool
+Meta_Axe_Shengong_Alpha	Shengong "Heike" Axe	Tool
+Meta_Axe_Shengong_Beta	Shengong "Sen" Axe	Tool
+Meta_Axe_Shengong_Charlie	Shengong "Lie" Axe	Tool
+Meta_Axe_Shengong_Echo	Shengong CY7 Axe	Tool
+Meta_Backpack_Larkwell_Alpha	Larkwell Martinez Mercenary Backpack	Pouch
+Meta_Backpack_Larkwell_Beta	Larkwell Martinez Tactical Backpack 	Pouch
+Meta_Banana_Seed	Banana Farming Packet	Seed
+Meta_Bandage_Shengong	Shengong "Yeying" Bandage	Medical
+Meta_Bean_Seed	Bean Farming Packet	Seed
+Meta_Berry_Seed	Berry Farming Packet	Seed
+Meta_Biolab_Inhaler_AlphaWolf	Regenerative Combat Inhaler	Medical
+Meta_Biolab_Inhaler_Hammerhead	Noxious Mining Inhaler	Medical
+Meta_Biolab_Inhaler_IceMammoth	Cold Survival Inhaler	Medical
+Meta_Biolab_Inhaler_LavaHunter	Lava Survival Inhaler	Medical
+Meta_Biolab_Inhaler_RockGolem	Cave Survival Inhaler	Medical
+Meta_Biolab_Inhaler_Sandworm	Heat Survival Inhaler	Medical
+Meta_Biolab_Inhaler_Scorpion	Defensive Combat Inhaler	Medical
+Meta_Biolab_Inhaler_SwampApe	Noxious Logging Inhaler	Medical
+Meta_Blood_Thinning_Vaccine_Alpha	Blood Thinning Vaccine I	Medical
+Meta_Blood_Thinning_Vaccine_Beta	Blood Thinning Vaccine II	Medical
+Meta_Blood_Thinning_Vaccine_Charlie	Blood Thinning Vaccine III	Medical
+Meta_Bolt_Larkwell_Electroshock	Larkwell Martinez Charged Bolt	Ammo
+Meta_Bolt_Larkwell_Explosive	Larkwell Martinez Explosive Bolt	Ammo
+Meta_Bolt_Larkwell_Piercing	Larkwell Martinez Piercing Bolt	Ammo
+Meta_Bolt_Larkwell_Standard	Larkwell Martinez Bolt	Ammo
+Meta_Bolt_Set_Larkwell_Electroshock	Larkwell Charged Bolt Bundle	Ammo
+Meta_Bolt_Set_Larkwell_Explosive	Larkwell Explosive Bolt Bundle	Ammo
+Meta_Bolt_Set_Larkwell_Piercing	Larkwell Piercing Bolt Bundle	Ammo
+Meta_Bolt_Set_Larkwell_Standard	Larkwell Bolt Bundle	Ammo
+Meta_Bow_Larkwell	Larkwell Martinez Compound Bow	Weapon
+Meta_Bow_Shengong_Alpha	Shengong "Jijing" Bow	Weapon
+Meta_Bow_Shengong_Beta	Shengong "Ji" Bow	Weapon
+Meta_Bow_Shengong_Charlie	Shengong "Zhang Hu" Bow	Weapon
+Meta_Bow_Shengong_Delta	Shengong HS2 Bow	Weapon
+Meta_Bow_Shengong_Echo	Shengong CZ4 Bow	Weapon
+Meta_Bramble_Seed	Bramble Farming Packet	Seed
+Meta_Campfire_Printed	MXC Campfire	Deployable
+Meta_Canteen_Shengong	Shengong "Hulu" Canteen	Drink
+Meta_Carbon_Arms_Alpha	ST-700 Arms Armor	Armor
+Meta_Carbon_Arms_Beta	CX-400 Arms Armor	Armor
+Meta_Carbon_Chest_Alpha	ST-700 Chest Armor	Armor
+Meta_Carbon_Chest_Beta	CX-400 Chest Armor	Armor
+Meta_Carbon_Feet_Alpha	ST-700 Feet Armor	Armor
+Meta_Carbon_Feet_Beta	CX-400 Feet Armor	Armor
+Meta_Carbon_Head_Alpha	ST-700 Head Armor	Armor
+Meta_Carbon_Head_Beta	CX-400 Head Armor	Armor
+Meta_Carbon_Legs_Alpha	ST-700 Legs Armor	Armor
+Meta_Carbon_Legs_Beta	CX-400 Legs Armor	Armor
+Meta_Carrot_Seed	Carrot Farming Packet	Seed
+Meta_Coal	Comet Coal	Ore
+Meta_Coal_Set	UDA Comet Coal Resource Supply	Resource
+Meta_Cocao_Seed	Cocoa Farming Packet	Seed
+Meta_Coconut_Seed	Coconut Farming Packet	Seed
+Meta_Coffee_Seed	Coffee Farming Packet	Seed
+Meta_Corn_Seed	Corn Farming Packet	Seed
+Meta_Cot_Printed	MXC Cot	Deployable
+Meta_Crate_Printed	MXC Crate	Deployable
+Meta_Creature_Scanner	BEAST	Other
+Meta_Crossbow_Inaris_A	Inaris "Rapid" Crossbow	Weapon
+Meta_Crossbow_Inaris_B	Inaris "Heavy" Crossbow	Weapon
+Meta_Crossbow_Inaris_C	Inaris "Lune" Crossbow	Weapon
+Meta_Crossbow_Inaris_D	Inaris "Sole" Crossbow	Weapon
+Meta_Fiber_Seed	Fiber Farming Packet	Seed
+Meta_Firewhacker_Printed	MXC Fire Whacker	Tool
+Meta_Fishfinder	FISH	Other
+Meta_Flashlight	Inaris Flashlight	Tool
+Meta_Furnace_Printed	MXC Furnace	Deployable
+Meta_Garlic_Seed	Garlic Farming Packet	Seed
+Meta_GreenTea_Seed	Tea Farming Packet	Seed
+Meta_Hammer_Larkwell	Larkwell Martinez Hammer	Tool
+Meta_Hammer_Printed	MXC Hammer	Tool
+Meta_Hammer_Shengong_Alpha	Shengong "Tetsuo" Hammer	Tool
+Meta_Hammer_Shengong_Beta	Shengong "Akira" Hammer	Tool
+Meta_Heated_Canteen_Larkwell	Larkwell Martinez Heated Canteen	Drink
+Meta_Kiwi_Fruit_Seed	Kiwi Fruit Farming Packet	Seed
+Meta_Knife	Xigo "Shimmer" Knife	Tool
+Meta_Knife_Inaris_Alpha	Inaris "Ventura" Knife	Tool
+Meta_Knife_Inaris_Bravo	Inaris "Shade" Knife	Tool
+Meta_Knife_Inaris_Charlie	Inaris "Crimson" Knife	Tool
+Meta_Knife_Inaris_Delta	Inaris "Cerulean" Knife	Tool
+Meta_Knife_Larkwell	Larkwell Martinez Knife	Tool
+Meta_Knife_Printed	MXC Knife	Tool
+Meta_Knife_Shengong_Alpha	Shengong "Qie" Knife	Tool
+Meta_Knife_Shengong_Beta	Shengong "Daokou" Knife	Tool
+Meta_Knife_Shengong_Charlie	Shengong "Shui" Knife	Tool
+Meta_Knife_Shengong_Delta	Shengong "Sichou" Knife	Tool
+Meta_Knife_Shengong_Echo	Shengong DL7 Knife	Tool
+Meta_Kumara_Seed	Kumara Farming Packet	Seed
+Meta_Lily_Seed	Lily Farming Packet	Seed
+Meta_Module_Alpha	Strength Boost Module	Alteration
+Meta_Module_Animal_Healthbar	Animal Healthbar Module	Alteration
+Meta_Module_Animal_Highlighting	Animal Highlighting Module	Alteration
+Meta_Module_Beta	Healing Boost Module	Alteration
+Meta_Module_Carry_Weight	AdLift Module	Alteration
+Meta_Module_Caving	Miner's Module	Alteration
+Meta_Module_ColdResist	Cold Resist Module	Alteration
+Meta_Module_Consumption	DoseUp Module	Alteration
+Meta_Module_ExposureResist	Exposure Resist Module	Alteration
+Meta_Module_Extremes	Survival Module	Alteration
+Meta_Module_Fall_Damage	KickFall Module	Alteration
+Meta_Module_Fire_Resistance	Lowburn Module	Alteration
+Meta_Module_Fishing	Fisher's Module	Alteration
+Meta_Module_Food	Food Consumption Module	Alteration
+Meta_Module_HeatResist	Heat Resist Module	Alteration
+Meta_Module_Highlight	Projectile Highlight Module	Alteration
+Meta_Module_Inventory_Slots	Patcher I Module	Alteration
+Meta_Module_Inventory_Slots_2	Patcher II Module	Alteration
+Meta_Module_ItemWear	Item Wear Module	Alteration
+Meta_Module_Melee	Melee Module	Alteration
+Meta_Module_Movement	Mass Dampener Module	Alteration
+Meta_Module_Night	Night Module	Alteration
+Meta_Module_Oxygen	Oxygen Consumption Module	Alteration
+Meta_Module_PlayerTracker	Player Tracker Module	Alteration
+Meta_Module_Poison_Resistance	Detoxifier Module	Alteration
+Meta_Module_Radiation	Radiation Protection Module	Alteration
+Meta_Module_StaminaRegen	Stamina Regen Module	Alteration
+Meta_Module_TamedDamage	Tame Damage Module	Alteration
+Meta_Module_Taming	Pheromone Module	Alteration
+Meta_Module_Temperature	Suit Conditioning Module	Alteration
+Meta_Module_Water	Water Consumption Module	Alteration
+Meta_Module_WorldBoss	World Boss Module	Alteration
+Meta_Module_Wounds	Protection Module	Alteration
+Meta_Mushroom_Seed	Mushroom Farming Packet	Seed
+Meta_Onion_Seed	Onion Farming Packet	Seed
+Meta_Oxite_Dissolver_Printed	MXC Oxite Dissolver	Deployable
+Meta_Oxygen_Gel	Oxygel	Food
+Meta_Oxygen_Tank_Larkwell	Larkwell Martinez Oxygen Tank	Other
+Meta_Oxygen_Tank_Shengong	Shengong "Liwei" O2 Tank	Other
+Meta_Pickaxe	Xigo "Hertz" Pickaxe	Tool
+Meta_Pickaxe_Inaris_Alpha	Inaris "Neves" Pickaxe	Tool
+Meta_Pickaxe_Inaris_Bravo	Inaris "Night" Pickaxe	Tool
+Meta_Pickaxe_Inaris_Charlie	Inaris "Viridian" Pickaxe	Tool
+Meta_Pickaxe_Inaris_Delta	Inaris "Claret" Pickaxe	Tool
+Meta_Pickaxe_Larkwell	Larkwell Martinez Pickaxe	Tool
+Meta_Pickaxe_Printed	MXC Pickaxe	Tool
+Meta_Pickaxe_Shengong_Alpha	Shengong "Kuang" Pickaxe	Tool
+Meta_Pickaxe_Shengong_Beta	Shengong "Dong" Pickaxe	Tool
+Meta_Pickaxe_Shengong_Charlie	Shengong "Sui Shi" Pickaxe	Tool
+Meta_Pickaxe_Shengong_Delta	Shengong "Jushi" Pickaxe	Tool
+Meta_Pickaxe_Shengong_Echo	Shengong UT5 Pickaxe	Tool
+Meta_Potato_Seed	Potato Farming Packet	Seed
+Meta_Power_Source	IC-001 Prototype Power Source	Other
+Meta_Powerbank	Inaris Powerbank	Other
+Meta_PricklyPear_Seed	Prickly Pear Farming Packet	Seed
+Meta_Pumpkin_Seed	Pumpkin Farming Packet	Seed
+Meta_Ration	MicroMeal	Food
+Meta_Reed_Seed	Reed Farming Packet	Seed
+Meta_Repair_Item	Workshop Repair Kit	Other
+Meta_Repair_Item_Pack	Workshop Repair Kit Bundle	Other
+Meta_Resource_Pack_Aluminium	UDA Aluminium Ore Resource Supply	Resource
+Meta_Resource_Pack_Clay	UDA Clay Resource Supply	Resource
+Meta_Resource_Pack_Copper	UDA Copper Ore Resource Supply	Resource
+Meta_Resource_Pack_Dirt	UDA Dirt Resource Supply	Resource
+Meta_Resource_Pack_Gold	UDA Gold Ore Resource Supply	Resource
+Meta_Resource_Pack_Iron	UDA Iron Ore Resource Supply	Resource
+Meta_Resource_Pack_Limestone	UDA Limestone Resource Supply	Resource
+Meta_Resource_Pack_Lithium	UDA Lithium Ore Resource Supply	Resource
+Meta_Resource_Pack_Obsidian	UDA Obsidian Resource Supply	Resource
+Meta_Resource_Pack_Oxite	UDA Oxite Resource Supply	Resource
+Meta_Resource_Pack_Platinum	UDA Platinum Ore Resource Supply	Resource
+Meta_Resource_Pack_Ren	UDA Ren Resource Supply	Resource
+Meta_Resource_Pack_Ruby	UDA Crystallized Ruby Resource Supply	Resource
+Meta_Resource_Pack_Scoria	UDA Scoria Resource Supply	Resource
+Meta_Resource_Pack_Silica	UDA Silica Ore Resource Supply	Resource
+Meta_Resource_Pack_Stone	UDA Stone Resource Supply	Resource
+Meta_Resource_Pack_Sulfur	UDA Sulfur Resource Supply	Resource
+Meta_Resource_Pack_Synthetic_Enzymes	UDA Synthetic Enzymes Resource Supply	Resource
+Meta_Resource_Pack_Titanium	UDA Titanium Ore Resource Supply	Resource
+Meta_Resource_Pack_Wood	UDA Wood Resource Supply	Resource
+Meta_Rhubarb_Seed	Rhubarb Farming Packet	Seed
+Meta_Scanner_DeepOre	Advanced Deep Mining Ore Scanner	Other
+Meta_Sickle_Inaris_00	Inaris "Reaper" Sickle	Tool
+Meta_Sickle_Inaris_01	Inaris "Thorn" Sickle	Tool
+Meta_Sickle_Inaris_02	Inaris "Scorch" Sickle	Tool
+Meta_Sickle_Inaris_03	Inaris "Icy" Sickle	Tool
+Meta_Sickle_Larkwell	Larkwell Martinez Sickle	Tool
+Meta_Sickle_Printed	MXC Sickle	Tool
+Meta_Soda	Go	Food
+Meta_Spear_Inaris_Alpha	Inaris "Gris" Spear	Weapon
+Meta_Spear_Inaris_Bravo	Inaris "Agua" Spear	Weapon
+Meta_Spear_Inaris_Charlie	Inaris "Cobalt" Spear	Weapon
+Meta_Spear_Inaris_Delta	Inaris "Dusk" Spear	Weapon
+Meta_Spear_Larkwell	Larkwell Martinez Spear	Weapon
+Meta_Spear_Printed	MXC Spear	Weapon
+Meta_Spear_Shengong_Alpha	Shengong "Xingxing" Spear	Weapon
+Meta_Spear_Shengong_Beta	Shengong "Gong Bu" Spear	Weapon
+Meta_Spear_Shengong_Charlie	Shengong "Dida" Spear	Weapon
+Meta_Spear_Shengong_Delta	Shengong "Jiju" Spear	Weapon
+Meta_Spear_Shengong_Echo	Shengong PF1 Spear	Weapon
+Meta_Squash_Seed	Squash Farming Packet	Seed
+Meta_Stamina_Gel	Endurogel	Food
+Meta_Strawberry_Seed	Strawberry Farming Packet	Seed
+Meta_SugarCane_Seed	Sugar Cane Farming Packet	Seed
+Meta_Super_Ration	UltraMeal	Food
+Meta_Tomato_Seed	Tomato Farming Packet	Seed
+Meta_Truffle_Seed	Truffle Farming Packet	Seed
+Meta_Watermelon_Seed	Watermelon Farming Packet	Seed
+Meta_Wheat_Seed	Wheat Farming Packet	Seed
+Meta_WildTea_Seed	Gorse Farming Packet	Seed
+Meta_Yeast_Seed	Yeast Farming Packet	Seed
+Metal_Axe	Iron Axe	Tool
+Metal_Bed	Industrial Bed	Deployable
+Metal_Bolt	Iron Bolt	Ammo
+Metal_Bookshelf	Industrial Bookshelf	Deployable
+Metal_Candle	Industrial Candlestick	Deployable
+Metal_Chair_Dining	Industrial Dining Chair	Deployable
+Metal_Chair_Living	Industrial Chair	Deployable
+Metal_Chair_Living_2Seater	Industrial 2-Seater Couch	Deployable
+Metal_Chair_Sitting	Industrial Sitting Bench	Deployable
+Metal_Coffeetable	Industrial Coffee Table	Deployable
+Metal_Crate_Medium	Medium Iron Crate	Deployable
+Metal_Crate_Small	Small Iron Crate	Deployable
+Metal_Cupboard_Small	Small Iron Cupboard	Deployable
+Metal_Display_Cabinet	Industrial Display Cabinet	Deployable
+Metal_Dresser	Industrial Dresser	Deployable
+Metal_Exotic_Infused_Pickaxe	Exotic Infused Pickaxe	Tool
+Metal_Grate_Building	Steel Building Kit	Building
+Metal_Grate_Floor	Industrial Floor	Building
+Metal_Grate_Stairs	Industrial Stairs	Building
+Metal_Knife	Iron Knife	Tool
+Metal_Ladder	Aluminium Ladder	Building
+Metal_Lamp	Industrial Lamp	Deployable
+Metal_Nightstand	Industrial Nightstand	Deployable
+Metal_Ore	Iron Ore	Ore
+Metal_Oxite_Dissolver	Biofuel Oxite Dissolver	Deployable
+Metal_Pickaxe	Iron Pickaxe	Tool
+Metal_Shelf_Wall	Industrial Wall Shelf	Deployable
+Metal_Sledgehammer	Iron Sledgehammer	Tool
+Metal_Spear	Iron Spear	Weapon
+Metal_Stool	Industrial Stool	Deployable
+Metal_Table_Dining10	Industrial Large Table	Deployable
+Metal_Table_Dining6	Industrial Table	Deployable
+Metal_Table_Round	Industrial Round Table	Deployable
+Metal_Throwing_Knife	Iron Throwing Knife	Tool
+Metal_Throwing_Spear	Iron Javelin	Weapon
+Metal_Wardrobe	Industrial Wardrobe	Deployable
+MetaResource	Exotics	Resource
+Milk_Bottle_Glass	Glass Milk Bottle	Resource
+Milk_Bucket	Milk Pail	Other
+MinerArmor_Arms	Dusty Miner Arms Armor	Armor
+MinerArmor_Chest	Dusty Miner Chest Armor	Armor
+MinerArmor_Feet	Dusty Miner Feet Armor	Armor
+MinerArmor_Head	Dusty Miner Head Armor	Armor
+MinerArmor_Legs	Dusty Miner Legs Armor	Armor
+Mini_Hippo_Head	Dribbo Vestige	Animal
+Mini_Hippo_Trophy	Dribbo Trophy	Animal
+MiniHippo_Egg	Strange Egg?	Other
+Mining_Backpack	Gatherer's Backpack	Pouch
+Mining_Laser	Mining Laser	Tool
+Mission_Aerosol_Emitter	Aerosol Emitter	Deployable
+Mission_Alternator	Alternator	Other
+Mission_Analyzer_Egg	Organic Matter Analyzer	Deployable
+Mission_Animal_Tracker	Animal Tracker	Deployable
+Mission_AudioLog_Prometheus_1	Damaged Audio Log	Other
+Mission_AudioLog_Prometheus_2	Damaged Audio Log	Other
+Mission_AudioLog_Prometheus_3	Abandoned Audio Log	Other
+Mission_AudioLog_Prometheus_4	Partially Frozen Audio Log	Other
+Mission_Biochip_A	Biochip (Experiment 002)	Other
+Mission_Biochip_B	Biochip (Experiment 003)	Other
+Mission_Biochip_C	Biochip (Experiment 004)	Other
+Mission_Biotag	Biotag	Other
+Mission_Broken_Prototype_Laser	Broken MK-200 Laser Parts	Other
+Mission_Broken_Solar_Panel	Broken Solar Panel	Other
+Mission_Buffer	Tris-EDTA Buffer 	Deployable
+Mission_Bull	Bull	Deployable
+Mission_Burner	Burner	Deployable
+Mission_CaveWormEgg	Caveworm Egg	Other
+Mission_Communication_Blueprint_T2	Prototype UDA Communication Upgrade	Other
+Mission_Communication_Device_T2	Short Range Radio	Deployable
+Mission_Communication_Device_T3	Infrasonic Relay Upgrade	Deployable
+Mission_Communication_Device_T4	Encrypted Satellite Upgrade	Deployable
+Mission_Cub_Cage	Bear Cub Cage	Other
+Mission_Cub_Cage_Pickles	Bear Cub Cage (Pickles)	Other
+Mission_Cub_Cage_Teddy	Bear Cub Cage (Teddy)	Other
+Mission_Damaged_Bioweapon_Sample	Damaged Bio-weapon Sample	Other
+Mission_Delivery_Crystal	Geo-Crystal	Other
+Mission_Device	C0NT4CT Device	Deployable
+Mission_Device_EDEN	C0NT4CT Device	Deployable
+Mission_Digested_Biomatter_Sample	Digested Biomatter Sample	Other
+Mission_DNA_Heated_Lysate	Heated Lysate Solution	Other
+Mission_DNA_HomogenizedSample	Homogenized Sample	Other
+Mission_DNA_Lysate	Lysate Solution	Other
+Mission_DNA_MixedBufferSolution	Mixed Buffer Solution	Other
+Mission_DNA_Pellet	DNA Pellet Solution	Other
+Mission_DNA_Precipitated	Precipitated DNA Solution	Other
+Mission_DNA_Ruined	Ruined DNA Sample	Other
+Mission_DNA_Sample	Stable Garganutan DNA Sample	Other
+Mission_DNA_Scalpel	Scalpel	Other
+Mission_DNA_Supernatant	DNA Supernatant Solution	Other
+Mission_DNA_TissueSample	Garganutan Tissue Sample	Other
+Mission_Drone_Navigation	Navigation Core Module	Other
+Mission_Drone_Rotor	Heavy Rotor Assembly	Other
+Mission_ELY3_AccessCard	LAB-01 Access Card	Resource
+Mission_Empty_Enzyme_Container	Empty Enzyme Containment Unit	Other
+Mission_Enzyme_Propogation_Hub	Enzyme Propagation Hub	Deployable
+Mission_Enzyme_Propogation_Unit	Enzyme Propagation Unit	Deployable
+Mission_Enzyme_Propogation_Unit_Craftable	Enzyme Propagation Unit	Deployable
+Mission_Enzyme_Virus	Enzyme Virus	Other
+Mission_Ethanol	Ethanol	Deployable
+Mission_Examination_Table	Examination Table	Deployable
+Mission_Explosive	Unstable Prototype Explosive	Deployable
+Mission_Explosive_Crafted	Unstable Prototype Explosive	Deployable
+Mission_Flora_Biomatter_Sample	Flora Biomatter Sample	Other
+Mission_Full_Enzyme_Container	Full Enzyme Containment Unit	Other
+Mission_Generator_NoDestroy	Biofuel Generator	Deployable
+Mission_HighTech_1	Unknown component	Other
+Mission_HighTech_2	Unknown component	Other
+Mission_HighTech_3	Unknown component	Other
+Mission_HighTech_Assembled	Unknown Device	Other
+Mission_Incubator	Research Incubator	Deployable
+Mission_Kiwi_Egg	Geneticially Modified Kiwi Egg	Other
+Mission_Knife_Lion	Exotic Infused Knife	Tool
+Mission_Laser_Part_1	Heating Device Base	Other
+Mission_Laser_Part_2	Heating Device Arm	Other
+Mission_Laser_Part_3	Heating Device Laser	Other
+Mission_Liquid_Deployment	Liquid Solution	Other
+Mission_Makeshift_Beacon	Makeshift Radio Amplifier	Deployable
+Mission_MammothBioSample	Mammoth Bio-Sample	Other
+Mission_Medical_Device	HEAL Device	Other
+Mission_Monitoring_Pylon	Monitoring Pylon	Deployable
+Mission_Neurotoxic_Aerosol	Neurotoxic Aerosol	Deployable
+Mission_Organic_Analyzer	Organic Analyzer	Deployable
+Mission_Poison_Lair_Sample	Poison Lair Sample	Other
+Mission_Power_Source	Biological Containment Power Source	Other
+Mission_Prototype_Battery	Prototype Battery	Other
+Mission_Prototype_Laser	MK-200 Weaponized Laser (Repaired)	Deployable
+Mission_Prototype_Printed_Crate	MXC "Preservation" Crate	Deployable
+Mission_Radiator	Radiator	Other
+Mission_Radio	C0NT4CT Radio	Other
+Mission_Seismic_Probe	Resonance Surveyor	Deployable
+Mission_Shackles	Shackles	Other
+Mission_Ship_Cargo	Strange Device	Other
+Mission_Ship_Gyro	MXC Gyroscope MK-IV (Repaired)	Other
+Mission_Ship_Gyro_Broken	Damaged Gyroscope	Other
+Mission_Ship_Navigation	MXC Navigation MK-I (Repaired)	Other
+Mission_Ship_Navigation_Part	Damaged Guidance System Part	Other
+Mission_Ship_Thruster	MXC Thruster MK-I (Repaired)	Other
+Mission_Ship_Thruster_Part	Damaged Thruster Part	Other
+Mission_Ship_Thruster_Salvaged	MXC Thruster MK-I (Salvaged)	Other
+Mission_Sonic_Disrupter	Acoustic Cavitation Cannon	Deployable
+Mission_Stasis_Bag	Stasis Bag	Other
+Mission_Stasis_Bag_Full_Ape	Mission Stasis Bag Full Ape	Other
+Mission_Stasis_Bag_Full_IM_Researcher2	Stasis Bag (Associate Researcher Felix)	Other
+Mission_Stasis_Bag_Full_Iris	Stasis Bag (Iris)	Other
+Mission_Stasis_Bag_Full_NPC_4	Stasis Bag (Private Simmons)	Other
+Mission_Stasis_Bag_Full_NPC_5	Stasis Bag (Lieutenant Washington)	Other
+Mission_Stasis_Bag_Full_RG_NPC1	Stasis Bag (Foreman Voss)	Other
+Mission_Stasis_Bag_Full_RG_NPC2	Stasis Bag (Technician Harken)	Other
+Mission_Stasis_Bag_Full_RG_NPC3	Stasis Bag (Drill Chief Biggs)	Other
+Mission_Stasis_Bag_Full_RG_NPC4	Stasis Bag (Excavator Wedge)	Other
+Mission_STYX_D_Research2_Abyssal_Oxite	Abyssal Oxite	Other
+Mission_STYX_D_Research2_Bomb	Environmental Monitoring Station	Deployable
+Mission_STYX_D_Research2_BombParts	Monitoring Station Components	Other
+Mission_STYX_D_Research2_Catalyst	Stabilization Catalyst	Other
+Mission_STYX_D_Research2_Containment	Containment Unit	Other
+Mission_STYX_D_Research2_Scanner	Monitoring Device	Other
+Mission_Tomato	Transgenic Tomato	Food
+Mission_TPS_Communication_Tower	TPS Communication Tower	Deployable
+Mission_Vesper_Cage	Vesper Cage	Deployable
+Mixed_Berries	Mixed Berries	Food
+Moa_Head	Moa Vestige	Animal
+Moa_Trophy	Moa Trophy	Animal
+Module_Player_Tracker	Player Tracker Module	Alteration
+Molotov	Molotov	Weapon
+MonkeyStick	Stick	Resource
+Mushroom	Mushroom	Food
+Mushroom_Omlette	Mushroom Omlette	Food
+Nailgun	Nailgun	Tool
+National_Flag	Flag Pole	Deployable
+Natural_Oil_Refiner	Natural Oil Refiner	Deployable
+Needler_Head	Needler Vestige	Animal
+Needler_Spike	Needler Spike	Other
+Needler_Trophy	Needler Trophy	Animal
+Nesting_Box	Chicken Nesting Box	Deployable
+NPC_Rancher	Wildlife Trader Mills	Deployable
+Obsidian	Obsidian	Ore
+Obsidian_Arms	Obsidian Arm Armor	Armor
+Obsidian_Arrow	Obsidian Arrow	Ammo
+Obsidian_Axe	Obsidian Axe	Tool
+Obsidian_Bolt	Obsidian Bolt	Ammo
+Obsidian_Chest	Obsidian Chest Armor	Armor
+Obsidian_Feet	Obsidian Feet Armor	Armor
+Obsidian_Head	Obsidian Head Armor	Armor
+Obsidian_Knife	Obsidian Knife	Tool
+Obsidian_Legs	Obsidian Leg Armor	Armor
+Obsidian_Pickaxe	Obsidian Pickaxe	Tool
+Obsidian_Sickle	Obsidian Sickle	Tool
+Obsidian_Sledgehammer	Obsidian Sledgehammer	Tool
+Obsidian_Spear	Obsidian Spear	Weapon
+Obsidian_Throwing_Knife	Obsidian Throwing Knife	Tool
+Obsidian_Throwing_Spear	Obsidian Javelin	Weapon
+Oil_Barrel	Oil Barrel	Deployable
+Oil_Can	Oil Can	Deployable
+Oil_Can_Meta	MXC Refined Oil Canister	Deployable
+Oil_Power_Generator	Crude Oil Generator	Deployable
+Onion	Onion	Food
+Onion_Rings	Onion Rings	Food
+Onion_Souffle	Onion Souffle	Food
+Organic_Extractor	Organic Extractor	Deployable
+Organic_Resin	Organic Resin	Resource
+Orka_Arctic_Head	Arctic Skulk Vestige	Animal
+Orka_Arctic_Trophy	Arctic Skulk Trophy	Animal
+Oxite	Oxite	Ore
+Oxygen_Bladder	Oxygen Bladder	Other
+Oxygen_Tank	Oxygen Tank	Other
+Packed_Fuel_Brick	Packed Fuel Brick	Resource
+Paint_Brush	Paint Brush	Deployable
+Painting_Dark	Charcoal Framed Painting	Deployable
+Painting_Gold	Golden Framed Painting	Deployable
+Painting_Gold_Wood	Gilded Framed Painting	Deployable
+Painting_Metal	Metallic Framed Painting	Deployable
+Painting_Scroll	Scroll Painting	Deployable
+Painting_Wood	Wood Painting	Deployable
+Paints	Paints	Resource
+Paste_Food_Consumption	Food Consumption Paste	Medical
+Paste_Health_Buff	Health Buff Paste	Medical
+Paste_Health_Regen	Health Regeneration Paste	Medical
+Paste_Health_Restore	Health Restoration Paste	Medical
+Paste_Oxygen_Buff	Oxygen Buff Paste	Medical
+Paste_Oxygen_Consumption	Oxygen Consumption Paste	Medical
+Paste_Oxygen_Restore	Oxygen Restoration Paste	Medical
+Paste_Stamina_Buff	Stamina Buff Paste	Medical
+Paste_Stamina_Consumption	Stamina Consumption Paste	Medical
+Paste_Stamina_Regen	Stamina Regeneration Paste	Medical
+Paste_Stamina_Restore	Stamina Restoration Paste	Medical
+Paste_Water_Consumption	Water Consumption Paste	Medical
+Pastry	Pastry	Food
+Pavlova	Pavlova	Food
+Pet_Bandana_Basic_Blue	Basic Blue Pet Bandana	Other
+Pet_Bandana_Basic_Green	Basic Green Pet Bandana	Other
+Pet_Bandana_Basic_Red	Basic Red Pet Bandana	Other
+Pet_Bandana_Basic_White	Basic White Pet Bandana	Other
+Pet_Bandana_Pattern1_Blue	Paisley Blue Pet Bandana	Other
+Pet_Bandana_Pattern1_Green	Paisley Green Pet Bandana	Other
+Pet_Bandana_Pattern1_Red	Paisley Red Pet Bandana	Other
+Pet_Bandana_Pattern1_White	Paisley White Pet Bandana	Other
+Pet_Bandana_Pattern2_Blue	Tribal Blue Pet Bandana	Other
+Pet_Bandana_Pattern2_Green	Tribal Green Pet Bandana	Other
+Pet_Bandana_Pattern2_Red	Tribal Red Pet Bandana	Other
+Pet_Bandana_Pattern2_White	Tribal White Pet Bandana	Other
+Pet_Bandana_Pattern3_Blue	Striped Blue Pet Bandana	Other
+Pet_Bandana_Pattern3_Green	Striped Green Pet Bandana	Other
+Pet_Bandana_Pattern3_Red	Striped Red Pet Bandana	Other
+Pet_Bandana_Pattern3_White	Striped White Pet Bandana	Other
+Pet_Bandana_Pattern4_Blue	Wavy Blue Pet Bandana	Other
+Pet_Bandana_Pattern4_Green	Wavy Green Pet Bandana	Other
+Pet_Bandana_Pattern4_Red	Wavy Red Pet Bandana	Other
+Pet_Bandana_Pattern4_White	Wavy White Pet Bandana	Other
+Pet_Collar_Basic_Black	Basic Black Pet Collar	Other
+Pet_Collar_Basic_Blue	Basic Blue Pet Collar	Other
+Pet_Collar_Basic_Brown	Basic Brown Pet Collar	Other
+Pet_Collar_Basic_Cyan	Basic Cyan Pet Collar	Other
+Pet_Collar_Basic_Green	Basic Green Pet Collar	Other
+Pet_Collar_Basic_Pink	Basic Pink Pet Collar	Other
+Pet_Collar_Basic_Red	Basic Red Pet Collar	Other
+Pet_Collar_Basic_White	Basic White Pet Collar	Other
+Pet_Collar_Studded_Black_Black	Studded Black Pet Collar	Other
+Pet_Collar_Studded_Black_Gold	Studded Black & Gold Pet Collar	Other
+Pet_Collar_Studded_Black_Silver	Studded Black & Silver Pet Collar	Other
+Pet_Collar_Studded_Brown_Black	Studded Brown & Black Pet Collar	Other
+Pet_Collar_Studded_Brown_Gold	Studded Brown & Gold Pet Collar	Other
+Pet_Collar_Studded_Brown_Silver	Studded Brown & Silver Pet Collar	Other
+Pet_Collar_Studded_Pink_Black	Studded Pink & Black Pet Collar	Other
+Pet_Collar_Studded_Pink_Gold	Studded Pink & Gold Pet Collar	Other
+Pet_Collar_Studded_Pink_Silver	Studded Pink & Silver Pet Collar	Other
+Pet_Collar_Studded_White_Black	Studded White & Black Pet Collar	Other
+Pet_Collar_Studded_White_Gold	Studded White & Gold Pet Collar	Other
+Pet_Collar_Studded_White_Silver	Studded White & Silver Pet Collar	Other
+Pickaxe_Attachment_BauxiteYield_1	Aluminium Attachment	Attachment
+Pickaxe_Attachment_BauxiteYield_2	Specialist Aluminium Attachment	Attachment
+Pickaxe_Attachment_Copper_Yield_1	Copper Attachment	Attachment
+Pickaxe_Attachment_Copper_Yield_2	Advanced Copper Attachment	Attachment
+Pickaxe_Attachment_Gold_Yield_1	Gold Attachment	Attachment
+Pickaxe_Attachment_Gold_Yield_2	Advanced Gold Attachment	Attachment
+Pickaxe_Attachment_MiningRadius_1	Mining Radius Attachment	Attachment
+Pickaxe_Attachment_MiningRadius_2	Specialist Mining Radius Attachment	Attachment
+Pickaxe_Attachment_Platnium_Yield_1	Platinum Attachment	Attachment
+Pickaxe_Attachment_Platnium_Yield_2	Advanced Platinum Attachment	Attachment
+Pickaxe_Attachment_Titanium_1	Titanium Attachment	Attachment
+Pickaxe_Attachment_Titanium_2	Advanced Titanium Attachment	Attachment
+Pickled_Avocado	Pickled Avocado	Food
+Pickled_Eggs	Pickled Eggs	Food
+Pickled_Freshwater_Fillet	Pickled Freshwater Fillet	Food
+Pickled_Saltwater_Fillet	Pickled Saltwater Fillet	Food
+Pig_Head	Pig Vestige	Animal
+Pig_Trophy	Pig Trophy	Animal
+Piglet_Head	Piglet Vestige	Animal
+Piglet_Trophy	Piglet Trophy	Animal
+Piranha_Statue_Stone	Stone Piranha Statue	Deployable
+Piranha_Statue_Wood	Wood Piranha Statue	Deployable
+Pistol_Attachment_Accuracy_1	Pistol Accuracy Attachment	Attachment
+Pistol_Attachment_Accuracy_2	Specialist Pistol Accuracy Attachment	Attachment
+Pistol_CHAC	CHAC "Sentinel" Pistol	Weapon
+Pistol_Handgun	One-Shot Pistol	Weapon
+Pistol_T3	Semi-Automatic Pistol	Weapon
+Pistol_T4	Advanced Pistol	Weapon
+Plant_Extract	Tainted Plant DNA	Other
+PlantMinion_Ranged_Needles	PlantMinion Ranged Needles	Other
+PlantMinion_Spore_Spores	PlantMinion Spore Spores	Other
+Plastics	Plastics	Resource
+Platinium_Shovel	Platinum Shovel	Tool
+Platinum_Axe	Platinum Axe	Tool
+Platinum_Bolt	Platinum Bolt	Ammo
+Platinum_Crossbow	Platinum Crossbow	Weapon
+Platinum_Hammer	Platinum Hammer	Tool
+Platinum_Ingot	Platinum Ingot	Resource
+Platinum_Knife	Platinum Knife	Tool
+Platinum_Ore	Platinum Ore	Ore
+Platinum_Pickaxe	Platinum Pickaxe	Tool
+Platinum_Shealth	Platinum Sheath	Resource
+Platinum_Sickle	Platinum Sickle	Tool
+Platinum_Spear	Platinum Spear	Weapon
+Platinum_Throwing_Knife	Platinum Throwing Knife	Tool
+Platinum_Throwing_Spear	Platinum Javelin	Weapon
+Platinum_Weave	Platinum Weave	Resource
+PlatinumWeave_Curtain_Door	Reinforced Curtain Door	Building
+PlatinumWeave_Curtain_Window	Reinforced Curtain Window	Building
+Player_Fist	Fists	Other
+Player_Gravestone_DBNO	Dead Prospector	Other
+Player_Gravestone_MIA	Sleeping Prospector	Other
+Plough_Platinum	Seeding Cart Platinum Plow	Attachment
+Plough_Steel	Seeding Cart Steel Plow	Attachment
+Plough_Titanium	Seeding Cart Titanium Plow	Attachment
+Poison_Arrow	Poison Arrow	Ammo
+Poison_Paste	Poison Paste	Resource
+Poison_Sack	Poison Sac	Resource
+Poison_Sack_Lure	Poison Sac Lure	Attachment
+Poisoned_Bait	Poisoned Animal Bait	Deployable
+PolarBear_Armor_Head	Arctic Head Armor	Armor
+Polarbear_Arms	Arctic Arm Armor	Armor
+Polarbear_Chest	Arctic Chest Armor	Armor
+Polarbear_Feet	Arctic Feet Armor	Armor
+PolarBear_Head	Polar Bear Vestige	Animal
+Polarbear_Head_Armor_Yeti	Arctic Head Armor (Frostfoot)	Armor
+Polarbear_Legs	Arctic Leg Armor	Armor
+Polarbear_Pelt	Arctic Pelt	Resource
+PolarBear_Statue_Bronze	Bronze Polar Bear Statue	Deployable
+PolarBear_Trophy	Polar Bear Trophy	Animal
+Polymerizer	Polymerizer	Deployable
+Portable_Beacon	Portable Beacon	Deployable
+Portable_Generator	Portable Biofuel Generator	Deployable
+Portable_Tank_Biofuel	Portable Biofuel Tank	Deployable
+Portable_Tank_Water	Portable Water Tank	Deployable
+Potato	Potato	Food
+PotBellyStove	Potbelly Stove	Deployable
+Pouch_Generic	Small Pouch	Pouch
+Pouch_Generic_Blue	Small Blue Pouch	Pouch
+Pouch_Generic_Green	Small Green Pouch	Pouch
+Pouch_Generic_Red	Small Red Pouch	Pouch
+Powerbank	Powerbank	Other
+Prebuilt_Spawn_Location	Prebuilt Spawn Location	Deployable
+PricklyPear	Prickly Pear	Food
+PricklyPear_Jelly	Prickly Pear Jelly	Food
+PricklyPear_Margarita	Prickly Pear Margarita	Drink
+PricklyPear_Muffins	Prickly Pear Muffins	Food
+Pronghorn_Head	Pronghorn Vestige	Animal
+Pronghorn_Trophy	Pronghorn Trophy	Animal
+Prop_Bear_Trap	Rusted Bear Trap	Deployable
+Prop_Boardgame	Boardgame	Deployable
+Prop_Book	Book	Deployable
+Prop_Bookstack	Bookstack	Deployable
+Prop_Burlap_Sack	Burlap Sack	Deployable
+Prop_Camera	Security Camera	Deployable
+Prop_Cards	Cards	Deployable
+Prop_Centrifuge	Centrifuge	Deployable
+Prop_Chemicals	Chemicals	Deployable
+Prop_CleaningSupplies	Cleaning Supplies	Deployable
+Prop_Clipboard	Clipboard	Deployable
+Prop_Cone	Road Cone	Deployable
+Prop_Container	Container	Deployable
+Prop_Corkboard_Large	Large Cork board	Deployable
+Prop_Corkboard_Small	Small Cork board	Deployable
+Prop_Cryogenic_Sample_Storage	Cryogenic Sample Storage	Deployable
+Prop_Dissected_Roach	Dissected Creature	Deployable
+Prop_Dropship	UDA Dropship	Deployable
+Prop_Eden_Corkboard	Corkboard	Deployable
+Prop_Eden_Whiteboard	White Board (Subspecies 1341)	Deployable
+Prop_Enzyme_Vat	Enzyme Vat	Deployable
+Prop_Enzyme_Vat_Empty	Enzyme Vat (Empty)	Deployable
+Prop_Eye_Wash_Station	Eye Wash Station	Deployable
+Prop_Filing_Cabinet	Filing Cabinet	Deployable
+Prop_Flask	Flasks	Deployable
+Prop_Glass_Display_Cabinet	Glass Display Cabinet	Deployable
+Prop_Goggles	Safety Goggles	Deployable
+Prop_Industrial_Sign_Diamond	Industrial Sign - Diamond	Deployable
+Prop_Industrial_Sign_Square	Industrial Sign - Square	Deployable
+Prop_Industrial_Sign_Triangle	Industrial Sign - Triangle	Deployable
+Prop_Keyboard	Keyboard	Deployable
+Prop_Lab_Poster	Lab Info Poster	Deployable
+Prop_Lab_Stand	Lab Stand	Deployable
+Prop_Lab_Table	Lab Table	Deployable
+Prop_Labcoats	Labcoats	Deployable
+Prop_Laptop	Laptop	Deployable
+Prop_Large_Flask	Large Flask	Deployable
+Prop_LaserControls	Orbital Laser Controls	Deployable
+Prop_Magazine	Magazine	Deployable
+Prop_Magazine_Eden	Elysium Magazine	Deployable
+Prop_Medical_Trolly	Medical Trolley	Deployable
+Prop_Microscope	Microscope	Deployable
+Prop_Mining_Cart	Mining Cart	Deployable
+Prop_Mining_Equipment	Mining Machinery	Deployable
+Prop_Mining_Rail	Mining Cart Rail	Deployable
+Prop_Moisture_Analyzer	Moisture Analyzer	Deployable
+Prop_Molecule	Molecules	Deployable
+Prop_Monitor	Monitor	Deployable
+Prop_Mortar_And_Pestle	Sterile Mortar & Pestle	Deployable
+Prop_Mouse	Mouse	Deployable
+Prop_Mug	Mug	Deployable
+Prop_NPC_File	Dossier	Deployable
+Prop_PaperTowls	Paper Towels	Deployable
+Prop_Photo_Frame_Standing	Photo Frame	Deployable
+Prop_Pipe1	Wall Pipes	Deployable
+Prop_Pipe2	Dark Wall Pipes	Deployable
+Prop_Plastic_Crate	Plastic Crate	Deployable
+Prop_Poster	Safety Poster	Deployable
+Prop_Poster_Fishing	Fish Poster	Deployable
+Prop_Propaganda_Sign	Helpful UDA Sign	Deployable
+Prop_Radio	Radio	Deployable
+Prop_Record	Vinyl Record	Deployable
+Prop_Record_Player	Record Player	Deployable
+Prop_Saddle_Bag	Saddle Bag	Deployable
+Prop_Sandworm_Poster	Sandworm Lifecycle Poster	Deployable
+Prop_Scales	Scales	Deployable
+Prop_Science_Tray	Science Tray	Deployable
+Prop_Skeleton	Skeleton Stand	Deployable
+Prop_Sled	Sled	Deployable
+Prop_Soap	Soap Dispensers	Deployable
+Prop_Specimen	Specimen Sample	Deployable
+Prop_Specimen_Large	Large Specimen Sample	Deployable
+Prop_Specimen_Small	Small Specimen Sample	Deployable
+Prop_Stirrer	Stirrer	Deployable
+Prop_Stool	Stool	Deployable
+Prop_Surgical_Equipment	Surgical Equipment	Deployable
+Prop_Surgical_Masks	Surgical Masks	Deployable
+Prop_Test_Tube_Rack	Test Tubes	Deployable
+Prop_UDA_Sign	Group 15 Sign	Deployable
+Prop_UDA_Sign_Defaced	Group 15 Sign (Defaced)	Deployable
+ProspectorID	Prospector Identification	Other
+Prototype_Boss_Tracker	Prototype Threat Tracker	Deployable
+Pump_Jack	Pump Jack	Deployable
+Pumpkin	Pumpkin	Food
+Pumpkin_Pie	Pumpkin Pie	Food
+Purification_Pill	Water Treatment Pill	Medical
+Pygmy_Lop_Trophy	Pygmy Lop Trophy	Animal
+Pyritic_Crust_Bauxite	Noxious Crust (Aluminium)	Resource
+Pyritic_Crust_Clay	Noxious Crust (Clay)	Resource
+Pyritic_Crust_Coal	Noxious Crust (Coal)	Resource
+Pyritic_Crust_Cobalt	Noxious Crust (Cobalt)	Resource
+Pyritic_Crust_Copper	Noxious Crust (Copper)	Resource
+Pyritic_Crust_Gold	Noxious Crust (Gold)	Resource
+Pyritic_Crust_Iron	Noxious Crust (Iron)	Resource
+Pyritic_Crust_Limestone	Noxious Crust (Limestone)	Resource
+Pyritic_Crust_Lithium	Noxious Crust (Lithium)	Resource
+Pyritic_Crust_Obsidian	Noxious Crust (Obsidian)	Resource
+Pyritic_Crust_Oxite	Noxious Crust (Oxite)	Resource
+Pyritic_Crust_Platinum	Noxious Crust (Platinum)	Resource
+Pyritic_Crust_Purple_Exotic	Noxious Crust (Exotic)	Resource
+Pyritic_Crust_Red_Exotic	Noxious Crust (Volatile Raw Exotic)	Resource
+Pyritic_Crust_Ruby	Noxious Crust (Ruby)	Resource
+Pyritic_Crust_Salt	Noxious Crust (Salt)	Resource
+Pyritic_Crust_Scoria	Noxious Crust (Scoria)	Resource
+Pyritic_Crust_Silicon	Noxious Crust (Silica)	Resource
+Pyritic_Crust_Stone	Noxious Crust (Stone)	Resource
+Pyritic_Crust_Sulfur	Noxious Crust (Sulfur)	Resource
+Pyritic_Crust_Titanium	Noxious Crust (Titanium)	Resource
+Quailty_Fertilizer	Recovery Fertilizer	Resource
+Queen_Bee	Queen Bee	Resource
+Rabbit_Head	Rabbit Vestige	Animal
+Rabbit_Statue_Stone	Stone Rabbit Statue	Deployable
+Rabbit_Statue_Wood	Wood Rabbit Statue	Deployable
+Rabbit_Trophy	Rabbit Trophy	Animal
+Rabbit_Variant_Snow_Head	Snow Pygmy Lop Vestige	Animal
+Rabbit_Variant_Snow_Trophy	Snow Pygmy Lop Trophy	Animal
+Rabbit_Varient_Head	Pygmy Lop Vestige	Animal
+Radar_Biofuel	Biofuel Radar	Deployable
+Radar_Electric	Electric Radar	Deployable
+Radar_Meta	IC-001 Radar	Deployable
+Radiation_Protection_Armor_Arms	Containment Arm Armor	Armor
+Radiation_Protection_Armor_Chest	Containment Chest Armor	Armor
+Radiation_Protection_Armor_Feet	Containment Feet Armor	Armor
+Radiation_Protection_Armor_Head	Containment Head Armor	Armor
+Radiation_Protection_Armor_Legs	Containment Leg Armor	Armor
+Radiation_Tracker	Uranium Locator	Other
+Radioactive_Waste	Radioactive Waste	Resource
+Rain_Reservoir	Rain Reservoir	Deployable
+Rain_Reservoir_T3	Metal Rain Reservoir	Deployable
+Ram_Head	Ram Vestige	Animal
+Ram_Trophy	Ram Trophy	Animal
+Ranged_Weapon_Attachment_Additional_Projectiles	Prototype Notch Attachment	Attachment
+Ranged_Weapon_Attachment_ADS_Upgrade_1	Basic Scope Attachment	Attachment
+Ranged_Weapon_Attachment_ADS_Upgrade_2	Advanced Scope Attachment	Attachment
+Ranged_Weapon_Attachment_Ammo_Highlight_1	Trajectory Module Attachment	Attachment
+Ranged_Weapon_Attachment_Ammo_Highlight_2	Advanced Trajectory Module Attachment	Attachment
+Ranged_Weapon_Attachment_Animal_Highlight	Hunting Scope Attachment	Attachment
+Ranged_Weapon_Attachment_Damage_1	Handcannon Attachment	Attachment
+Ranged_Weapon_Attachment_Damage_2	Advanced Handcannon Attachment	Attachment
+Ranged_Weapon_Attachment_Decreased_Spread_1	Narrow Barrel Attachment	Attachment
+Ranged_Weapon_Attachment_Decreased_Spread_2	Advanced Narrow Barrel Attachment	Attachment
+Ranged_Weapon_Attachment_Economic_1	Economic Attachment	Attachment
+Ranged_Weapon_Attachment_Economic_2	Advanced Economic Attachment	Attachment
+Ranged_Weapon_Attachment_Extended_Mag	Extended Chamber Attachment	Attachment
+Ranged_Weapon_Attachment_Increased_Spread	Barrel Widening Attachment	Attachment
+Ranged_Weapon_Attachment_Lightweight_1	Flexible Frame Attachment	Attachment
+Ranged_Weapon_Attachment_Lightweight_2	Advanced Flexible Frame Attachment	Attachment
+Ranged_Weapon_Attachment_Rapid_Fire	Rapid Fire Attachment	Attachment
+Ranged_Weapon_Attachment_Sniper_1	Sniper Scope Attachment	Attachment
+Ranged_Weapon_Attachment_Sniper_2	Advanced Sniper Scope Attachment	Attachment
+Ranged_Weapon_Attachment_Speed_1	Lightweight Frame Attachment	Attachment
+Ranged_Weapon_Attachment_Speed_2	Advanced Lightweight Frame Attachment	Attachment
+Ranged_Weapon_Attachment_Stealth_1	Silencer Attachment	Attachment
+Ranged_Weapon_Attachment_Stealth_2	Advanced Silencer Attachment	Attachment
+Ranged_Weapon_Attachment_Wear_1	Strengthened Strings Attachment	Attachment
+Ranged_Weapon_Attachment_Wear_2	Advanced Strengthened Strings Attachment	Attachment
+Raptor_Desert_Head	Dune Raptor Vestige	Animal
+Raptor_Desert_Trophy	Dune Raptor Trophy	Animal
+Raptor_Head	Raptor Vestige	Animal
+Raptor_Trophy	Raptor Trophy	Animal
+Raw_Bacon	Raw Bacon	Food
+Raw_Chicken	Raw Chicken	Food
+Raw_Fish	Raw Fish	Food
+Raw_Iron_Wood	Crystallised Miasma	Resource
+Raw_Meat	Raw Meat	Food
+Raw_Wood_Lamp	Rustic Lamp	Deployable
+Raw_Wood_Sign	Classic Rustic Sign	Deployable
+Raw_Wood_Sign_Trunk_A	Natural Rustic Sign	Deployable
+Raw_Wood_Sign_Trunk_B	Round Rustic Sign	Deployable
+Reaver_Head	Reaver Vestige	Animal
+Reaver_Trophy	Reaver Trophy	Animal
+Recovery_Beacon_Tracker	ECHO Device	Other
+Recurve_Bow	Recurve Bow	Weapon
+Redback_Head	Redback Vestige	Animal
+Redback_Trophy	Redback Trophy	Animal
+Reed_Flower	Reed Flower	Resource
+Reed_Flower_Lure	Reed Flower Lure	Attachment
+Refined_Copper	Copper Ingot	Resource
+Refined_Gold	Refined Gold	Resource
+Refined_Half_Pitch	Interior Wood Halfpitches	Building
+Refined_Halfpiece	Interior Wood Halfpieces	Building
+Refined_Iron_Wood	Distilled Miasmic Coating	Resource
+Refined_Metal	Iron Ingot	Resource
+Refined_Wood_Fishing_Rod	Refined Wood Fishing Rod	Tool
+Refined_Wood_Lure	Refined Wooden Lure	Attachment
+Refrigerator	Refrigerator	Deployable
+Reinforced_Door	Reinforced Door	Building
+Reinforced_Ladder	Reinforced Ladder	Building
+Reinforced_Railing	Reinforced Railing	Building
+Reinforced_Railing_Gate	Reinforced Railing Gate	Building
+Reinforced_TrapDoor	Reinforced Trapdoor	Building
+Reinforced_Window	Reinforced Window	Building
+ReinforcedWood_Beam	Beeswax Wood Beam	Building
+ReinforcedWood_Floor	Beeswax Wood Floor	Building
+ReinforcedWood_Half_Pitch	Beeswax Wood Halfpitches	Building
+ReinforcedWood_Halfpiece	Beeswax Wood Halfpieces	Building
+ReinforcedWood_Ramp	Beeswax Wood Roof/Ramp	Building
+ReinforcedWood_Roof_Corner	Beeswax Wood Roof Corner	Building
+ReinforcedWood_Wall	Beeswax Wood Wall	Building
+ReinforcedWood_Wall_Angle	Beeswax Wood Wall Angled	Building
+Ren	Ren	Resource
+Repair_Bench	Repair Bench	Deployable
+ResearchCrate	Large Crate of Research	Deployable
+ResearchEquipment_Centrifuge	Battered Centrifuge	Deployable
+ResearchEquipment_Flasks	Battered Shaker	Deployable
+ResearchEquipment_LabDesk	Battered Lab Desk	Deployable
+ResearchEquipment_Microscope	Battered Microscope	Deployable
+ResearchEquipment_TestTubes	Battered Test Tubes	Deployable
+Resistance_Fertilizer	Resistance Fertilizer	Resource
+ResourceStack_Stone	Stone Pile	Deployable
+ResourceStack_Wood	Wood Pile	Deployable
+Rhubarb	Rhubarb	Food
+Rhubarb_Stew	Rhubarb Stew	Food
+Rifle_Assault	Submachine Gun	Weapon
+Rifle_Assault_T4	Assault Rifle	Weapon
+Rifle_Attachment_Accuracy_1	Rifle Accuracy Attachment	Attachment
+Rifle_Attachment_Accuracy_2	Specialist Rifle Accuracy Attachment	Attachment
+Rifle_BoltAction	Bolt Action Rifle	Weapon
+Rifle_CHAC	CHAC "Sovereign" Rifle	Weapon
+Rifle_Hunting	Hunting Rifle	Weapon
+Roast_Chicken	Roast Chicken	Food
+Roat_Head	Roat Vestige	Animal
+Roat_Trophy	Roat Trophy	Animal
+Rock_Golem_Attachment	Quarrite Armor Attachment	Attachment
+Rock_Golem_Chair	Quarrite Throne	Animal
+Rock_Golem_Core	Quarrite Core	Resource
+Rock_Golem_Fragment	Quarrite Fragment	Resource
+Rock_Golem_Grenade	Quarrite Grenade	Weapon
+Rock_Golem_Grenade_Caltrops	Quarrite Caltrops	Other
+Rock_Golem_Gun	Quarrite Gun	Weapon
+Rock_Golem_Head	Unstable Quarrite Vestige	Animal
+Rock_Golem_Juvenile_Armor_Coal	Quarrite Armor Fragment (Coal)	Resource
+Rock_Golem_Juvenile_Armor_Copper	Quarrite Armor Fragment (Copper)	Resource
+Rock_Golem_Juvenile_Armor_Exotic	Quarrite Armor Fragment (Exotic)	Resource
+Rock_Golem_Juvenile_Armor_Gold	Quarrite Armor Fragment (Gold)	Resource
+Rock_Golem_Juvenile_Armor_Iron	Quarrite Armor Fragment (Iron)	Resource
+Rock_Golem_Juvenile_Armor_Oxite	Quarrite Armor Fragment (Oxite)	Resource
+Rock_Golem_Juvenile_Head	Quarrite Vestige	Animal
+Rock_Golem_Module	Quarrite Mining Module	Alteration
+Rock_Golem_Sledgehammer	Quarrite Sledgehammer	Tool
+Rock_Golem_Trophy	Quarrite Throne Trophy	Animal
+Rock_Golem_Trophy_Lamp	Quarrite Lamp	Animal
+Rockdog_Spit	Rockdog Spit	Other
+Rocket_Part_Bot_Mk1	Rocket Part Bottom	Other
+Rocket_Part_Mid_Mk1	Rocket Part Mid	Other
+Rocket_Part_Mid_RespawnPod	Rocket Part Mid	Other
+Rocket_Part_Top_Mk1	Rocket Part Top	Other
+RockGolem_Ceiling_Rock	RockGolem Ceiling Rock	Other
+RockGolem_Gauntlet_Projectile	RockGolem Gauntlet Projectile	Other
+Rooster_Head	Rooster Vestige	Animal
+Rooster_Trophy	Rooster Trophy	Animal
+Rope	Rope	Resource
+Rotten_Meat_Lure	Rotten Meat Lure	Attachment
+Rubber_Lure	Rubber Lure	Attachment
+Ruby_Ore	Crystallized Ruby	Ore
+Ruby_Shaped	Shaped Ruby	Resource
+Rug_AlphaWolf	Black Wolf Rug	Deployable
+Rug_Bear	Bear Rug	Deployable
+Rug_Buffalo	Buffalo Rug	Deployable
+Rug_Conifer_Wolf	Wolf Rug	Deployable
+Rug_Cougar	Cougar Rug	Deployable
+Rug_Deer	Deer Rug	Deployable
+Rug_Desert_Wolf	Hyena Rug	Deployable
+Rug_Jaguar	Jaguar Rug	Deployable
+Rug_PolarBear	Polar Bear Rug	Deployable
+Rug_Snow_Wolf	Snow Wolf Rug	Deployable
+Rug_SnowLeopard	Snow Leopard Rug	Deployable
+Rug_Weave_Thick	Thick Woven Rug	Deployable
+Rug_Weave_Thin	Thin Woven Rug	Deployable
+Rustic_Bed	Rustic Bed	Deployable
+Rustic_Bench	Rustic Sitting Bench	Deployable
+Rustic_Bookshelf	Rustic Bookshelf	Deployable
+Rustic_Cabinet	Rustic Cabinet	Deployable
+Rustic_Candles	Rustic Candles	Deployable
+Rustic_CoffeeTable	Rustic Coffee Table	Deployable
+Rustic_CouchLarge	Rustic 3-Seater Couch	Deployable
+Rustic_CouchMedium	Rustic 2-Seater Couch	Deployable
+Rustic_Decoration_Bench	Decoration Bench	Deployable
+Rustic_DiningChair	Rustic Dining Chair	Deployable
+Rustic_Dresser	Rustic Dresser	Deployable
+Rustic_LivingChair	Rustic Armchair	Deployable
+Rustic_NightStand	Rustic Nightstand	Deployable
+Rustic_Pot	Rustic Pot	Deployable
+Rustic_Statue	Rustic Icarus Statue	Deployable
+Rustic_Stool	Rustic Stool	Deployable
+Rustic_Table	Rustic Table	Deployable
+Rustic_TableLarge	Rustic Large Table	Deployable
+Rustic_TableRound	Rustic Round Table	Deployable
+Rustic_Wardrobe	Rustic Wardrobe	Deployable
+Rustic_WardrobeNarrow	Rustic Narrow Wardrobe	Deployable
+Rustic_Wood_Shelf	Rustic Wall Shelf	Deployable
+Saddle_Advanced_Arctic	Arctic Survival Saddle	Other
+Saddle_Armored	Armored Saddle	Other
+Saddle_Basic_Arctic	Arctic Riding Saddle	Other
+Saddle_Basic_Desert	Desert Riding Saddle	Other
+Saddle_BearHide	Bearhide Saddle	Other
+Saddle_Carrier	Carrier Saddle	Other
+Saddle_Cart	Wooden Cart	Other
+Saddle_Cart_Harvest	Harvesting Cart	Other
+Saddle_Cart_Plough	Seeding Cart	Other
+Saddle_Cart_Water	Watering Cart	Other
+Saddle_CrocSkin	Crocodile Skin Saddle	Other
+Saddle_DeluxeLeather	Deluxe Leather Saddle	Other
+Saddle_Desert	Desert Tracker Saddle	Other
+Saddle_Explorer	Arctic Explorer Saddle	Other
+Saddle_Mammoth_Standard	Woolly Mammoth Saddle	Other
+Saddle_Overrider	Overrider Saddle	Other
+Saddle_QuickTamer	Quick Tamer Saddle	Other
+Saddle_Racing	Racing Saddle	Other
+Saddle_Raptor	Specialised Raptor Saddle	Other
+Saddle_Sandworm	Sandworm Scale Saddle	Other
+Saddle_SpeederBike	Prototype Hoverframe	Other
+Saddle_Standard	Basic Riding Saddle	Other
+Saddle_Standard_Bag	Bovine Pack Harness	Other
+Salt	Salt	Ore
+Salted_Caramel_Pastry	Caramel Pastry	Food
+Salting_Station	Salting Station	Deployable
+Saltwater_Fillet_Sashimi	Saltwater Fillet Sashimi	Food
+Saltwater_Fish_Fillet	Saltwater Fish Fillet	Food
+Sand	Sand	Resource
+SandArmor_Arms	Carbonweave Arms Armor	Armor
+SandArmor_Backpack	Carbonweave Backpack	Pouch
+SandArmor_Chest	Carbonweave Chest Armor	Armor
+SandArmor_Feet	Carbonweave Feet Armor	Armor
+SandArmor_Head	Carbonweave Head Armor	Armor
+SandArmor_Legs	Carbonweave Legs Armor	Armor
+Sandscuttle_Head	Scuttler Vestige	Animal
+Sandscuttle_Trophy	Scuttler Trophy	Animal
+Sandworm_Arrow	Sandworm Arrow	Ammo
+Sandworm_Attachment_Armor	Sandworm Plating Attachment	Attachment
+Sandworm_Beam	Sandworm Beam	Building
+Sandworm_Bow	Sandworm Bow	Weapon
+Sandworm_Floor	Sandworm Floor	Building
+Sandworm_Half_Pitch	Sandworm Halfpitches	Building
+Sandworm_Halfpiece	Sandworm Halfpieces	Building
+Sandworm_Head	Sandworm Vestige	Animal
+Sandworm_Knife	Sandworm Knife	Tool
+Sandworm_Module	Sandworm Desert Module	Alteration
+Sandworm_Ramp	Sandworm Roof/Ramp	Building
+Sandworm_Roof_Corner	Sandworm Roof Corner	Building
+Sandworm_Scale	Sandworm Scale	Resource
+Sandworm_Spear	Sandworm Spear	Weapon
+SandWorm_Spit	SandWorm Spit	Other
+SandWorm_Spit_Large	SandWorm Spit Large	Other
+SandWorm_Spit_Multi	SandWorm Spit Multi	Other
+Sandworm_Tendon	Sandworm Tendon	Resource
+Sandworm_Throwing_Knife	Sandworm Throwing Knife	Tool
+Sandworm_Throwing_Spear	Sandworm Javelin	Weapon
+Sandworm_Trophy	Full Sandworm Trophy	Animal
+Sandworm_Trophy_Brazier	Sandworm Brazier	Animal
+Sandworm_Trophy_Brazier_Large	Full Sandworm Brazier	Animal
+Sandworm_Trophy_Head	Sandworm Trophy	Animal
+Sandworm_Wall	Sandworm Wall	Building
+Sandworm_Wall_Angle	Sandworm Wall Angled	Building
+Sandwyrm_Backpack	Sandwyrm Queen Backpack	Pouch
+Sandwyrm_Bow	Sandwyrm Queen Bow	Weapon
+Sandwyrm_Egg	Sandwyrm Queen Egg	Resource
+Sandwyrm_Lantern	Sandwyrm Queen Lantern	Tool
+Sandwyrm_Lure	Sandwyrm Queen Lure	Attachment
+Sandwyrm_Queen_Head	Sandwyrm Queen Vestige	Animal
+Sandwyrm_Target	Sandwyrm Queen Target	Deployable
+Sandwyrm_Throne	Sandwyrm Queen Throne	Deployable
+Sandwyrm_Wing	Sandwyrm Wing Fragment	Resource
+Savory_Roll	Savory Roll	Food
+Scale_Arms	Sandworm Arms Armor	Armor
+Scale_Chest	Sandworm Chest Armor	Armor
+Scale_Feet	Sandworm Feet Armor	Armor
+Scale_Head	Sandworm Head Armor	Armor
+Scale_Legs	Sandworm Leg Armor	Armor
+Scanner_Cave	Cave Scanner	Other
+Scanner_DeepOre	Deep Mining Ore Scanner	Other
+Scoria	Scoria	Ore
+Scoria_Advanced_Beam_Set	Scoria Advanced Beams	Building
+Scoria_Beam	Scoria Beam	Building
+Scoria_Brick	Scoria Brick	Resource
+Scoria_Brick_Beam	Scoria Brick Beam	Building
+Scoria_Brick_Floor	Scoria Brick Floor	Building
+Scoria_Brick_Halfpiece	Scoria Brick Halfpieces	Building
+Scoria_Brick_Ramp	Scoria Brick Ramp	Building
+Scoria_Brick_Roof_Corner	Scoria Brick Roof Corner	Building
+Scoria_Brick_Roof_Half_Pitch	Scoria Brick Halfpitches	Building
+Scoria_Brick_Wall	Scoria Brick Wall	Building
+Scoria_Brick_Wall_Angle	Scoria Brick Wall Angle	Building
+Scoria_Curved_Set	Scoria Curved Buildings	Building
+Scoria_Diagonal_Curved_Wall_Angles	Scoria Curved Wall Angles	Building
+Scoria_Diagonal_Set	Scoria Diagonal Buildings	Building
+Scoria_Floor	Scoria Floor	Building
+Scoria_Frame	Scoria Frame	Building
+Scoria_Half_Pitch	Scoria Halfpitches	Building
+Scoria_Halfpiece	Scoria Halfpieces	Building
+Scoria_Ramp	Scoria Roof/Ramp	Building
+Scoria_Roof_Corner	Scoria Roof Corner	Building
+Scoria_Roof_CurvedAngles	Scoria Roof Curved Angle	Building
+Scoria_Wall	Scoria Wall	Building
+Scoria_Wall_Angle	Scoria Wall Angled	Building
+Scoria_Wall_Curved	Scoria Wall/Roof Curved	Building
+ScoriaBrick_Advanced_Beam_Set	Scoria Brick Advanced Beams	Building
+ScoriaBrick_Curved_Set	Scoria Brick Curved Buildings	Building
+ScoriaBrick_Diagonal_Curved_Wall_Angles	Scoria Brick Curved Wall Angles	Building
+ScoriaBrick_Diagonal_Set	Scoria Brick Diagonal Buildings	Building
+ScoriaBrick_Roof_CurvedAngles	Scoria Brick Roof Curved Angle	Building
+ScoriaBrick_Wall_Curved	Scoria Brick Wall/Roof Curved	Building
+Scorpion_Arms_Armor	Scorpion Arms Armor	Armor
+Scorpion_Attachment_Armor	Giant Scorpion Thorns Attachment	Attachment
+Scorpion_Boss_Head	Giant Scorpion Vestige	Animal
+Scorpion_Boss_Trophy	Giant Scorpion Trophy	Animal
+Scorpion_Boss_Trophy_Chair	Scorpion Seat	Animal
+Scorpion_Boss_Trophy_Hanging	Hanging Scorpion Trophy	Animal
+Scorpion_Boss_Trophy_Tail	Scorpion Tail Trophy	Animal
+Scorpion_Carapace	Scorpion Carapace	Resource
+Scorpion_Chest_Armor	Scorpion Chest Armor	Armor
+Scorpion_Crossbow	Scorpion Crossbow	Weapon
+Scorpion_Feet_Armor	Scorpion Feet Armor	Armor
+Scorpion_FishingRod	Scorpion Fishing Rod	Tool
+Scorpion_Head	Scorpion Vestige	Animal
+Scorpion_Head_Armor	Scorpion Head Armor	Armor
+Scorpion_Hedgehog_Medium	Scorpion Hedgehog	Deployable
+Scorpion_Legs_Armor	Scorpion Legs Armor	Armor
+Scorpion_Lure	Scorpion Tail Lure	Attachment
+Scorpion_Module	Giant Scorpion Thorn Module	Alteration
+Scorpion_Pincer	Scorpion Pincer	Other
+Scorpion_Statue_Bronze	Bronze Scorpion Statue	Deployable
+Scorpion_Tail	Scorpion Tail	Other
+Scorpion_Trap_Medium	Scorpion Pincer Trap	Deployable
+Scorpion_Trophy	Scorpion Trophy	Animal
+Scrambled_Eggs	Scrambled Eggs	Food
+Seed	Seed	Deployable
+Seed_Extractor	Seed Extractor	Deployable
+Seed_Fertilizer	Progenitive Fertilizer	Resource
+Seed_Harvester	Seed Harvesting Attachment	Attachment
+Seed_Oil	Organic Oil	Resource
+Seed_Pouch	Seed Pouch	Pouch
+Seed_Pouch_T2	Farmers Satchel	Pouch
+Shaped_Obsidian	Shaped Obsidian	Resource
+Sheep_Head	Sheep Vestige	Animal
+Sheep_Trophy	Sheep Trophy	Animal
+Shepherds_Roll	Shepherd's Roll	Food
+Shield_Bone	Bone Shield	Armor
+Shield_Carbon	Carbon Fiber Round Shield	Armor
+Shield_Composites	Composite Tactical Shield	Armor
+Shield_Platinum	Platinum Shield	Armor
+Shield_Steel	Steel Heater Shield	Armor
+Shield_Titanium	Titanium Tower Shield	Armor
+Shotgun	Shotgun	Weapon
+Shotgun_Casing	12-Gauge Casing	Resource
+Shotgun_CHAC	CHAC "Boomstick" Shotgun	Weapon
+Shotgun_T4	Trench Shotgun	Weapon
+Shovel	Iron Shovel	Tool
+Shroud_Light	Shrouded Light	Deployable
+Sickle	Iron Sickle	Tool
+Sickle_Attachment_Harvest_Seeds	Threshing Attachment	Attachment
+Sickle_Attachment_Reaping_Yield_1	Reaping Attachment	Attachment
+Sickle_Attachment_Reaping_Yield_2	Advanced Reaping Attachment	Attachment
+Silica	Silica Ore	Ore
+SilkWeave_Curtain_Door	Elegant Curtain Door	Building
+SilkWeave_Curtain_Window	Elegant Curtain Window	Building
+Single_Ceiling_Light	Caged Light	Deployable
+Single_Wall_Light	Single Wall Light	Deployable
+Skin_Head_Female_01	Skin Head Female 01	Other
+Skin_Head_Female_02	Skin Head Female 02	Other
+Skin_Head_Female_03	Skin Head Female 03	Other
+Skin_Head_Female_04	Skin Head Female 04	Other
+Skin_Head_Female_05	Skin Head Female 05	Other
+Skin_Head_Female_06	Skin Head Female 06	Other
+Skin_Head_Male_01	Skin Head Male 01	Other
+Skin_Head_Male_02	Skin Head Male 02	Other
+Skin_Head_Male_03	Skin Head Male 03	Other
+Skin_Head_Male_04	Skin Head Male 04	Other
+Skin_Head_Male_05	Skin Head Male 05	Other
+Skin_Head_Male_06	Skin Head Male 06	Other
+Sledgehammer_Attachment_ClayYield_1	Clay Attachment	Attachment
+Sledgehammer_Attachment_ClayYield_2	Specialist Clay Attachment	Attachment
+Sledgehammer_Attachment_ObsidianYield_1	Obsidian Attachment	Attachment
+Sledgehammer_Attachment_ObsidianYield_2	Specialist Obsidian Attachment	Attachment
+Sledgehammer_Attachment_ScoriaYield_1	Scoria Attachment	Attachment
+Sledgehammer_Attachment_ScoriaYield_2	Specialist Scoria Attachment	Attachment
+Sledgehammer_Attachment_Slow_1	Slow Attachment	Attachment
+Sledgehammer_Attachment_Slow_2	Specialist Slow Attachment	Attachment
+Slinker_Head	Slinker Vestige	Animal
+Slinker_Trophy	Slinker Trophy	Animal
+Slug_Attachment	Hammerhead Slime Attachment	Attachment
+Slug_Axe	Hammerhead Axe	Tool
+Slug_Grenade	Hammerhead Grenade	Weapon
+Slug_Head	Hammerhead Vestige	Animal
+Slug_Module	Hammerhead Swamp Module	Alteration
+Slug_Skin	Hammerhead Skin	Resource
+Slug_Slime	Hammerhead Slime	Resource
+Slug_Spit	Slug Spit	Other
+Slug_Trophy_Coil	Hammerhead Trophy Coil	Animal
+Slug_Trophy_Habitat	Hammerhead Trophy Habitat	Animal
+Slug_Trophy_Vial	Hammerhead Vial Trophy	Animal
+SlugLauncher_Ammo	SlugLauncher Ammo	Other
+Smashed_Avocado	Smashed Avocado Toast	Food
+Smoke_Grenade	Smoke Grenade	Weapon
+Smoked_Bacon	Honey Smoked Bacon	Food
+Smoked_Fatty_Tbone	Coffee Smoked Fatty T-bone	Food
+Smoked_Fillet_Sandwich	Smoked Fillet Sandwich	Food
+Smoked_Freshwater_Fillet	Tea Smoked Freshwater Fillet	Food
+Smoked_Gamey_Meat	Gorse Smoked Gamey Meat	Food
+Smoked_Garlic	Smoked Garlic	Food
+Smoked_Giant_Steak	Melon Smoked Giant Steak	Food
+Smoked_Meat_Generic	Plain Jerky	Food
+Smoked_Saltwater_Fillet	Berry Smoked Saltwater Fillet	Food
+Smoked_Soft_Meat	Cocoa Smoked Soft Meat	Food
+Smoked_Stringy_Meat	Stringy Jerky	Food
+Smoked_White_Meat	White Jerky	Food
+Smoker_T3	Smoker	Deployable
+Snare_Trap	Snare Trap	Deployable
+Snow_Mammoth_Head	Rimetusk Vestige	Animal
+Snow_Mammoth_Trophy	Rimetusk Trophy	Animal
+Snow_Rabbit_Head	Snow Rabbit Vestige	Animal
+Snow_Slug_Head	Glaci Vestige	Animal
+Snow_Slug_Trophy	Glaci Trophy	Animal
+Snow_Stalker_Head	Snow Stalker Vestige	Animal
+Snow_Stalker_Trophy	Snow Stalker Trophy	Animal
+SnowLeopard_Head	Snow Leopard Vestige	Animal
+SnowLeopard_Statue_Bronze	Bronze Snow Leopard Statue	Deployable
+SnowLeopard_Trophy	Snow Leopard Trophy	Animal
+SnowWolf_Head	Snow Wolf Vestige	Animal
+SnowWolf_Trophy	Snow Wolf Trophy	Animal
+Soft_Meat	Raw Soft Meat	Food
+Soft_Meat_Cooked	Cooked Soft Meat	Food
+Soft_Meat_Dried	Dried Soft Meat	Food
+Solar_Backpack	Solar Backpack	Pouch
+Solar_Panel	Solar Panel	Deployable
+Soldier_Rifle_Round	Crude Ammo	Ammo
+SonicDevice	Experimental Sonic Device	Deployable
+Spacesuit_Cap_Female	Spacesuit Cap Female	Other
+Spacesuit_Cap_Female_01	Spacesuit Cap Female 01	Other
+Spacesuit_Cap_Female_02	Spacesuit Cap Female 02	Other
+Spacesuit_Cap_Female_03	Spacesuit Cap Female 03	Other
+Spacesuit_Cap_Male	Spacesuit Cap Male	Other
+Spacesuit_Cap_Male_01	Spacesuit Cap Male 01	Other
+Spacesuit_Cap_Male_02	Spacesuit Cap Male 02	Other
+Spacesuit_Cap_Male_03	Spacesuit Cap Male 03	Other
+Spacesuit_Female	Spacesuit Female	Armor
+Spacesuit_Male	Spacesuit Male	Armor
+Spawn_Blocker_T2	Simple Creature Deterrent	Deployable
+Spawn_Blocker_T3	Advanced Creature Deterrent	Deployable
+Spawn_Blocker_T4	Powered Creature Deterrent	Deployable
+Speed_Fertilizer	Growth Fertilizer	Resource
+Speeder_Kit	Prototype Hoverframe	Deployable
+Spider_Head	Spider Vestige	Animal
+Spider_Silk	Spider Silk	Resource
+Spider_Trophy	Spider Trophy	Animal
+Spider_Web	Spider Web	Other
+SplineTool_Crude_Oil	Crude Oil Piping Tool	Tool
+SplineTool_Electricity	Electricity Tool	Tool
+SplineTool_Fuel	Biofuel Pipe Tool	Tool
+SplineTool_Water	Water Pipe Tool	Tool
+Splint	Splint	Medical
+Splint_Workshop	Xigo SplintX	Medical
+Splint_Workshop_Bundle	Xigo SplintX Bundle	Medical
+Spoiled_Meat	Spoiled Meat	Food
+Spoiled_Plants	Spoiled Plants	Food
+Sponge	Sponge	Resource
+Spotlight	Spotlight	Deployable
+Squash	Squash	Food
+Stamina_Enhancement_Tonic	Stamina Enhancement Tonic	Medical
+Stasis_Bag_Full_ELY4_NPC1	Stasis Bag (Agent Bob)	Other
+Stationeers_Bobblehead	Stationeers BobbleHead	Animal
+Steel_Arrow	Steel Arrow	Ammo
+Steel_Axe	Steel Axe	Tool
+Steel_Bloom	Steel Bloom	Resource
+Steel_Bolt	Steel Bolt	Ammo
+Steel_Hammer	Steel Hammer	Tool
+Steel_Ingot	Steel Ingot	Resource
+Steel_Knife	Steel Knife	Tool
+Steel_Pickaxe	Steel Pickaxe	Tool
+Steel_Rebar	Steel Rebar	Resource
+Steel_Screw	Steel Screw	Resource
+Steel_Spear	Steel Spear	Weapon
+Steel_Throwing_Knife	Steel Throwing Knife	Tool
+Steel_Throwing_Spear	Steel Javelin	Weapon
+Stick	Stick	Resource
+Stomper_Head	Stomper Vestige	Animal
+Stomper_Matriarch_Head	Stomper Matriarch Vestige	Animal
+Stomper_Matriarch_Trophy	Stomper Matriarch Trophy	Animal
+Stomper_Trophy	Stomper Trophy	Animal
+Stone	Stone	Ore
+Stone_Advanced_Beam_Set	Stone Advanced Beams	Building
+Stone_Arrow	Stone Arrow	Ammo
+Stone_Axe	Stone Axe	Tool
+Stone_Beam	Stone Beam	Building
+Stone_Brick	Stone Brick	Resource
+Stone_Brick_Beam	Stone Brick Beam	Building
+Stone_Brick_Floor	Stone Brick Floor	Building
+Stone_Brick_Halfpiece	Stone Brick Halfpieces	Building
+Stone_Brick_Ramp	Stone Brick Ramp	Building
+Stone_Brick_Roof_Corner	Stone Brick Roof Corner	Building
+Stone_Brick_Roof_Half_Pitch	Stone Brick Halfpitches	Building
+Stone_Brick_Wall	Stone Brick Wall	Building
+Stone_Brick_Wall_Angle	Stone Brick Wall Angle	Building
+Stone_Cairn	Stone Cairn	Deployable
+Stone_Curved_Set	Stone Curved Buildings	Building
+Stone_Diagonal_Curved_Wall_Angles	Stone Curved Wall Angles	Building
+Stone_Diagonal_Set	Stone Diagonal Buildings	Building
+Stone_Floor	Stone Floor	Building
+Stone_Frame	Stone Frame	Building
+Stone_Half_Pitch	Stone Halfpitches	Building
+Stone_Halfpiece	Stone Halfpieces	Building
+Stone_Knife	Stone Knife	Tool
+Stone_Pickaxe	Stone Pickaxe	Tool
+Stone_Ramp	Stone Roof/Ramp	Building
+Stone_Roof_Corner	Stone Roof Corner	Building
+Stone_Roof_CurvedAngles	Stone Roof Curved Angle	Building
+Stone_Shovel	Wooden Shovel	Tool
+Stone_Sign_Small	Small Stone Sign	Deployable
+Stone_Throwing_Knife	Stone Throwing Knife	Tool
+Stone_Wall	Stone Wall	Building
+Stone_Wall_Angle	Stone Wall Angled	Building
+Stone_Wall_Curved	Stone Wall/Roof Curved	Building
+StoneBrick_Advanced_Beam_Set	Stone Brick Advanced Beams	Building
+StoneBrick_Curved_Set	Stone Brick Curved Buildings	Building
+StoneBrick_Diagonal_Curved_Wall_Angles	Stone Brick Curved Wall Angles	Building
+StoneBrick_Diagonal_Set	Stone Brick Diagonal Buildings	Building
+StoneBrick_Fireplace	Stone Brick Fireplace	Deployable
+StoneBrick_Fireplace_Cap	Stone Brick Fireplace Cap	Deployable
+StoneBrick_Fireplace_Ext	Stone Brick Fireplace Extension	Deployable
+StoneBrick_Roof_CurvedAngles	Stone Brick Roof Curved Angle	Building
+StoneBrick_Wall_Curved	Stone Brick Wall/Roof Curved	Building
+Stonejaw_Head	Stonejaw Vestige	Animal
+Stonejaw_Trophy	Stonejaw Trophy	Animal
+Storca_Head	Storca Vestige	Animal
+Storca_Trophy	Storca Trophy	Animal
+Strawberries_And_Cream	Strawberries & Cream	Food
+Strawberry	Strawberry	Food
+Strawberry_Candy	Strawberry Hard Candy	Food
+Strawberry_Jam	Strawberry Jam	Food
+Strength_Enhancement_Tonic	Strength Enhancement Tonic	Medical
+Stringy_Meat	Raw Stringy Meat	Food
+Stringy_Meat_Cooked	Cooked Stringy Meat	Food
+Stringy_Meat_Dried	Dried Stringy Meat	Food
+Stryder_Head	Stryder Vestige	Animal
+Stryder_Trophy	Stryder Trophy	Animal
+Stuffed_Avocado	Stuffed Avocado	Food
+Submachine_Gun	Submachine Gun	Weapon
+Submachine_Gun_Sandwyrm	Sandwyrm Submachine Gun	Weapon
+Submachine_Gun_Scout	Scouts Submachine Gun	Weapon
+Sugar	Sugar Cubes	Resource
+Sugar_Cane	Sugar Cane	Resource
+Sulfur	Sulfur	Ore
+SulfurWorm_Head	Sulfur Worm Vestige	Animal
+SulfurWorm_Spit	SulfurWorm Spit	Other
+SulfurWorm_Trophy	Sulfur Worm Trophy	Animal
+Super_Cooled_Ice	Super Cooled Ice	Resource
+Survey_Radar	Geo-Station	Deployable
+Survey_Transmitter	Uplink Transmitter	Deployable
+SurveyTransmitter_NoSnap	Uplink Transmitter	Deployable
+Survival_Backpack	Survival Backpack	Pouch
+Sustenence_Enhancement_Tonic	Sustenance Enhancement Tonic	Medical
+Suture_Kit	Suture Kit	Medical
+Swamp_Viscid_Head	Viscid Vestige	Animal
+Synthetic_Armor_Arms	Resurgent Arm Armor 	Armor
+Synthetic_Armor_Chest	Resurgent Chest Armor 	Armor
+Synthetic_Armor_Feet	Resurgent Feet Armor	Armor
+Synthetic_Armor_Head	Resurgent Head Armor 	Armor
+Synthetic_Armor_Legs	Resurgent Leg Armor	Armor
+Synthetic_Enzymes	Synthetic Enzymes	Resource
+Synthetics	Synthetics	Resource
+T2_Launcher	Single Barrel Launcher	Weapon
+T3_Backpack	Cured Leather Backpack	Pouch
+T3_Cleaning_Device	Biofuel Bio-Cleaner	Deployable
+Tackle_Box	Tackle Box	Deployable
+Target_Bullseye	Bullseye Target	Deployable
+Target_DPSDummy	Target Dummy	Deployable
+Target_Dummy	Target Dummy	Deployable
+Taxidermy_Knife	Taxidermy Knife	Tool
+Tech_Backpack	Ion Backpack	Pouch
+Teddy_Bear	Teddy Bear	Deployable
+Teenage_Caveworm_Head	Teenage Caveworm Vestige	Animal
+Teenage_Caveworm_Trophy	Teenage Caveworm Trophy	Animal
+TeenageCaveWorm_Spit	TeenageCaveWorm Spit	Other
+Tequila	Bottled Tequila	Drink
+Terraforming_Dust	Ionic Dust	Resource
+Terrarium_A	Leaf Terrarium	Deployable
+Terrarium_B	Cactus Terrarium	Deployable
+Terrarium_C	Rock Terrarium	Deployable
+Terrenus_Head	Terrenus Vestige	Animal
+Terrenus_Trophy	Terrenus Trophy	Animal
+Tesla_Coil	Tesla Coil	Deployable
+Thatch_Beam	Thatch Beam	Building
+Thatch_Door	Thatch Door	Building
+Thatch_Floor	Thatch Floor	Building
+Thatch_Half_Pitch	Thatch Halfpitches	Building
+Thatch_Halfpiece	Thatch Halfpieces	Building
+Thatch_Ladder	Thatch Ladder	Building
+Thatch_Railing	Thatch Railing	Building
+Thatch_Railing_Gate	Thatch Railing Gate	Building
+Thatch_Ramp	Thatch Roof/Ramp	Building
+Thatch_Roof_Corner	Thatch Roof Corner	Building
+Thatch_TrapDoor	Thatch Trapdoor	Building
+Thatch_Wall	Thatch Wall	Building
+Thatch_Wall_Angle	Thatch Wall Angled	Building
+Thatch_Window	Thatch Window	Building
+Thermos	Thermos	Drink
+Thermos_Cocoa	Hot Cocoa	Other
+Thermos_Coffee	Hot Coffee	Other
+Thermos_GreenTea	Hot Tea	Other
+Thermos_IceWater	Ice Water	Other
+Thermos_WildTea	Gorse Tea	Other
+Thumper	Prototype Thumper	Deployable
+Thumper_Deep	Deep Cycler	Deployable
+Thumper_Mini	Prototype Mini Thumper	Deployable
+Thumper_Sandworm	Experimental Sandworm Thumper	Deployable
+Titanium_Arrow	Titanium Arrow	Ammo
+Titanium_Axe	Titanium Axe	Tool
+Titanium_Bolt	Titanium Bolt	Ammo
+Titanium_Crossbow	Titanium Crossbow	Weapon
+Titanium_Hammer	Titanium Hammer	Tool
+Titanium_Ingot	Titanium Ingot	Resource
+Titanium_Knife	Titanium Knife	Tool
+Titanium_Ore	Titanium Ore	Ore
+Titanium_Pickaxe	Titanium Pickaxe	Tool
+Titanium_Plate	Titanium Plate	Resource
+Titanium_Shovel	Titanium Shovel	Tool
+Titanium_Sickle	Titanium Sickle	Tool
+Titanium_Spear	Titanium Spear	Weapon
+Titanium_Throwing_Knife	Titanium Throwing Knife	Tool
+Titanium_Throwing_Spear	Titanium Javelin	Weapon
+Toilet	Toilet	Deployable
+Tomato	Tomato	Food
+Tool_Attachment_Attack_Speed_1	Attack Speed Attachment	Attachment
+Tool_Attachment_Attack_Speed_2	Advanced Attack Speed Attachment	Attachment
+Tool_Attachment_Bleed	Bleed Attachment	Attachment
+Tool_Attachment_Durability_1	Tool Durability Attachment	Attachment
+Tool_Attachment_Durability_2	Specialist Tool Durability Attachment	Attachment
+Tool_Attachment_Electroshock	Electroshock Attachment	Attachment
+Tool_Attachment_Melee_Damage_1	Melee Damage Attachment	Attachment
+Tool_Attachment_Melee_Damage_2	Advanced Melee Damage Attachment	Attachment
+Tool_Attachment_Poison	Poison Attachment	Attachment
+Tool_Attachment_StaminaCost_1	Tool Stamina Attachment	Attachment
+Tool_Attachment_StaminaCost_2	Specialist Tool Stamina Attachment	Attachment
+Tortoise_Head_A1	Brown Tortoise Vestige	Animal
+Tortoise_Head_A2	Spotted Tortoise Vestige	Animal
+Tortoise_Head_A3	Orange Tortoise Vestige	Animal
+Tortoise_Head_A4	Green Tortoise Vestige	Animal
+Tortoise_Trophy_A1	Brown Tortoise Trophy	Animal
+Tortoise_Trophy_A2	Spotted Tortoise Trophy	Animal
+Tortoise_Trophy_A3	Orange Tortoise Trophy	Animal
+Tortoise_Trophy_A4	Green Tortoise Trophy	Animal
+Trail_Beacon	Prototype Trail Beacon	Deployable
+Tree_Sap	Tree Sap	Resource
+TriangulationBeacon	Triangulation Beacon	Deployable
+Trophy_Bench	Trophy Bench	Deployable
+Trophy_Fish_Feast	Trophy Fish Feast	Food
+Truffle	Truffle	Food
+Truffle_Focaccia	Truffle Focaccia	Food
+Truffle_Fries	Truffle Fries	Food
+Truffle_Pasta	Truffle Pasta	Food
+Truffle_Vodka	Truffle Spiced Vodka	Drink
+Tundra_Deer_Head	Drosik Vestige	Animal
+Tundra_Deer_Trophy	Drosik Trophy	Animal
+Tundra_Monkey_Head	Gribbler Vestige	Animal
+Tundra_Monkey_Trophy	Gribbler Trophy	Animal
+Turret_Flamethrower	Auto-Turret: Flamethrower	Deployable
+Turret_Pistol	Auto-Turret: Pistol	Deployable
+Turret_Rifle_Precision	Auto-Turret: Rifle	Deployable
+Tusker_Head	Tusker Vestige	Animal
+Tusker_Trophy	Tusker Trophy	Animal
+Ubis_Head	Ubis Vestige	Animal
+Ubis_Trophy	Ubis Trophy	Animal
+Unknown_Ore	"Unknown Ore"	Other
+Uranium_Arrow	Uranium Arrow	Ammo
+Uranium_Bolt	Uranium Bolt	Ammo
+Uranium_Converter	Nuclear Centrifuge	Deployable
+Uranium_Generator	Nuclear Reactor	Deployable
+Uranium_Inert	Inert Uranium Ingot	Resource
+Uranium_Raw	Raw Uranium	Resource
+Uranium_Rod	Uranium Rod	Resource
+Vapour_Condenser	Vapor Condenser	Deployable
+Vegetable_Roll	Vegetable Roll	Food
+Venom_Sac	Venom Sac	Resource
+Viscid_Trophy	Viscid Trophy	Animal
+Vitamins	Vitamins	Medical
+Vodka	Vodka	Drink
+Volatile_Substance	Volatile Substance	Resource
+Volatile_Substance_Inert	Inert Volatile Substance	Resource
+Water_Barrel	Water Barrel	Deployable
+Water_Borer	Water Borer	Deployable
+Water_Pump	Electric Water Pump	Deployable
+Water_Purifier_T1_Ground	Basic Rainwater Purifier	Deployable
+Water_Purifier_T1_Water	Basic Water Purifier	Deployable
+Water_Purifier_T2	Water Purifier	Deployable
+Water_Purifier_T4	Electric Water Purifier	Deployable
+Water_Sprinkler	Water Sprinkler	Deployable
+Water_Trough	Water Trough	Deployable
+Water_Trough_Fountain	Ornate Water Trough	Deployable
+Water_Trough_Large	Large Water Trough	Deployable
+Water_Trough_Metal	Metal Water Trough	Deployable
+Water_Trough_Stone	Stone Water Trough	Deployable
+Water_Trough_T4	Filtered Water Trough	Deployable
+WaterBomb	Water Bomb	Weapon
+Watering_Can	Watering Can	Other
+Watermelon	Watermelon	Food
+Watermelon_Lollypop	Watermelon Lollypop	Food
+Waterskin	Waterskin	Drink
+WaterWheel_Generator	Water Wheel	Deployable
+Weapon_Rack_T3	Metal Weapon Rack	Deployable
+Wheat	Wheat	Resource
+White_Jelly_Lure	White Jelly Lure	Attachment
+White_Meat	Raw White Meat	Food
+White_Meat_Cooked	Cooked White Meat	Food
+White_Meat_Dried	Dried White Meat	Food
+Wild_Boar_Trophy	Wild Boar Trophy	Animal
+WildBoar_Head	Wild Boar Vestige	Animal
+WildSeed_Lily	Wild Lily Seed	Deployable
+WildTea	Gorse Flower	Resource
+Wind_Turbine	Wind Turbine	Deployable
+Windmill	Windmill	Deployable
+Wine	Wine	Drink
+Wolf_Lure	Wolf Lure	Attachment
+Wood	Wood	Resource
+Wood_Beam	Wood Beam	Building
+Wood_Bow	Wood Bow	Weapon
+Wood_Burner	Wood Burner	Deployable
+Wood_Chair	Wooden Chair	Deployable
+Wood_Crate_Medium	Medium Wood Crate	Deployable
+Wood_Crate_Small	Small Wood Crate	Deployable
+Wood_Cupboard_Small	Small Wood Cupboard	Deployable
+Wood_Door	Wood Door	Building
+Wood_Door_Refined	Interior Wood Door	Building
+Wood_Flare	Wood Torch	Tool
+Wood_Floor	Wood Floor	Building
+Wood_Floor_Refined	Interior Wood Floor	Building
+Wood_Floor_Refined_Curved	Interior Curved Wood Floor	Building
+Wood_Half_Pitch	Wood Halfpitches	Building
+Wood_Halfpiece	Wood Halfpieces	Building
+Wood_Hedgehog_Medium	Medium Wood Hedgehog	Deployable
+Wood_Ladder	Wood Ladder	Building
+Wood_Lure	Wooden Lure 	Attachment
+Wood_Rag_Torch	Wood Rag Torch	Tool
+Wood_Railing	Wood Railing	Building
+Wood_Railing_Gate	Wood Railing Gate	Building
+Wood_Railing_Gate_Refined	Interior Wood Gate	Building
+Wood_Railing_Gate_Refined_V2	Interior Wood Railing Gate	Building
+Wood_Railing_Refined	Interior Wood Railing	Building
+Wood_Ramp	Wood Roof/Ramp	Building
+Wood_Ramp_Refined	Interior Wood Ramp	Building
+Wood_Refined	Refined Wood	Resource
+Wood_Roof_Corner	Wood Roof Corner	Building
+Wood_Sign_Small	Small Wood Sign	Deployable
+Wood_Spear	Wood Spear	Weapon
+Wood_Table	Wood Table	Deployable
+Wood_Throwing_Spear	Wood Javelin	Weapon
+Wood_TrapDoor	Wood Trapdoor	Building
+Wood_TrapDoor_Refined	Interior Wood Trapdoor	Building
+Wood_Wall	Wood Wall	Building
+Wood_Wall_Angle	Wood Wall Angled	Building
+Wood_Wall_Angle_Refined	Interior Wood Wall Angled	Building
+Wood_Wall_Refined	Interior Wood Wall	Building
+Wood_Window	Wood Window	Building
+Wooden_Fishing_Rod	Wooden Fishing Rod	Tool
+Wooden_Shield	Wood Shield	Armor
+Wool	Wool	Resource
+Wooly_Zebra_Head	Shaggy Zebra Vestige	Animal
+Wooly_Zebra_Trophy	Shaggy Zebra Trophy	Animal
+Worker_Bee	Worker Bee	Resource
+Workshop_Beehive_Starter_Kit	Beehive Starter Kit	Resource
+Workshop_Bunny_A1	Cryogenically Frozen White Long-Haired Bunny	Deployable
+Workshop_Bunny_A2	Cryogenically Frozen Black Long-Haired Bunny	Deployable
+Workshop_Bunny_B1	Cryogenically Frozen Spotted Bunny 	Deployable
+Workshop_Calf	Cryogenically Frozen Calf (Female)	Deployable
+Workshop_Calf_Male	Cryogenically Frozen Calf (Male)	Deployable
+Workshop_Cat_A1	Cryogenically Frozen Grey Tabby Cat	Deployable
+Workshop_Cat_A2	Cryogenically Frozen Orange Tabby Cat	Deployable
+Workshop_Cat_A3	Cryogenically Frozen Black Cat	Deployable
+Workshop_Cat_B	Cryogenically Frozen Himalayan Seal Point Cat	Deployable
+Workshop_Cat_C	Cryogenically Frozen Tortoise Shell Ragdoll Cat	Deployable
+Workshop_Chick_Female	Cryogenically Frozen Chick (Female)	Deployable
+Workshop_Chick_Male	Cryogenically Frozen Chick (Male)	Deployable
+Workshop_Chicken	Cryogenically Frozen Chicken	Deployable
+Workshop_Cooker	MXC Camping Cooker	Deployable
+Workshop_Dehumidifier	MXC Dehumidifier	Deployable
+Workshop_Dog_A1	Cryogenically Frozen Golden Labrador	Deployable
+Workshop_Dog_A2	Cryogenically Frozen Chocolate Labrador	Deployable
+Workshop_Dog_B1	Cryogenically Frozen German Shepherd	Deployable
+Workshop_Dog_B2	Cryogenically Frozen Panda German Shepherd	Deployable
+Workshop_Dog_C1	Cryogenically Frozen Pug	Deployable
+Workshop_Dog_C2	Cryogenically Frozen French Bulldog	Deployable
+Workshop_Dog_D1	Cryogenically Frozen Tan Laika	Deployable
+Workshop_Dog_D2	Cryogenically Frozen Brown Laika	Deployable
+Workshop_Dog_E	Cryogenically Frozen Border Collie	Deployable
+Workshop_Dressing_Bundle	Xigo Quick-Fix Bundle	Medical
+Workshop_Dressing_Kit	Xigo Quick-Fix Kit	Medical
+Workshop_Fox_A1	Cryogenically Frozen Red Fox	Deployable
+Workshop_Fox_A2	Cryogenically Frozen White Fox	Deployable
+Workshop_Fox_A3	Cryogenically Frozen Brown Fox	Deployable
+Workshop_Heater	MXC Camping Heater	Deployable
+Workshop_Horse_A1	Cryogenically Frozen Brown Horse	Deployable
+Workshop_Horse_A2	Cryogenically Frozen Black Horse	Deployable
+Workshop_Horse_A3	Cryogenically Frozen White Horse	Deployable
+Workshop_Hydrazine_Container	MXC Hydrazine Canister	Other
+Workshop_Lamb_Female	Cryogenically Frozen Lamb (Female)	Deployable
+Workshop_Lamb_Male	Cryogenically Frozen Lamb (Male)	Deployable
+Workshop_Lantern	Inaris Lantern	Tool
+Workshop_Lizard_A1	Cryogenically Frozen Spotted Lizard	Deployable
+Workshop_Lizard_A2	Cryogenically Frozen Blue Lizard	Deployable
+Workshop_Lizard_A3	Cryogenically Frozen Green Lizard	Deployable
+Workshop_Lizard_A4	Cryogenically Frozen Grey Lizard	Deployable
+Workshop_Lizard_A5	Cryogenically Frozen Red Lizard	Deployable
+Workshop_Lizard_A6	Cryogenically Frozen Striped Lizard	Deployable
+Workshop_Lizard_A7	Cryogenically Frozen Yellow Lizard	Deployable
+Workshop_Lizard_A8	Cryogenically Frozen Mottled Lizard	Deployable
+Workshop_Lizard_A9	Cryogenically Frozen Ghost Lizard	Deployable
+Workshop_Piglet_Female	Cryogenically Frozen Piglet (Female)	Deployable
+Workshop_Piglet_Male	Cryogenically Frozen Piglet (Male)	Deployable
+Workshop_Purification_Tablet	Xigo Puri-tab	Medical
+Workshop_Sawblade_Bundle	Sawblade Workshop Bundle	Ammo
+Workshop_Sheep	Cryogenically Frozen Sheep	Deployable
+Workshop_Shovel	The Excavator	Tool
+Workshop_Tortoise_A1	Cryogenically Frozen Brown Tortoise	Deployable
+Workshop_Tortoise_A2	Cryogenically Frozen Spotted Tortoise	Deployable
+Workshop_Tortoise_A3	Cryogenically Frozen Orange Tortoise	Deployable
+Workshop_Tortoise_A4	Cryogenically Frozen Green Tortoise	Deployable
+Wyrm_Queen_Spit	Wyrm Queen Spit	Other
+Wyrm_Queen_Spit_FlyBy	Wyrm Queen Spit FlyBy	Other
+Yeast	Yeast	Resource
+Yeast_Lure	Yeast Lure	Attachment
+Yeti_Head	Frostfoot Vestige	Animal
+Yeti_Rock_Projectile	Yeti Rock Projectile	Other
+Yeti_Trophy	Frostfoot Trophy	Animal
+Yield_Fertilizer	High-Quality Fertilizer	Resource
+Zebra_Head	Zebra Vestige	Animal
+Zebra_Trophy	Zebra Trophy	Animal

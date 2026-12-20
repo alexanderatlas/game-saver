@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+[Dd]ebug/
+[Rr]elease/
+*.nupkg
+*.log
+.DS_Store
+Thumbs.db
+artifacts/
+*.pfx
+item-icons.pack

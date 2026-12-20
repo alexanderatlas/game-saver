@@ -1,0 +1,1086 @@
+using System.IO.Compression;
+using System.Text;
+using System.Text.Json;
+
+namespace IcarusSaveBackup;
+
+public sealed record InventoryItem(string Name, int Count, string Source, string Kind = "", string Prospect = "");
+
+public static class InventoryReader
+{
+    private const int SidecarVersion = 11;
+    private static readonly byte[] ItemStaticNeedle = "ItemStaticData\0"u8.ToArray();
+    private static readonly byte[] InventoryIndexNeedle = "InventoryIndex\0"u8.ToArray();
+    private static readonly byte[] InventoryInfoNeedle = "InventoryInfo\0"u8.ToArray();
+    private static readonly byte[] ActorClassNeedle = "ActorClassName\0"u8.ToArray();
+    private static readonly byte[] TranslationNeedle = "Translation\0"u8.ToArray();
+    private static readonly byte[] StatIndexNeedle = "\u0006\0\0\0Index\0"u8.ToArray();
+    private static readonly byte[] ValueNeedle = "Value\0"u8.ToArray();
+    private static readonly Dictionary<string, string> BiomeTokens = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["CF"] = "Forest",
+        ["AC"] = "Arctic",
+        ["AR"] = "Arctic",
+        ["DC"] = "Desert",
+        ["DS"] = "Desert",
+        ["SW"] = "Swamp",
+        ["GL"] = "Grasslands",
+        ["TU"] = "Tundra",
+        ["IC"] = "Arctic",
+        ["RV"] = "Riverlands",
+        ["RI"] = "Riverlands",
+        ["CN"] = "Canyon",
+        ["CA"] = "Canyon",
+        ["VO"] = "Volcanic",
+        ["VL"] = "Volcanic",
+        ["LA"] = "Lava",
+        ["AS"] = "Ashlands"
+    };
+    private static readonly HashSet<string> SkipNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "None", ""
+    };
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNameCaseInsensitive = true
+    };
+
+    public static string SidecarPath(string zipPath) => zipPath + ".items.json";
+
+    public static string? PeekProspect(string zipPath)
+    {
+        try
+        {
+            var sidecar = SidecarPath(zipPath);
+            if (!File.Exists(sidecar))
+            {
+                return ParentProspect(zipPath);
+            }
+
+            using var doc = JsonDocument.Parse(File.ReadAllText(sidecar));
+            if (!doc.RootElement.TryGetProperty("items", out var items) ||
+                items.ValueKind != JsonValueKind.Array)
+            {
+                return ParentProspect(zipPath);
+            }
+
+            foreach (var item in items.EnumerateArray())
+            {
+                if (item.TryGetProperty("prospect", out var prospect) &&
+                    prospect.ValueKind == JsonValueKind.String)
+                {
+                    var name = prospect.GetString();
+                    if (!string.IsNullOrWhiteSpace(name))
+                    {
+                        return name;
+                    }
+                }
+            }
+        }
+        catch
+        {
+            // Sidecar peek is best-effort.
+        }
+
+        return ParentProspect(zipPath);
+    }
+
+    private static string? ParentProspect(string zipPath)
+    {
+        var folder = Path.GetFileName(Path.GetDirectoryName(zipPath));
+        return string.IsNullOrWhiteSpace(folder) ? null : folder.Replace('_', ' ');
+    }
+
+    public static IReadOnlyList<InventoryItem> ForZip(string zipPath)
+    {
+        if (TryLoad(SidecarPath(zipPath), out var stored))
+        {
+            return stored;
+        }
+
+        var items = FromZip(zipPath);
+        ItemKinds.Flush();
+        TrySave(zipPath, items);
+        return items;
+    }
+
+    public static bool Capture(string zipPath)
+    {
+        try
+        {
+            var items = FromZip(zipPath);
+            ItemKinds.Flush();
+            var saved = TrySave(zipPath, items);
+            ItemHistory.Append(zipPath, items, File.GetLastWriteTime(zipPath));
+            return saved;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not store inventory for {Path.GetFileName(zipPath)}: {ex.Message}");
+            return false;
+        }
+    }
+
+    public static void MoveSidecar(string oldZipPath, string newZipPath)
+    {
+        var from = SidecarPath(oldZipPath);
+        var to = SidecarPath(newZipPath);
+        try
+        {
+            if (File.Exists(from))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                if (File.Exists(to))
+                {
+                    File.Delete(to);
+                }
+
+                File.Move(from, to);
+                return;
+            }
+
+            if (File.Exists(newZipPath) && !File.Exists(to))
+            {
+                Capture(newZipPath);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not move inventory sidecar for {Path.GetFileName(newZipPath)}: {ex.Message}");
+        }
+    }
+
+    public static void DeleteSidecar(string zipPath)
+    {
+        try
+        {
+            var path = SidecarPath(zipPath);
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not delete inventory sidecar for {Path.GetFileName(zipPath)}: {ex.Message}");
+        }
+    }
+
+    public static IReadOnlyList<InventoryItem> FromZip(string zipPath)
+    {
+        try
+        {
+            using var zip = ZipFile.OpenRead(zipPath);
+            return Read(zip);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not read inventory from {Path.GetFileName(zipPath)}: {ex.Message}");
+            return [];
+        }
+    }
+
+    // Null means we cannot establish ownership. An empty, readable world is different.
+    public static IReadOnlyList<InventoryItem>? FromProspectFile(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return null;
+            }
+
+            var bags = new Dictionary<StackKey, int>(64);
+            var prospect = Path.GetFileNameWithoutExtension(path);
+            var raw = UeSaveBlob.ReadBlob(UeSaveBlob.LoadJson(path));
+            if (!AddWorldItems(bags, raw, prospect))
+            {
+                return null;
+            }
+            ItemKinds.Flush();
+            return bags
+                .Select(pair => new InventoryItem(
+                    pair.Key.Name,
+                    pair.Value,
+                    pair.Key.Source,
+                    pair.Key.Kind,
+                    pair.Key.Prospect))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not read live inventory from {Path.GetFileName(path)}: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static bool TryLoad(string sidecar, out IReadOnlyList<InventoryItem> items)
+    {
+        items = [];
+        try
+        {
+            if (!File.Exists(sidecar))
+            {
+                return false;
+            }
+
+            var json = File.ReadAllText(sidecar);
+            var file = JsonSerializer.Deserialize<InventoryFile>(json, JsonOptions);
+            if (file?.Version == SidecarVersion && file.Items is not null)
+            {
+                items = file.Items
+                    .Select(item => item with { Kind = ItemKinds.Resolve(item.Name, item.Kind) })
+                    .ToList();
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not read {Path.GetFileName(sidecar)}: {ex.Message}");
+        }
+
+        return false;
+    }
+
+    private static bool TrySave(string zipPath, IReadOnlyList<InventoryItem> items)
+    {
+        try
+        {
+            var sidecar = SidecarPath(zipPath);
+            var file = new InventoryFile
+            {
+                Version = SidecarVersion,
+                Zip = Path.GetFileName(zipPath),
+                CapturedUtc = DateTime.UtcNow,
+                Items = items.ToList()
+            };
+            File.WriteAllText(sidecar, JsonSerializer.Serialize(file, JsonOptions));
+            AppLog.Info($"Stored {items.Count} inventory stack(s) for {Path.GetFileName(zipPath)}.");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Could not write inventory sidecar for {Path.GetFileName(zipPath)}: {ex.Message}");
+            return false;
+        }
+    }
+
+    private sealed class InventoryFile
+    {
+        public int Version { get; set; }
+        public string Zip { get; set; } = "";
+        public DateTime CapturedUtc { get; set; }
+        public List<InventoryItem> Items { get; set; } = [];
+    }
+
+    private static IReadOnlyList<InventoryItem> Read(ZipArchive zip)
+    {
+        var bags = new Dictionary<StackKey, int>(64);
+
+        foreach (var json in SaveStats.ReadNamedJson(zip, "MetaInventory.json"))
+        {
+            AddJsonItems(bags, json, "Workshop", "Items", "");
+        }
+
+        var loadoutIndex = 0;
+        foreach (var json in SaveStats.ReadNamedJson(zip, "Loadouts.json"))
+        {
+            using var doc = SaveStats.TryParse(json);
+            if (doc is null ||
+                !doc.RootElement.TryGetProperty("Loadouts", out var list) ||
+                list.ValueKind != JsonValueKind.Array)
+            {
+                continue;
+            }
+
+            foreach (var loadout in list.EnumerateArray())
+            {
+                loadoutIndex++;
+                var source = $"Loadout {loadoutIndex}";
+                if (loadout.TryGetProperty("EnviroSuit", out var suit))
+                {
+                    AddJsonItem(bags, suit, source, "");
+                }
+
+                if (loadout.TryGetProperty("MetaItems", out var items) &&
+                    items.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var item in items.EnumerateArray())
+                    {
+                        AddJsonItem(bags, item, source, "");
+                    }
+                }
+            }
+        }
+
+        foreach (var entry in ProspectEntries(zip))
+        {
+            var prospect = Path.GetFileNameWithoutExtension(entry.Name);
+            foreach (var raw in ReadProspectBlob(entry))
+            {
+                AddWorldItems(bags, raw, prospect);
+            }
+        }
+
+        return bags
+            .Select(pair => new InventoryItem(
+                pair.Key.Name,
+                pair.Value,
+                pair.Key.Source,
+                pair.Key.Kind,
+                pair.Key.Prospect))
+            .OrderBy(item => item.Prospect, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(item => item.Source, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
+    private static void AddJsonItems(
+        Dictionary<StackKey, int> bags,
+        string json,
+        string source,
+        string arrayName,
+        string prospect)
+    {
+        using var doc = SaveStats.TryParse(json);
+        if (doc is null ||
+            !doc.RootElement.TryGetProperty(arrayName, out var items) ||
+            items.ValueKind != JsonValueKind.Array)
+        {
+            return;
+        }
+
+        foreach (var item in items.EnumerateArray())
+        {
+            AddJsonItem(bags, item, source, prospect);
+        }
+    }
+
+    private static void AddJsonItem(
+        Dictionary<StackKey, int> bags,
+        JsonElement item,
+        string source,
+        string prospect)
+    {
+        if (!item.TryGetProperty("ItemStaticData", out var data) ||
+            data.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        var name = SaveStats.GetString(data, "RowName");
+        if (SkipNames.Contains(name))
+        {
+            return;
+        }
+
+        var count = 1;
+        if (item.TryGetProperty("ItemDynamicData", out var dyn) &&
+            dyn.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var row in dyn.EnumerateArray())
+            {
+                if (SaveStats.GetString(row, "PropertyType") != "ItemableStack")
+                {
+                    continue;
+                }
+
+                if (row.TryGetProperty("Value", out var value) && value.TryGetInt32(out var stack) && stack > 0)
+                {
+                    count = stack;
+                }
+
+                break;
+            }
+        }
+
+        Add(bags, name, source, count, prospect);
+    }
+
+    private static IEnumerable<ZipArchiveEntry> ProspectEntries(ZipArchive zip) =>
+        zip.Entries.Where(entry =>
+            entry.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) &&
+            (entry.FullName.Contains("Prospects/", StringComparison.OrdinalIgnoreCase) ||
+             entry.FullName.Contains(@"Prospects\", StringComparison.OrdinalIgnoreCase)));
+
+    private static IEnumerable<byte[]> ReadProspectBlob(ZipArchiveEntry entry)
+    {
+        foreach (var json in SaveStats.ReadEntryJson(entry))
+        {
+            using var doc = SaveStats.TryParse(json);
+            if (doc is null ||
+                !doc.RootElement.TryGetProperty("ProspectBlob", out var blob) ||
+                blob.ValueKind != JsonValueKind.Object)
+            {
+                continue;
+            }
+
+            var text = SaveStats.GetString(blob, "BinaryBlob");
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                continue;
+            }
+
+            byte[] compressed;
+            try
+            {
+                compressed = Convert.FromBase64String(text);
+            }
+            catch (FormatException)
+            {
+                continue;
+            }
+
+            var unzipped = InflateZlib(compressed);
+            if (unzipped.Length > 0)
+            {
+                yield return unzipped;
+            }
+        }
+    }
+
+    private static byte[] InflateZlib(byte[] compressed)
+    {
+        if (compressed.Length < 3 || compressed[0] != 0x78)
+        {
+            return [];
+        }
+
+        try
+        {
+            using var input = new MemoryStream(compressed, 2, compressed.Length - 2, writable: false);
+            using var deflate = new DeflateStream(input, CompressionMode.Decompress);
+            using var output = new MemoryStream();
+            deflate.CopyTo(output);
+            return output.ToArray();
+        }
+        catch
+        {
+            return [];
+        }
+    }
+
+    private readonly record struct StackKey(string Name, string Source, string Kind, string Prospect);
+
+    private readonly record struct WorldItem(string Name, int Count, int? Link);
+
+    private readonly record struct ActorSpan(string Class, int Start, int End);
+
+    private readonly record struct ContainerBag(int Index, string Info, List<WorldItem> Items);
+
+    private static bool AddWorldItems(Dictionary<StackKey, int> bags, byte[] raw, string prospect)
+    {
+        var actors = FindActors(raw);
+        var containers = new Dictionary<int, ContainerBag>();
+        foreach (var actor in actors)
+        {
+            if (!string.Equals(actor.Class, "InventoryContainerManager", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            containers = ReadManagerContainers(raw, actor.Start, actor.End);
+        }
+
+        var used = new HashSet<int>();
+        var pouchQueues = PouchQueues(containers);
+
+        foreach (var actor in actors)
+        {
+            if (string.Equals(actor.Class, "InventoryContainerManager", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var grid = MapGrid(ReadTranslation(raw, actor.Start, actor.End));
+            var place = PlaceFor(actor.Class, grid);
+            foreach (var item in ReadItems(raw, actor.Start, actor.End))
+            {
+                Add(bags, item.Name, place, item.Count, prospect);
+                AttachInner(bags, item, place, containers, used, pouchQueues, prospect);
+            }
+        }
+
+        foreach (var queue in pouchQueues.Values)
+        {
+            while (queue.Count > 0)
+            {
+                var bag = queue.Dequeue();
+                if (!used.Add(bag.Index))
+                {
+                    continue;
+                }
+
+                foreach (var content in bag.Items)
+                {
+                    Add(bags, content.Name, "Pouch · Player", content.Count, prospect);
+                }
+            }
+        }
+
+        return actors.Count > 0;
+    }
+
+    private static Dictionary<string, Queue<ContainerBag>> PouchQueues(Dictionary<int, ContainerBag> containers)
+    {
+        var queues = new Dictionary<string, Queue<ContainerBag>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var bag in containers.Values.Where(item => IsPouch(item.Info)).OrderBy(item => item.Index))
+        {
+            var key = PouchFamily(bag.Info);
+            if (!queues.TryGetValue(key, out var queue))
+            {
+                queue = new Queue<ContainerBag>();
+                queues[key] = queue;
+            }
+
+            queue.Enqueue(bag);
+        }
+
+        return queues;
+    }
+
+    private static void AttachInner(
+        Dictionary<StackKey, int> bags,
+        WorldItem item,
+        string place,
+        Dictionary<int, ContainerBag> containers,
+        HashSet<int> used,
+        Dictionary<string, Queue<ContainerBag>> pouchQueues,
+        string prospect)
+    {
+        ContainerBag? bag = null;
+        if (item.Link is int link &&
+            used.Add(link) &&
+            containers.TryGetValue(link, out var linked))
+        {
+            bag = linked;
+        }
+        else if (IsPouch(item.Name))
+        {
+            bag = TakePouch(pouchQueues, used, item.Name);
+        }
+
+        if (bag is null)
+        {
+            return;
+        }
+
+        var inner = InnerPlace(place, item.Name, bag.Value.Info);
+        foreach (var content in bag.Value.Items)
+        {
+            Add(bags, content.Name, inner, content.Count, prospect);
+        }
+    }
+
+    private static ContainerBag? TakePouch(
+        Dictionary<string, Queue<ContainerBag>> pouchQueues,
+        HashSet<int> used,
+        string itemName)
+    {
+        if (pouchQueues.TryGetValue(PouchFamily(itemName), out var preferred))
+        {
+            var match = DequeueUnused(preferred, used);
+            if (match is not null)
+            {
+                return match;
+            }
+        }
+
+        foreach (var queue in pouchQueues.Values)
+        {
+            var match = DequeueUnused(queue, used);
+            if (match is not null)
+            {
+                return match;
+            }
+        }
+
+        return null;
+    }
+
+    private static ContainerBag? DequeueUnused(Queue<ContainerBag> queue, HashSet<int> used)
+    {
+        while (queue.Count > 0)
+        {
+            var next = queue.Dequeue();
+            if (used.Add(next.Index))
+            {
+                return next;
+            }
+        }
+
+        return null;
+    }
+
+    private static List<ActorSpan> FindActors(byte[] raw)
+    {
+        var marks = new List<(int At, string Class)>();
+        var offset = 0;
+        while (offset < raw.Length)
+        {
+            var found = IndexOf(raw, ActorClassNeedle, offset, raw.Length);
+            if (found < 0)
+            {
+                break;
+            }
+
+            var p = found + ActorClassNeedle.Length;
+            if (TryReadLenString(raw, ref p, out var type) &&
+                type == "NameProperty" &&
+                p + 9 <= raw.Length)
+            {
+                p += 9;
+                if (TryReadLenString(raw, ref p, out var className) &&
+                    !string.IsNullOrWhiteSpace(className))
+                {
+                    marks.Add((found, className));
+                }
+            }
+
+            offset = found + ActorClassNeedle.Length;
+        }
+
+        var actors = new List<ActorSpan>(marks.Count);
+        for (var i = 0; i < marks.Count; i++)
+        {
+            var start = i == 0 ? 0 : marks[i - 1].At;
+            actors.Add(new ActorSpan(marks[i].Class, start, marks[i].At));
+        }
+
+        return actors;
+    }
+
+    private static Dictionary<int, ContainerBag> ReadManagerContainers(byte[] raw, int start, int end)
+    {
+        var indexes = new List<(int At, int Index, string Info)>();
+        var offset = start;
+        while (offset < end)
+        {
+            var found = IndexOf(raw, InventoryIndexNeedle, offset, end);
+            if (found < 0)
+            {
+                break;
+            }
+
+            var p = found + InventoryIndexNeedle.Length;
+            if (TryReadLenString(raw, ref p, out var type) &&
+                type == "IntProperty" &&
+                TryReadIntValue(raw, ref p, out var index) &&
+                index >= 0)
+            {
+                indexes.Add((found, index, ReadInventoryInfo(raw, p, end)));
+            }
+
+            offset = found + InventoryIndexNeedle.Length;
+        }
+
+        var containers = new Dictionary<int, ContainerBag>();
+        for (var i = 0; i < indexes.Count; i++)
+        {
+            if (containers.ContainsKey(indexes[i].Index))
+            {
+                continue;
+            }
+
+            var to = i + 1 < indexes.Count ? indexes[i + 1].At : end;
+            containers[indexes[i].Index] = new ContainerBag(
+                indexes[i].Index,
+                indexes[i].Info,
+                ReadItems(raw, indexes[i].At, to));
+        }
+
+        return containers;
+    }
+
+    private static string ReadInventoryInfo(byte[] raw, int start, int end)
+    {
+        var found = IndexOf(raw, InventoryInfoNeedle, start, Math.Min(end, start + 160));
+        if (found < 0)
+        {
+            return "";
+        }
+
+        var p = found + InventoryInfoNeedle.Length;
+        if (!TryReadLenString(raw, ref p, out var type) || type != "NameProperty" || p + 9 > raw.Length)
+        {
+            return "";
+        }
+
+        p += 9;
+        return TryReadLenString(raw, ref p, out var info) ? info : "";
+    }
+
+    private static List<WorldItem> ReadItems(byte[] raw, int start, int end)
+    {
+        var items = new List<WorldItem>();
+        var offset = start;
+        while (offset < end)
+        {
+            var found = IndexOf(raw, ItemStaticNeedle, offset, end);
+            if (found < 0)
+            {
+                break;
+            }
+
+            if (TryReadItem(raw, found, end, out var item))
+            {
+                items.Add(item);
+            }
+
+            offset = found + ItemStaticNeedle.Length;
+        }
+
+        return items;
+    }
+
+    private static bool TryReadItem(byte[] raw, int at, int limit, out WorldItem item)
+    {
+        item = default;
+        var p = at + ItemStaticNeedle.Length;
+        if (!TryReadLenString(raw, ref p, out var type) || type != "NameProperty" || p + 9 > raw.Length)
+        {
+            return false;
+        }
+
+        p += 9;
+        if (!TryReadLenString(raw, ref p, out var name) || SkipNames.Contains(name))
+        {
+            return false;
+        }
+
+        var statsEnd = IndexOf(raw, "AdditionalStats\0"u8.ToArray(), p, Math.Min(limit, p + 900));
+        if (statsEnd < 0)
+        {
+            statsEnd = Math.Min(limit, p + 900);
+        }
+
+        var count = 1;
+        int? link = null;
+        var cursor = p;
+        while (cursor < statsEnd)
+        {
+            var statAt = IndexOf(raw, StatIndexNeedle, cursor, statsEnd);
+            if (statAt < 0)
+            {
+                break;
+            }
+
+            var q = statAt + StatIndexNeedle.Length;
+            if (!TryReadLenString(raw, ref q, out type) || type != "IntProperty" || !TryReadIntValue(raw, ref q, out var stat))
+            {
+                cursor = statAt + 1;
+                continue;
+            }
+
+            var valueAt = IndexOf(raw, ValueNeedle, q, Math.Min(statsEnd, q + 48));
+            if (valueAt < 0)
+            {
+                break;
+            }
+
+            var v = valueAt + ValueNeedle.Length;
+            if (!TryReadLenString(raw, ref v, out type) || !TryReadIntValue(raw, ref v, out var value))
+            {
+                cursor = valueAt + ValueNeedle.Length;
+                continue;
+            }
+
+            if (stat == 7 && value > 0)
+            {
+                count = value;
+            }
+            else if (stat == 13 && value > 0)
+            {
+                link = value;
+            }
+
+            cursor = v;
+        }
+
+        item = new WorldItem(name, count, link);
+        return true;
+    }
+
+    private static bool TryReadIntValue(byte[] raw, ref int p, out int value)
+    {
+        value = 0;
+        if (p + 13 > raw.Length)
+        {
+            return false;
+        }
+
+        var size = BitConverter.ToInt32(raw, p);
+        var flag = raw[p + 8];
+        p += 9;
+        if (flag != 0)
+        {
+            p += 16;
+        }
+
+        if (size != 4 || p + 4 > raw.Length)
+        {
+            return false;
+        }
+
+        value = BitConverter.ToInt32(raw, p);
+        p += 4;
+        return true;
+    }
+
+    private static string PlaceFor(string className, string grid)
+    {
+        if (className.Contains("PlayerCharacter", StringComparison.Ordinal))
+        {
+            return "Player";
+        }
+
+        if (className.Contains("BP_Mount_", StringComparison.Ordinal))
+        {
+            return "Mount · " + MountName(className);
+        }
+
+        var container = FriendlyClass(className);
+        return string.IsNullOrEmpty(grid)
+            ? "Base · " + container
+            : $"Base · {grid} · {container}";
+    }
+
+    private static string InnerPlace(string host, string itemName, string info)
+    {
+        if (!IsPouch(itemName) && !IsPouch(info))
+        {
+            return host;
+        }
+
+        if (host.Equals("Player", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Pouch · Player";
+        }
+
+        var parts = host.Split(" · ", 3, StringSplitOptions.None);
+        if (parts[0].Equals("Mount", StringComparison.OrdinalIgnoreCase))
+        {
+            return parts.Length > 1 ? $"Pouch · Mount · {parts[1]}" : "Pouch · Mount";
+        }
+
+        if (parts[0].Equals("Base", StringComparison.OrdinalIgnoreCase) &&
+            parts.Length > 1 &&
+            (IsMapSquare(parts[1]) || BiomeTokens.ContainsValue(parts[1])))
+        {
+            return $"Pouch · Base · {parts[1]}";
+        }
+
+        return "Pouch · Base";
+    }
+
+    private static string MountName(string className)
+    {
+        var name = FriendlyClass(className);
+        if (name.StartsWith("Mount ", StringComparison.OrdinalIgnoreCase))
+        {
+            name = name["Mount ".Length..].Trim();
+        }
+
+        return string.IsNullOrEmpty(name) ? "Mount" : name;
+    }
+
+    internal static bool IsMapSquare(string value)
+    {
+        if (value.Length is < 2 or > 3)
+        {
+            return false;
+        }
+
+        var col = char.ToUpperInvariant(value[0]);
+        if (col is < 'A' or > 'P')
+        {
+            return false;
+        }
+
+        return int.TryParse(value.AsSpan(1), out var row) && row is >= 1 and <= 16;
+    }
+
+    private static string MapGrid((float X, float Y)? at)
+    {
+        if (at is null)
+        {
+            return "";
+        }
+
+        const float halfMapM = 4032f;
+        const float squareM = 504f;
+        var x = at.Value.X / 100f;
+        var y = at.Value.Y / 100f;
+        var col = (int)MathF.Floor((x + halfMapM) / squareM);
+        var row = (int)MathF.Floor((y + halfMapM) / squareM) + 1;
+        if (col is < 0 or > 15 || row is < 1 or > 16)
+        {
+            return "";
+        }
+
+        return $"{(char)('A' + col)}{row}";
+    }
+
+    private static (float X, float Y)? ReadTranslation(byte[] raw, int start, int end)
+    {
+        var last = -1;
+        var offset = start;
+        while (offset < end)
+        {
+            var found = IndexOf(raw, TranslationNeedle, offset, end);
+            if (found < 0)
+            {
+                break;
+            }
+
+            last = found;
+            offset = found + TranslationNeedle.Length;
+        }
+
+        if (last < 0)
+        {
+            return null;
+        }
+
+        var p = last + TranslationNeedle.Length;
+        if (!TryReadLenString(raw, ref p, out var type) ||
+            type != "StructProperty" ||
+            p + 8 > raw.Length)
+        {
+            return null;
+        }
+
+        p += 8;
+        if (!TryReadLenString(raw, ref p, out var structName) ||
+            structName != "Vector" ||
+            p + 29 > raw.Length)
+        {
+            return null;
+        }
+
+        p += 17;
+        var x = BitConverter.ToSingle(raw, p);
+        var y = BitConverter.ToSingle(raw, p + 4);
+        if (float.IsNaN(x) || float.IsNaN(y) || Math.Abs(x) < 1 && Math.Abs(y) < 1)
+        {
+            return null;
+        }
+
+        return (x, y);
+    }
+
+    private static string PouchFamily(string name)
+    {
+        if (name.Contains("Seed_Pouch_T2", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Seed Pouch T2", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Seed_Pouch_T2";
+        }
+
+        if (name.Contains("Seed_Pouch", StringComparison.OrdinalIgnoreCase) ||
+            name.Contains("Seed Pouch", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Seed_Pouch";
+        }
+
+        return "Pouch_Generic";
+    }
+
+    private static bool IsPouch(string name) =>
+        name.Contains("Pouch", StringComparison.OrdinalIgnoreCase) &&
+        !name.Contains("SaddlePouch", StringComparison.OrdinalIgnoreCase);
+
+    private static string FriendlyClass(string className)
+    {
+        var name = className;
+        if (name.StartsWith("BP_", StringComparison.Ordinal))
+        {
+            name = name[3..];
+        }
+
+        if (name.EndsWith("_C", StringComparison.Ordinal))
+        {
+            name = name[..^2];
+        }
+
+        return name.Replace('_', ' ').Trim();
+    }
+
+    private static bool TryReadLenString(byte[] raw, ref int p, out string value)
+    {
+        value = "";
+        if (p + 4 > raw.Length)
+        {
+            return false;
+        }
+
+        var length = BitConverter.ToInt32(raw, p);
+        if (length <= 1 || length > 400)
+        {
+            return false;
+        }
+
+        if (p + 4 + length > raw.Length)
+        {
+            return false;
+        }
+
+        value = Encoding.ASCII.GetString(raw, p + 4, length - 1);
+        p += 4 + length;
+        return true;
+    }
+
+    private static int IndexOf(byte[] haystack, byte[] needle, int start, int end)
+    {
+        var last = Math.Min(haystack.Length, end) - needle.Length;
+        var first = needle[0];
+        for (var i = start; i <= last; i++)
+        {
+            if (haystack[i] != first)
+            {
+                continue;
+            }
+
+            var matched = true;
+            for (var j = 1; j < needle.Length; j++)
+            {
+                if (haystack[i + j] != needle[j])
+                {
+                    matched = false;
+                    break;
+                }
+            }
+
+            if (matched)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static void Add(
+        Dictionary<StackKey, int> bags,
+        string rowName,
+        string source,
+        int count,
+        string prospect)
+    {
+        var key = new StackKey(Humanize(rowName), source, ItemKinds.Of(rowName), prospect);
+        bags[key] = bags.TryGetValue(key, out var current) ? current + count : count;
+    }
+
+    private static string Humanize(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return name;
+        }
+
+        return name.Replace('_', ' ').Trim();
+    }
+}

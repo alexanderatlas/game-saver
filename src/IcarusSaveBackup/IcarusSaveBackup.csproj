@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationTitle>Icarus Save Backup</ApplicationTitle>
+    <AssemblyTitle>Icarus Save Backup</AssemblyTitle>
+    <RootNamespace>IcarusSaveBackup</RootNamespace>
+    <AssemblyName>IcarusSaveBackup</AssemblyName>
+    <Version>1.1.15</Version>
+    <InformationalVersion>$(Version) built $([System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm"))</InformationalVersion>
+    <Product>Icarus Save Backup</Product>
+    <Company>Icarus Save Backup</Company>
+    <Authors>Icarus Save Backup</Authors>
+    <Description>Watches Icarus saves and keeps a zip history</Description>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\app.ico" />
+    <EmbeddedResource Include="ItemKinds.json" />
+    <EmbeddedResource Include="ItemCategories.json" />
+    <EmbeddedResource Include="..\..\icarus-item-names.txt" LogicalName="icarus-item-names.txt" />
+    <Content Include="Assets\app.png" />
+  </ItemGroup>
+</Project>
