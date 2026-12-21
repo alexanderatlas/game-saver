@@ -266,7 +266,7 @@ public static class LossFinder
             DisplayName(item.Name).Contains(filter, StringComparison.OrdinalIgnoreCase)) &&
         query.Categories.Contains(ItemCategory.Of(item.Name, item.Kind));
 
-    private static Dictionary<string, string> LiveProspects(string? watch)
+    internal static Dictionary<string, string> LiveProspects(string? watch)
     {
         if (string.IsNullOrWhiteSpace(watch) || !Directory.Exists(watch))
         {

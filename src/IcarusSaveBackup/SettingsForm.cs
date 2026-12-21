@@ -16,22 +16,7 @@ public sealed class SettingsForm : Form
 
     public SettingsForm(AppSettings current)
     {
-        Settings = new AppSettings
-        {
-            WatchFolder = current.WatchFolder,
-            BackupFolder = current.BackupFolder,
-            DebounceSeconds = current.DebounceSeconds,
-            KeepCount = current.KeepCount,
-            IncludeGameBackups = current.IncludeGameBackups,
-            StartWithWindows = current.StartWithWindows,
-            BackupOnStart = current.BackupOnStart,
-            HoldBackups = current.HoldBackups,
-            ShowAutosaveOverlay = current.ShowAutosaveOverlay,
-            ManageWidth = current.ManageWidth,
-            ManageHeight = current.ManageHeight,
-            ManageMaximized = current.ManageMaximized,
-            ManageSplitter = current.ManageSplitter
-        };
+        Settings = current.Copy();
 
         Text = $"Icarus Save Backup  ·  {AppVersion.Display}";
         Icon = AppIcon.Current;
@@ -42,8 +27,7 @@ public sealed class SettingsForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        ClientSize = new Size(620, 500);
-        MinimumSize = new Size(620, 500);
+        ClientSize = new Size(620, 560);
 
         var root = new TableLayoutPanel
         {
@@ -52,25 +36,31 @@ public sealed class SettingsForm : Form
             RowCount = 2,
             Padding = new Padding(16, 16, 16, 12)
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var fields = new TableLayoutPanel
+        var body = new Panel
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 3,
-            RowCount = 6
+            AutoScroll = true,
+            Margin = Padding.Empty
         };
-        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
-        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 96));
-        fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        for (var i = 0; i < 4; i++)
+        var fields = new TableLayoutPanel
         {
-            fields.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 3,
+            RowCount = 7
+        };
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        fields.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        for (var i = 0; i < fields.RowCount; i++)
+        {
+            fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         }
-
-        fields.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var header = new FlowLayoutPanel
         {
@@ -87,7 +77,7 @@ public sealed class SettingsForm : Form
         });
         header.Controls.Add(new Label
         {
-            Text = "Auto-save settings",
+            Text = "Settings",
             AutoSize = true,
             Font = new Font("Segoe UI", 12f, FontStyle.Bold),
             TextAlign = ContentAlignment.MiddleLeft,
@@ -132,8 +122,59 @@ public sealed class SettingsForm : Form
         checks.Controls.Add(_startWithWindows);
         checks.Controls.Add(_backupOnStart);
         checks.Controls.Add(_showOverlay);
-        fields.Controls.Add(checks, 1, 5);
-        fields.SetColumnSpan(checks, 2);
+        fields.Controls.Add(checks, 0, 5);
+        fields.SetColumnSpan(checks, 3);
+
+        var mapGroup = new GroupBox
+        {
+            Text = "Where to show the interactive map",
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Margin = new Padding(0, 12, 0, 0),
+            Padding = new Padding(12, 6, 12, 8)
+        };
+        var mapRows = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            AutoSize = true,
+            ColumnCount = 2,
+            RowCount = 2
+        };
+        mapRows.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        mapRows.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var manageMap = new ComboBox
+        {
+            AccessibleName = "Map position in Save management",
+            AutoSize = true,
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            FormattingEnabled = true
+        };
+        manageMap.Format += (_, e) => e.Value = e.ListItem switch
+        {
+            MapPosition.Top => "Above the tabs",
+            MapPosition.Right => "To the right of the tabs",
+            _ => "Below the tabs"
+        };
+        foreach (var position in Enum.GetValues<MapPosition>())
+        {
+            manageMap.Items.Add(position);
+        }
+        manageMap.SelectedItem = Settings.ManageMapPosition;
+        var lossMap = new ComboBox
+        {
+            AccessibleName = "Map position in Lost items",
+            AutoSize = true,
+            DropDownStyle = ComboBoxStyle.DropDownList
+        };
+        lossMap.Items.AddRange(["To the right of the results", "Hide the map"]);
+        lossMap.SelectedIndex = Settings.ShowLossMap ? 0 : 1;
+        AddRow(mapRows, 0, "Save management", manageMap, null);
+        AddRow(mapRows, 1, "Lost items", lossMap, null);
+        mapGroup.Controls.Add(mapRows);
+        fields.Controls.Add(mapGroup, 0, 6);
+        fields.SetColumnSpan(mapGroup, 3);
+        body.Controls.Add(fields);
 
         var buttons = new FlowLayoutPanel
         {
@@ -148,11 +189,22 @@ public sealed class SettingsForm : Form
         buttons.Controls.Add(cancel);
         buttons.Controls.Add(ok);
 
-        root.Controls.Add(fields, 0, 0);
+        root.Controls.Add(body, 0, 0);
         root.Controls.Add(buttons, 0, 1);
         Controls.Add(root);
         AcceptButton = ok;
         CancelButton = cancel;
+
+        // Measure after WinForms has applied the monitor's font and DPI. Only the
+        // settings body scrolls if the full dialog won't fit on the screen.
+        Load += (_, _) =>
+        {
+            var area = Screen.FromControl(this).WorkingArea;
+            var neededWidth = Width - body.Width + checks.PreferredSize.Width + SystemInformation.VerticalScrollBarWidth;
+            Width = Math.Min(Math.Max(Width, neededWidth), area.Width);
+            var height = Height - body.ClientSize.Height + fields.Height;
+            Height = Math.Min(height, area.Height);
+        };
 
         ok.Click += (_, _) =>
         {
@@ -165,6 +217,8 @@ public sealed class SettingsForm : Form
             Settings.StartWithWindows = _startWithWindows.Checked;
             Settings.BackupOnStart = _backupOnStart.Checked;
             Settings.ShowAutosaveOverlay = _showOverlay.Checked;
+            Settings.ManageMapPosition = manageMap.SelectedItem is MapPosition position ? position : MapPosition.Bottom;
+            Settings.ShowLossMap = lossMap.SelectedIndex == 0;
             AppConfig.Normalize(Settings);
         };
     }
@@ -177,7 +231,7 @@ public sealed class SettingsForm : Form
             AutoSize = true,
             Anchor = AnchorStyles.Left,
             TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(0, 8, 8, 0)
+            Margin = new Padding(0, 0, 12, 0)
         }, 0, row);
         field.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         field.Margin = new Padding(0, 4, 8, 4);
@@ -187,7 +241,7 @@ public sealed class SettingsForm : Form
             extra.Margin = new Padding(0, 4, 0, 4);
             layout.Controls.Add(extra, 2, row);
         }
-        else
+        else if (layout.ColumnCount > 2)
         {
             layout.SetColumnSpan(field, 2);
         }
@@ -219,8 +273,9 @@ public sealed class SettingsForm : Form
     {
         Text = text,
         DialogResult = result,
-        AutoSize = false,
-        Size = new Size(104, 34),
+        AutoSize = true,
+        AutoSizeMode = AutoSizeMode.GrowAndShrink,
+        MinimumSize = new Size(104, 34),
         Margin = new Padding(8, 0, 0, 0),
         UseVisualStyleBackColor = true
     };
@@ -230,8 +285,10 @@ public sealed class SettingsForm : Form
         var button = new Button
         {
             Text = "Browse",
-            AutoSize = false,
-            Size = new Size(88, 28),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(88, 28),
+            Anchor = AnchorStyles.Right,
             UseVisualStyleBackColor = true
         };
         button.Click += (_, _) =>

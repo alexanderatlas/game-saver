@@ -4,6 +4,8 @@ using Microsoft.Win32;
 
 namespace IcarusSaveBackup;
 
+public enum MapPosition { Bottom, Top, Right }
+
 public sealed class AppSettings
 {
     public string WatchFolder { get; set; } = @"%LOCALAPPDATA%\Icarus\Saved\PlayerData";
@@ -19,6 +21,9 @@ public sealed class AppSettings
     public int ManageHeight { get; set; }
     public bool ManageMaximized { get; set; }
     public int ManageSplitter { get; set; }
+    public int ManageRightMapSplitter { get; set; }
+    public MapPosition ManageMapPosition { get; set; } = MapPosition.Bottom;
+    public bool ShowLossMap { get; set; } = true;
     public bool? LossTools { get; set; }
     public bool? LossWeapons { get; set; }
     public bool? LossAlterations { get; set; }
@@ -29,6 +34,13 @@ public sealed class AppSettings
     public bool? LossPlayer { get; set; }
     public bool? LossMount { get; set; }
     public bool? LossBase { get; set; }
+
+    internal AppSettings Copy()
+    {
+        var copy = (AppSettings)MemberwiseClone();
+        copy.LossCategories = LossCategories?.ToList();
+        return copy;
+    }
 
     public static string DefaultBackupFolder() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "IcarusSaveHistory");
@@ -126,9 +138,11 @@ public static class AppConfig
             settings.ManageHeight = Math.Clamp(settings.ManageHeight, 520, 8000);
         }
 
-        if (settings.ManageSplitter < 0)
+        settings.ManageSplitter = Math.Max(0, settings.ManageSplitter);
+        settings.ManageRightMapSplitter = Math.Max(0, settings.ManageRightMapSplitter);
+        if (!Enum.IsDefined(settings.ManageMapPosition))
         {
-            settings.ManageSplitter = 0;
+            settings.ManageMapPosition = MapPosition.Bottom;
         }
 
         settings.LossTools ??= true;

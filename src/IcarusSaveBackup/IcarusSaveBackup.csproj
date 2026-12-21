@@ -9,7 +9,7 @@
     <AssemblyTitle>Icarus Save Backup</AssemblyTitle>
     <RootNamespace>IcarusSaveBackup</RootNamespace>
     <AssemblyName>IcarusSaveBackup</AssemblyName>
-    <Version>1.1.15</Version>
+    <Version>1.1.16</Version>
     <InformationalVersion>$(Version) built $([System.DateTime]::Now.ToString("yyyy-MM-dd HH:mm"))</InformationalVersion>
     <Product>Icarus Save Backup</Product>
     <Company>Icarus Save Backup</Company>

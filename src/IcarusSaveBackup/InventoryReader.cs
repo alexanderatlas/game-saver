@@ -1,14 +1,19 @@
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace IcarusSaveBackup;
 
-public sealed record InventoryItem(string Name, int Count, string Source, string Kind = "", string Prospect = "");
-
-public static class InventoryReader
+public sealed record InventoryItem(string Name, int Count, string Source, string Kind = "", string Prospect = "")
 {
-    private const int SidecarVersion = 11;
+    [JsonInclude, JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    internal BaseSite? Site { get; init; }
+}
+
+public static partial class InventoryReader
+{
+    private const int SidecarVersion = 12;
     private static readonly byte[] ItemStaticNeedle = "ItemStaticData\0"u8.ToArray();
     private static readonly byte[] InventoryIndexNeedle = "InventoryIndex\0"u8.ToArray();
     private static readonly byte[] InventoryInfoNeedle = "InventoryInfo\0"u8.ToArray();
@@ -33,6 +38,7 @@ public static class InventoryReader
         ["CA"] = "Canyon",
         ["VO"] = "Volcanic",
         ["VL"] = "Volcanic",
+        ["LC"] = "Volcanic",
         ["LA"] = "Lava",
         ["AS"] = "Ashlands"
     };
@@ -94,18 +100,25 @@ public static class InventoryReader
         return string.IsNullOrWhiteSpace(folder) ? null : folder.Replace('_', ' ');
     }
 
-    public static IReadOnlyList<InventoryItem> ForZip(string zipPath)
+    public static IReadOnlyList<InventoryItem> ForZip(string zipPath, bool includeSites = false)
     {
-        if (TryLoad(SidecarPath(zipPath), out var stored))
+        if (!TryLoad(SidecarPath(zipPath), includeSites, out var items))
         {
-            return stored;
+            items = FromZip(zipPath);
+            ItemKinds.Flush();
+            TrySave(zipPath, items);
         }
 
-        var items = FromZip(zipPath);
-        ItemKinds.Flush();
-        TrySave(zipPath, items);
-        return items;
+        return includeSites ? items : WithoutSites(items);
     }
+
+    // History and recovery use the original stack identity. Splitting a row for display
+    // must not create a move, overwrite a quantity or make an item recoverable twice.
+    private static IReadOnlyList<InventoryItem> WithoutSites(IReadOnlyList<InventoryItem> items) =>
+        !items.Any(item => item.Site != null) ? items : items
+            .GroupBy(item => new StackKey(item.Name, item.Source, item.Kind, item.Prospect))
+            .Select(group => group.First() with { Site = null, Count = group.Sum(item => item.Count) })
+            .ToList();
 
     public static bool Capture(string zipPath)
     {
@@ -114,7 +127,7 @@ public static class InventoryReader
             var items = FromZip(zipPath);
             ItemKinds.Flush();
             var saved = TrySave(zipPath, items);
-            ItemHistory.Append(zipPath, items, File.GetLastWriteTime(zipPath));
+            ItemHistory.Append(zipPath, WithoutSites(items), File.GetLastWriteTime(zipPath));
             return saved;
         }
         catch (Exception ex)
@@ -196,7 +209,7 @@ public static class InventoryReader
             var bags = new Dictionary<StackKey, int>(64);
             var prospect = Path.GetFileNameWithoutExtension(path);
             var raw = UeSaveBlob.ReadBlob(UeSaveBlob.LoadJson(path));
-            if (!AddWorldItems(bags, raw, prospect))
+            if (!AddWorldItems(bags, raw, prospect, includeSites: false))
             {
                 return null;
             }
@@ -217,7 +230,7 @@ public static class InventoryReader
         }
     }
 
-    private static bool TryLoad(string sidecar, out IReadOnlyList<InventoryItem> items)
+    private static bool TryLoad(string sidecar, bool includeSites, out IReadOnlyList<InventoryItem> items)
     {
         items = [];
         try
@@ -229,7 +242,7 @@ public static class InventoryReader
 
             var json = File.ReadAllText(sidecar);
             var file = JsonSerializer.Deserialize<InventoryFile>(json, JsonOptions);
-            if (file?.Version == SidecarVersion && file.Items is not null)
+            if (file?.Items is not null && (file.Version == SidecarVersion || (!includeSites && file.Version == 11)))
             {
                 items = file.Items
                     .Select(item => item with { Kind = ItemKinds.Resolve(item.Name, item.Kind) })
@@ -331,7 +344,7 @@ public static class InventoryReader
                 pair.Value,
                 pair.Key.Source,
                 pair.Key.Kind,
-                pair.Key.Prospect))
+                pair.Key.Prospect) { Site = pair.Key.Site })
             .OrderBy(item => item.Prospect, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(item => item.Source, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(item => item.Name, StringComparer.CurrentCultureIgnoreCase)
@@ -400,7 +413,7 @@ public static class InventoryReader
         Add(bags, name, source, count, prospect);
     }
 
-    private static IEnumerable<ZipArchiveEntry> ProspectEntries(ZipArchive zip) =>
+    internal static IEnumerable<ZipArchiveEntry> ProspectEntries(ZipArchive zip) =>
         zip.Entries.Where(entry =>
             entry.Name.EndsWith(".json", StringComparison.OrdinalIgnoreCase) &&
             (entry.FullName.Contains("Prospects/", StringComparison.OrdinalIgnoreCase) ||
@@ -463,7 +476,7 @@ public static class InventoryReader
         }
     }
 
-    private readonly record struct StackKey(string Name, string Source, string Kind, string Prospect);
+    private readonly record struct StackKey(string Name, string Source, string Kind, string Prospect, BaseSite? Site = null);
 
     private readonly record struct WorldItem(string Name, int Count, int? Link);
 
@@ -471,9 +484,25 @@ public static class InventoryReader
 
     private readonly record struct ContainerBag(int Index, string Info, List<WorldItem> Items);
 
-    private static bool AddWorldItems(Dictionary<StackKey, int> bags, byte[] raw, string prospect)
+    internal static void PopulateMap(TacticalMapData map, byte[] raw)
+    {
+        var bags = new Dictionary<StackKey, int>();
+        if (!AddWorldItems(bags, raw, map.Prospect, map))
+        {
+            throw new InvalidDataException("No readable actors in this prospect.");
+        }
+
+        foreach (var (key, count) in bags)
+        {
+            map.AddItem(new InventoryItem(key.Name, count, key.Source, key.Kind, key.Prospect) { Site = key.Site });
+        }
+    }
+
+    private static bool AddWorldItems(Dictionary<StackKey, int> bags, byte[] raw, string prospect,
+        TacticalMapData? map = null, bool includeSites = true)
     {
         var actors = FindActors(raw);
+        var sites = includeSites ? new SiteIndex(raw, actors, map) : null;
         var containers = new Dictionary<int, ContainerBag>();
         foreach (var actor in actors)
         {
@@ -495,12 +524,46 @@ public static class InventoryReader
                 continue;
             }
 
-            var grid = MapGrid(ReadTranslation(raw, actor.Start, actor.End));
+            var position = GridPosition(ReadTranslation(raw, actor.Start, actor.End));
+            var grid = position is { } point ? TacticalMapData.Square(point) : "";
             var place = PlaceFor(actor.Class, grid);
-            foreach (var item in ReadItems(raw, actor.Start, actor.End))
+            if (map is not null && position is { } at)
             {
-                Add(bags, item.Name, place, item.Count, prospect);
-                AttachInner(bags, item, place, containers, used, pouchQueues, prospect);
+                const string cavePrefix = "BP_CaveEntrance_";
+                if (actor.Class.StartsWith(cavePrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    var code = actor.Class[cavePrefix.Length..].Split('_', 2)[0];
+                    map.Caves.Add(new(at, BiomeTokens.GetValueOrDefault(code)));
+                }
+                else if (place == "Player" || place.StartsWith("Mount · ", StringComparison.Ordinal))
+                {
+                    map.AddMarker(grid, place);
+                }
+                else if (actor.Class == "BP_DropShip_C")
+                {
+                    map.AddMarker(grid, "Dropship");
+                }
+            }
+            var items = ReadItems(raw, actor.Start, actor.End);
+            // Empty storage, beds and benches still mark a base when their foundation is known.
+            if (items.Count == 0)
+            {
+                if (map != null && position.HasValue && sites != null &&
+                    (actor.Class.StartsWith("BP_Bed_", StringComparison.Ordinal) ||
+                     actor.Class.Contains("Cupboard", StringComparison.Ordinal) ||
+                     actor.Class.Contains("CraftingBench", StringComparison.Ordinal) ||
+                     actor.Class.Contains("_Crate_", StringComparison.Ordinal)))
+                {
+                    var emptySite = sites.Classify(raw, actor);
+                    if (emptySite.Kind != BaseKind.Unknown) map.AddSite(grid, emptySite);
+                }
+                continue;
+            }
+            var site = place.StartsWith("Base · ", StringComparison.Ordinal) ? sites?.Classify(raw, actor) : null;
+            foreach (var item in items)
+            {
+                Add(bags, item.Name, place, item.Count, prospect, site);
+                AttachInner(bags, item, place, containers, used, pouchQueues, prospect, site);
             }
         }
 
@@ -549,7 +612,8 @@ public static class InventoryReader
         Dictionary<int, ContainerBag> containers,
         HashSet<int> used,
         Dictionary<string, Queue<ContainerBag>> pouchQueues,
-        string prospect)
+        string prospect,
+        BaseSite? site)
     {
         ContainerBag? bag = null;
         if (item.Link is int link &&
@@ -571,7 +635,7 @@ public static class InventoryReader
         var inner = InnerPlace(place, item.Name, bag.Value.Info);
         foreach (var content in bag.Value.Items)
         {
-            Add(bags, content.Name, inner, content.Count, prospect);
+            Add(bags, content.Name, inner, content.Count, prospect, site);
         }
     }
 
@@ -903,25 +967,18 @@ public static class InventoryReader
         return int.TryParse(value.AsSpan(1), out var row) && row is >= 1 and <= 16;
     }
 
-    private static string MapGrid((float X, float Y)? at)
+    private static PointF? GridPosition((float X, float Y)? at)
     {
         if (at is null)
         {
-            return "";
+            return null;
         }
 
         const float halfMapM = 4032f;
         const float squareM = 504f;
-        var x = at.Value.X / 100f;
-        var y = at.Value.Y / 100f;
-        var col = (int)MathF.Floor((x + halfMapM) / squareM);
-        var row = (int)MathF.Floor((y + halfMapM) / squareM) + 1;
-        if (col is < 0 or > 15 || row is < 1 or > 16)
-        {
-            return "";
-        }
-
-        return $"{(char)('A' + col)}{row}";
+        var x = (at.Value.X / 100f + halfMapM) / squareM;
+        var y = (at.Value.Y / 100f + halfMapM) / squareM;
+        return x is >= 0 and < 16 && y is >= 0 and < 16 ? new PointF(x, y) : null;
     }
 
     private static (float X, float Y)? ReadTranslation(byte[] raw, int start, int end)
@@ -1068,9 +1125,10 @@ public static class InventoryReader
         string rowName,
         string source,
         int count,
-        string prospect)
+        string prospect,
+        BaseSite? site = null)
     {
-        var key = new StackKey(Humanize(rowName), source, ItemKinds.Of(rowName), prospect);
+        var key = new StackKey(Humanize(rowName), source, ItemKinds.Of(rowName), prospect, site);
         bags[key] = bags.TryGetValue(key, out var current) ? current + count : count;
     }
 

@@ -3,6 +3,7 @@ namespace IcarusSaveBackup;
 public sealed class InventoryPanel : Panel
 {
     private const string AllProspects = "All prospects";
+    private const string AllBases = "All bases";
     private static readonly HashSet<string> BiomeNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "Forest", "Grasslands", "Arctic", "Desert", "Swamp", "Tundra", "Limestone",
@@ -19,7 +20,7 @@ public sealed class InventoryPanel : Panel
     private readonly TextBox _filter;
     private readonly Label _status;
     private readonly ListView _list;
-    private readonly Control[] _filters;
+    private readonly TableLayoutPanel _content;
     private string? _zipPath;
     private string _zipName = "";
     private IReadOnlyList<InventoryItem> _items = [];
@@ -36,7 +37,8 @@ public sealed class InventoryPanel : Panel
 
         _title = new Label
         {
-            Dock = DockStyle.Fill,
+            Dock = DockStyle.Top,
+            Padding = new Padding(3, 0, 3, 0),
             AutoSize = false,
             Height = 28,
             Font = new Font("Segoe UI", 9f, FontStyle.Bold),
@@ -52,14 +54,17 @@ public sealed class InventoryPanel : Panel
             Padding = new Padding(0, 8, 0, 0)
         };
 
+        var rowMargin = new Padding(3, 0, 3, 4);
         _places = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
             AutoSize = true,
             WrapContents = true,
-            Margin = new Padding(0, 0, 0, 4)
+            Margin = rowMargin
         };
-        foreach (var place in new[] { "Player", "Pouch", "Base", "Workshop", "Loadout", "Mount", "Other" })
+        string[] places = ["Player", "Pouch", "Mount", "Workshop", "Loadout", "Other", AllBases,
+            .. Enum.GetValues<BaseKind>().Select(BaseSite.Filter)];
+        foreach (var place in places)
         {
             var box = new CheckBox
             {
@@ -77,7 +82,7 @@ public sealed class InventoryPanel : Panel
             Dock = DockStyle.Fill,
             AutoSize = true,
             WrapContents = true,
-            Margin = new Padding(0, 0, 0, 4)
+            Margin = rowMargin
         };
         foreach (var category in ItemCategory.All)
         {
@@ -92,12 +97,7 @@ public sealed class InventoryPanel : Panel
             _kinds.Controls.Add(box);
         }
 
-        _prospect = new ComboBox
-        {
-            Dock = DockStyle.Fill,
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            Margin = new Padding(0, 0, 0, 4)
-        };
+        _prospect = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         _prospect.SelectedIndexChanged += (_, _) =>
         {
             if (!_fillingProspects)
@@ -109,8 +109,8 @@ public sealed class InventoryPanel : Panel
         _filter = new TextBox
         {
             Dock = DockStyle.Fill,
-            PlaceholderText = "Filter by name, place, grid, or location",
-            Margin = new Padding(0, 0, 0, 4)
+            PlaceholderText = "Filter by item, base, grid or location",
+            Margin = rowMargin
         };
         _filter.TextChanged += (_, _) => ApplyFilter();
 
@@ -118,7 +118,7 @@ public sealed class InventoryPanel : Panel
         {
             AutoSize = true,
             ForeColor = SystemColors.GrayText,
-            Margin = new Padding(0, 0, 0, 4)
+            Margin = rowMargin
         };
 
         _list = new ListView
@@ -126,6 +126,7 @@ public sealed class InventoryPanel : Panel
             Dock = DockStyle.Fill,
             View = View.Details,
             FullRowSelect = true,
+            ShowItemToolTips = true,
             HideSelection = false,
             HeaderStyle = ColumnHeaderStyle.Nonclickable,
             BorderStyle = BorderStyle.FixedSingle,
@@ -139,36 +140,30 @@ public sealed class InventoryPanel : Panel
         _list.Columns.Add("Grid", 56);
         _list.Columns.Add("Location", 160);
         _list.Columns.Add("Prospect", 140);
+        _list.SelectedIndexChanged += (_, _) => MapChanged?.Invoke();
 
-        var filterHost = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill,
-            AutoSize = true,
-            ColumnCount = 1,
-            RowCount = 5,
-            Margin = new Padding(0)
-        };
-        filterHost.Controls.Add(_places, 0, 0);
-        filterHost.Controls.Add(_kinds, 0, 1);
-        filterHost.Controls.Add(_prospect, 0, 2);
-        filterHost.Controls.Add(_filter, 0, 3);
-        filterHost.Controls.Add(_status, 0, 4);
-
-        var root = new TableLayoutPanel
+        var toggle = new ItemFilterToggle(this, _places, _kinds);
+        _content = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 4
+            RowCount = 6
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.Controls.Add(_title, 0, 0);
-        root.Controls.Add(_empty, 0, 1);
-        root.Controls.Add(filterHost, 0, 2);
-        root.Controls.Add(_list, 0, 3);
-        Controls.Add(root);
+        _content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var i = 0; i < 5; i++)
+        {
+            _content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        }
+        _content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _content.Controls.Add(ItemFilterToggle.FieldRow(_prospect, toggle), 0, 0);
+        _content.Controls.Add(_places, 0, 1);
+        _content.Controls.Add(_kinds, 0, 2);
+        _content.Controls.Add(_filter, 0, 3);
+        _content.Controls.Add(_status, 0, 4);
+        _content.Controls.Add(_list, 0, 5);
+        Controls.Add(_content);
+        Controls.Add(_empty);
+        Controls.Add(_title);
         Resize += (_, _) => SizeColumns();
         VisibleChanged += (_, _) =>
         {
@@ -179,9 +174,12 @@ public sealed class InventoryPanel : Panel
         };
         HandleCreated += (_, _) => ShowWhenVisible();
 
-        _filters = [_places, _kinds, _prospect, _filter, _status, _list];
         ShowEmpty();
     }
+
+    internal event Action? MapChanged;
+    internal InventoryItem? SelectedItem => _list.SelectedItems.Count == 0 ? null : _list.SelectedItems[0].Tag as InventoryItem;
+    internal string? MapProspect => _ready ? SelectedProspect() : null;
 
     public void ShowEmpty()
     {
@@ -194,10 +192,7 @@ public sealed class InventoryPanel : Panel
         _title.Text = "Inventory";
         _empty.Visible = true;
         _empty.Text = "Select one backup to see inventory.";
-        foreach (var control in _filters)
-        {
-            control.Visible = false;
-        }
+        _content.Visible = false;
 
         _list.Items.Clear();
         _status.Text = "";
@@ -212,10 +207,7 @@ public sealed class InventoryPanel : Panel
         _ready = false;
         _title.Text = string.IsNullOrWhiteSpace(zipName) ? "Inventory" : zipName;
         _empty.Visible = false;
-        foreach (var control in _filters)
-        {
-            control.Visible = true;
-        }
+        _content.Visible = true;
 
         var path = zipPath;
         var load = ++_load;
@@ -228,7 +220,7 @@ public sealed class InventoryPanel : Panel
             IReadOnlyList<InventoryItem> items;
             try
             {
-                items = InventoryReader.ForZip(path);
+                items = InventoryReader.ForZip(path, includeSites: true);
             }
             catch
             {
@@ -327,7 +319,8 @@ public sealed class InventoryPanel : Panel
         var tokens = _filter.Text
             .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var rows = _items.Where(item =>
-            (places.Count == 0 || places.Contains(PlaceGroup(item.Source))) &&
+            (places.Count == 0 || places.Contains(PlaceGroup(item.Source)) ||
+                item.Site is { } site && (places.Contains(AllBases) || places.Contains(BaseSite.Filter(site.Kind)))) &&
             (kinds.Count == 0 || KindMatches(item, kinds)) &&
             (prospect is null || string.Equals(item.Prospect, prospect, StringComparison.OrdinalIgnoreCase)) &&
             MatchesTokens(item, tokens)).ToList();
@@ -336,7 +329,7 @@ public sealed class InventoryPanel : Panel
         _list.Items.Clear();
         foreach (var item in rows)
         {
-            var split = SplitSource(item.Source);
+            var split = SplitSource(item);
             var kind = ItemKinds.Resolve(item.Name, item.Kind);
             var category = ItemCategory.Of(item.Name, kind);
             _list.Items.Add(new ListViewItem(
@@ -350,12 +343,15 @@ public sealed class InventoryPanel : Panel
                 Dash(item.Prospect)
             ])
             {
+                Tag = item,
+                ToolTipText = item.Site == null ? item.Source : $"{item.Site.Label}\n{item.Source}",
                 ImageKey = ItemIcons.Ensure(item.Name, kind)
             });
         }
 
         _list.EndUpdate();
         SizeColumns();
+        MapChanged?.Invoke();
 
         var stacks = rows.Count;
         var qty = rows.Sum(item => item.Count);
@@ -430,8 +426,9 @@ public sealed class InventoryPanel : Panel
     private static string Dash(string value) =>
         string.IsNullOrWhiteSpace(value) ? "—" : value;
 
-    private static (string Place, string Grid, string Location) SplitSource(string source)
+    private static (string Place, string Grid, string Location) SplitSource(InventoryItem item)
     {
+        var source = item.Source;
         var place = PlaceGroup(source);
         var parts = source.Split(" · ", StringSplitOptions.None);
         var rest = parts.Length > 1 ? parts.Skip(1).ToArray() : [];
@@ -473,6 +470,18 @@ public sealed class InventoryPanel : Panel
             location = string.Join(" · ", rest);
         }
 
+        if (item.Site is { } site)
+        {
+            if (place == "Pouch")
+            {
+                location = site.Label;
+            }
+            else
+            {
+                place = BaseSite.Filter(site.Kind);
+                if (site.Name.Length > 0) location = $"{site.Name} · {location}";
+            }
+        }
         return (place, grid, location);
     }
 
@@ -534,7 +543,7 @@ public sealed class InventoryPanel : Panel
 
     private static bool MatchesTokens(InventoryItem item, string[] tokens)
     {
-        var split = SplitSource(item.Source);
+        var split = SplitSource(item);
         foreach (var token in tokens)
         {
             if (!item.Name.Contains(token, StringComparison.CurrentCultureIgnoreCase) &&

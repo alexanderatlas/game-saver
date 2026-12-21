@@ -13,7 +13,10 @@ public sealed class RestoreForm : Form
     private readonly TreeView _tree;
     private readonly ContextMenuStrip _backupMenu = new() { ShowImageMargin = false };
     private readonly SplitContainer _split;
+    private readonly bool _mapOnRight;
     private readonly TabControl _tabs;
+    private readonly TacticalMapPanel _map = new();
+    private bool _mapUpdateQueued;
     private readonly SaveStatsPanel _stats;
     private readonly InventoryPanel _inventory;
     private readonly ItemHistoryPanel _history;
@@ -30,6 +33,7 @@ public sealed class RestoreForm : Form
         _settings = settings;
         _backup = backup;
         _watcher = watcher;
+        _mapOnRight = settings.ManageMapPosition == MapPosition.Right;
 
         Text = $"{WindowTitle}  ·  {AppVersion.Display}";
         Icon = AppIcon.Current;
@@ -40,7 +44,7 @@ public sealed class RestoreForm : Form
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.Dpi;
         Font = new Font("Segoe UI", 9f);
-        MinimumSize = new Size(1100, 520);
+        MinimumSize = new Size(1100, 620);
         ApplySavedBounds();
 
         var root = new TableLayoutPanel
@@ -187,6 +191,22 @@ public sealed class RestoreForm : Form
         _tabs.TabPages.Add(statsTab);
         _tabs.TabPages.Add(inventoryTab);
         _tabs.TabPages.Add(historyTab);
+        _tabs.SelectedIndexChanged += (_, _) => QueueMapUpdate();
+        _inventory.MapChanged += () => { if (_tabs.SelectedIndex == 1) QueueMapUpdate(); };
+        _history.MapChanged += () => { if (_tabs.SelectedIndex == 2) QueueMapUpdate(); };
+        var mapOnTop = settings.ManageMapPosition == MapPosition.Top;
+        var details = new SplitContainer
+        {
+            Dock = DockStyle.Fill,
+            Orientation = _mapOnRight ? Orientation.Vertical : Orientation.Horizontal,
+            Size = new Size(900, 650),
+            SplitterWidth = 7,
+            SplitterDistance = _mapOnRight ? 540 : mapOnTop ? 273 : 370,
+            Panel1MinSize = _mapOnRight ? 450 : mapOnTop ? 150 : 210,
+            Panel2MinSize = _mapOnRight ? 260 : mapOnTop ? 210 : 150
+        };
+        (mapOnTop ? details.Panel2 : details.Panel1).Controls.Add(_tabs);
+        (mapOnTop ? details.Panel1 : details.Panel2).Controls.Add(_map);
         _split = new SplitContainer
         {
             Dock = DockStyle.Fill,
@@ -195,7 +215,7 @@ public sealed class RestoreForm : Form
             Margin = new Padding(0, 4, 0, 8)
         };
         _split.Panel1.Controls.Add(treeHost);
-        _split.Panel2.Controls.Add(_tabs);
+        _split.Panel2.Controls.Add(details);
 
         _status = new Label
         {
@@ -269,6 +289,7 @@ public sealed class RestoreForm : Form
         {
             LayoutSplitter();
             SizeStatus();
+            QueueMapUpdate();
         };
         _split.SplitterMoved += (_, _) => SizeStatus();
         FormClosing += (_, _) => RememberBounds();
@@ -317,8 +338,8 @@ public sealed class RestoreForm : Form
             return;
         }
 
-        var panel1Min = Math.Min(360, Math.Max(80, width / 3));
-        var panel2Min = Math.Min(160, Math.Max(80, width / 5));
+        var panel1Min = Math.Min(_mapOnRight ? 300 : 360, Math.Max(80, width / 3));
+        var panel2Min = _mapOnRight ? LogicalToDeviceUnits(720) : Math.Min(500, Math.Max(80, width / 2));
         if (panel1Min + panel2Min > width)
         {
             panel1Min = Math.Max(40, width / 2);
@@ -327,7 +348,8 @@ public sealed class RestoreForm : Form
 
         _split.Panel1MinSize = 25;
         _split.Panel2MinSize = 25;
-        var preferred = _settings.ManageSplitter > 0 ? _settings.ManageSplitter : (int)(width * 0.62);
+        var saved = _mapOnRight ? _settings.ManageRightMapSplitter : _settings.ManageSplitter;
+        var preferred = saved > 0 ? saved : (int)(width * (_mapOnRight ? 0.37 : 0.55));
         _split.SplitterDistance = Math.Clamp(preferred, panel1Min, width - panel2Min);
         _split.Panel1MinSize = panel1Min;
         _split.Panel2MinSize = panel2Min;
@@ -337,7 +359,8 @@ public sealed class RestoreForm : Form
     {
         if (_settings.ManageWidth <= 0 || _settings.ManageHeight <= 0)
         {
-            ClientSize = new Size(1480, 640);
+            var area = Screen.FromPoint(Cursor.Position).WorkingArea;
+            Size = new Size(Math.Min(1500, area.Width), Math.Min(880, area.Height));
         }
         else
         {
@@ -361,7 +384,14 @@ public sealed class RestoreForm : Form
         _settings.ManageMaximized = WindowState == FormWindowState.Maximized;
         if (_split.Width > _split.SplitterWidth)
         {
-            _settings.ManageSplitter = _split.SplitterDistance;
+            if (_mapOnRight)
+            {
+                _settings.ManageRightMapSplitter = _split.SplitterDistance;
+            }
+            else
+            {
+                _settings.ManageSplitter = _split.SplitterDistance;
+            }
         }
 
         AppConfig.Save(_settings);
@@ -374,6 +404,7 @@ public sealed class RestoreForm : Form
 
     private void LoadList()
     {
+        _map.ShowSource(null);
         _backupMenu.Close();
         var selectedPath = SelectedZip()?.Path;
         var selectedProspect = SelectedProspectKey();
@@ -630,6 +661,7 @@ public sealed class RestoreForm : Form
 
     private void ShowSelectedStats()
     {
+        QueueMapUpdate();
         var zip = SelectedZip();
         if (zip is null)
         {
@@ -640,6 +672,48 @@ public sealed class RestoreForm : Form
 
         _stats.ShowStats(zip.Stats, zip.Path);
         _inventory.ShowForZip(zip.Path, zip.Name);
+    }
+
+    // ListView fires deselection and selection separately. Only load the final snapshot.
+    private void QueueMapUpdate()
+    {
+        if (_mapUpdateQueued || !IsHandleCreated || Disposing || IsDisposed) return;
+        _mapUpdateQueued = true;
+        BeginInvoke(() =>
+        {
+            _mapUpdateQueued = false;
+            if (!IsDisposed && !Disposing) UpdateMap();
+        });
+    }
+
+    private void UpdateMap()
+    {
+        if (_tabs.SelectedIndex == 2 && _history.SelectedChange is { } change)
+        {
+            var lost = change.Action == "lost";
+            var time = lost ? change.From : change.At;
+            var matches = _tree.Nodes.Cast<TreeNode>().SelectMany(node => node.Nodes.Cast<TreeNode>())
+                .Select(node => node.Tag).OfType<HistoryZip>()
+                .Where(z => z.Time == time && (lost || z.Name.Equals(change.Zip, StringComparison.OrdinalIgnoreCase)))
+                .Take(2).ToList();
+            // A rotated or ambiguous snapshot can still have a recorded grid, but no reliable actors.
+            _map.ShowSource(new MapSource(change.Prospect, matches.Count == 1 ? matches[0].Path : null),
+                lost ? change.FromPlace : change.ToPlace, change.Name);
+            return;
+        }
+
+        var zip = SelectedZip();
+        var item = _tabs.SelectedIndex == 1 ? _inventory.SelectedItem : null;
+        var prospect = _tabs.SelectedIndex switch
+        {
+            1 when zip != null => string.IsNullOrWhiteSpace(item?.Prospect) ? _inventory.MapProspect : item.Prospect,
+            2 => _history.MapProspect,
+            _ => null
+        } ?? SelectedProspectKey();
+        MapSource? source = string.IsNullOrWhiteSpace(prospect) ? null :
+            zip != null ? new MapSource(prospect, zip.Path) :
+            new MapSource(prospect, WatchFolder: AppConfig.WatchFolder(_settings));
+        _map.ShowSource(source, item?.Source, item?.Name, item?.Site);
     }
 
     private void SelectZipByName(string zipName)

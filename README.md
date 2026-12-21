@@ -59,15 +59,43 @@ Right-click a backup under a prospect to flag it, add or edit a note, restore it
 
 Notes appear in the list; hover over a row to read the full note and path. Save a blank note to remove it. A note does not change the flag: flag the backup to protect it from rotation. Notes are stored beside their backups as `IcarusSave_….zip.note.txt`, outside the ZIP, and are removed when the app deletes the backup.
 
+## Tactical map
+
+Open **Settings** from the tray menu and look for **Where to show the interactive map**:
+
+- **Save management** — **Below the tabs** (default), **Above the tabs** or **To the right of the tabs**. Drag the divider to resize the map.
+- **Lost items** — **To the right of the results** (default) or **Hide the map**. Hiding it gives the results and destinations the full window width.
+
+Click **Save**, then open the window to use the new layout. Click **Expand** for a larger map, or click a sector to inspect its items and markers. Use the mouse wheel to zoom, the arrow keys to move, and **Home** to reset the view.
+
+Selecting an inventory row highlights its location in that backup. Item history uses the snapshot before a loss and the destination snapshot for other changes. Lost items shows the first selected result's last known location, or its live location for **Still owned**. If the backup is gone, only a recorded grid square can be shown. Selecting a prospect heading instead of a backup shows a live overview.
+
+The A1–P16 grid uses coordinates from the save. Triangles mark cave entrances. Biome colors are estimates based on nearby cave identifiers, not official terrain boundaries. Unsampled areas stay dark. The map has no water layer and does not modify saves.
+
+### NPC and player bases
+
+In **Inventory → Places & categories**, choose a base type or **All bases**. Search for a site name such as `Fisher` or combine it with a sector, for example `Fisher D4`. Selecting a stack highlights its sector and shows that stack first.
+
+Use **Bases ▼** on the map to show or hide each type and its inventory. **B** marks a base. Small letters next to it show which other types share the sector. Zoom in to see names like `NPC/Farmer` or `Pre-built/Mo Cave` when space permits. Hover or click for the full list at any zoom.
+
+- **BN · NPC base** (orange N) — a named NPC site such as the Farmer, Fisher or Hunter.
+- **BS · Prebuilt** (purple S) — another saved structure, such as a mission outpost.
+- **B · Player base (est.)** (green) — equipment linked to a building piece outside the recorded prebuilt structures. This estimates the type of base, not who owns the item.
+- **B? · Unclassified** (gray ?) — no reliable site link. Nearby NPCs do not determine ownership.
+
+Site labels use saved structure and object IDs, not proximity. These filters only affect Inventory and the map. They do not change item history, loss calculations or recovery destinations.
+
 ## Find an item
 
-Open **Lost items** in save management. Choose categories (or **All**) and places, enter part of the in-game name or save ID, then press Enter. Select **All prospects** to see matches across worlds.
+Open **Lost items** in save management. Enter part of the in-game name or save ID, choose a prospect and status, then press Enter. Use **Categories** to choose item types or **Select all**. Select **All prospects** to see matches across worlds.
 
 - **Lost only** (default) shows quantities missing from the live prospect compared with the last snapshot containing the item. Moving items between player, mount and base does not by itself count as a loss.
 - **Still owned** shows current locations, including items that have not been backed up yet.
 - **All items** also shows **Unknown** when the live save is missing or unreadable. Location includes the container, pouch, mount and map grid when available.
 
-**Include historical records (3 years)** also searches the item change log for sightings beyond retained ZIPs. The log records changes, not full inventories. History-only results cannot restore an item. Double-click a result with an available ZIP to locate it in Explorer. Only lost items from one prospect with available source ZIPs can be inserted; close Icarus first.
+**Include 3-year history** also searches the item change log for sightings beyond retained ZIPs. The log records changes, not full inventories. History-only results cannot restore an item. Double-click a result with an available ZIP to locate it in Explorer.
+
+The first recoverable result is selected automatically. **Insert into** lists its live prospect's containers and free slots. Type a name such as `backpack` in **Filter destinations** to narrow the list. Ctrl+click to select multiple lost items from the same prospect. Close Icarus, check the destination and click **Insert selected** to review the confirmation.
 
 ## Restore
 

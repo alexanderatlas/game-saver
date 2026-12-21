@@ -1,4 +1,12 @@
+param([switch]$Restart)
+
 $ErrorActionPreference = "Stop"
+# Windows PowerShell can inherit PowerShell 7's module search path from the launcher.
+# Load this host's signing and process cmdlets before prompting or replacing files.
+foreach ($module in "Microsoft.PowerShell.Security", "CimCmdlets") {
+    Import-Module "$PSHOME\Modules\$module\$module.psd1" -Scope Local
+}
+
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
 
@@ -138,44 +146,112 @@ function Remove-OutputDir {
     throw "Could not clear $Path. Close Icarus Save Backup (tray icon) and run pack.cmd again. $($last.Exception.Message)"
 }
 
+function Install-AndRestart {
+    param([string]$Staging, [string]$Destination)
+
+    $exe = Join-Path $Destination "IcarusSaveBackup.exe"
+    $previous = "$Staging.previous"
+    $running = @(Get-CimInstance Win32_Process -Filter "Name = 'IcarusSaveBackup.exe'")
+    if ($running.Count -gt 1 -or ($running.Count -eq 1 -and (
+        $running[0].ExecutablePath -ne $exe -or !$running[0].CommandLine -or
+        $running[0].CommandLine -match '--(backup-now|headless)\b'
+    ))) {
+        throw "Another copy, backup job or headless watcher is running. Close it before restarting."
+    }
+
+    if ($running.Count) {
+        $tray = Get-Process -Id $running[0].ProcessId
+        if ($tray.Path -ne $exe -or $tray.MainWindowHandle -ne 0) {
+            throw "Close the Icarus Save Backup windows and leave only the tray icon, then retry."
+        }
+        Stop-Process -InputObject $tray -Force
+        if (!$tray.WaitForExit(10000)) { throw "The tray app did not stop." }
+    }
+
+    $installed = $false
+    try {
+        if (Test-Path -LiteralPath $Destination) {
+            [IO.Directory]::Move($Destination, $previous)
+        }
+        [IO.Directory]::Move($Staging, $Destination)
+        $installed = $true
+        $app = Start-Process -FilePath $exe -WorkingDirectory $Destination -PassThru
+        if ($app.WaitForExit(3000)) { throw "The new tray app exited during startup." }
+    } catch {
+        if ($installed) { [IO.Directory]::Move($Destination, $Staging) }
+        if (Test-Path -LiteralPath $previous) { [IO.Directory]::Move($previous, $Destination) }
+        if ($running.Count) { Start-Process -FilePath $exe -WorkingDirectory $Destination }
+        throw
+    }
+    if (Test-Path -LiteralPath $previous) {
+        Remove-Item -LiteralPath $previous -Recurse -Force -ErrorAction Continue
+    }
+    Write-Host "Started $exe (PID $($app.Id))."
+}
+
 $dotnet = Find-DotNet
 $csproj = Join-Path $Root "src\IcarusSaveBackup\IcarusSaveBackup.csproj"
 $versionMatch = Select-String -Path $csproj -Pattern '<Version>([^<]+)</Version>' | Select-Object -First 1
 $version = if ($versionMatch) { $versionMatch.Matches[0].Groups[1].Value } else { "1.1.0" }
-$outDir = Join-Path $Root "artifacts\IcarusSaveBackup"
-Remove-OutputDir -Path $outDir
+$destination = Join-Path $Root "artifacts\IcarusSaveBackup"
+$outDir = $destination
+if ($Restart) {
+    # The skill runs in its own interactive process. Always prompt there, before publishing.
+    $env:ICARUS_SAVE_BACKUP_PFX_PASSWORD = $null
+    $signTool = Find-SignTool
+    $signingCert = Get-SigningCertificate
+    $outDir = "$destination.$([guid]::NewGuid())"
+} else {
+    Remove-OutputDir -Path $outDir
+}
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
-$built = Get-Date -Format "yyyy-MM-dd HH:mm"
-Write-Host "Publishing self-contained win-x64 build $version ($built)..."
-& $dotnet publish $csproj `
-    -c Release `
-    -r win-x64 `
-    --self-contained true `
-    -p:DebugType=None `
-    -p:DebugSymbols=false `
-    -p:PublishReadyToRun=true `
-    -p:InformationalVersion="$version built $built" `
-    -o $outDir
-if ($LASTEXITCODE -ne 0) {
-    throw "dotnet publish failed."
+try {
+    $built = Get-Date -Format "yyyy-MM-dd HH:mm"
+    Write-Host "Publishing self-contained win-x64 build $version ($built)..."
+    & $dotnet publish $csproj `
+        -c Release `
+        -r win-x64 `
+        --self-contained true `
+        -p:DebugType=None `
+        -p:DebugSymbols=false `
+        -p:PublishReadyToRun=true `
+        -p:InformationalVersion="$version built $built" `
+        -o $outDir
+    if ($LASTEXITCODE -ne 0) {
+        throw "dotnet publish failed."
+    }
+
+    Get-ChildItem $outDir -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
+
+    if (!$Restart) {
+        $signingCert = Get-SigningCertificate
+        $signTool = Find-SignTool
+    }
+    $certStore = [System.Security.Cryptography.X509Certificates.X509Store]::new("My", "CurrentUser")
+    $certStore.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
+    try { $certStore.Add($signingCert) } finally { $certStore.Close() }
+
+    foreach ($name in "IcarusSaveBackup.exe", "IcarusSaveBackup.dll") {
+        $path = Join-Path $outDir $name
+        Sign-BuildFile -Path $path -Certificate $signingCert -SignTool $signTool
+        if ($Restart) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $path
+            if ($signature.Status -ne "Valid" -or $signature.SignerCertificate.Thumbprint -ne $signingCert.Thumbprint) {
+                throw "Signature verification failed for $name ($($signature.Status))."
+            }
+        }
+    }
+
+    if ($Restart) {
+        Install-AndRestart -Staging $outDir -Destination $destination
+    } else {
+        Write-Host "Published: $outDir\IcarusSaveBackup.exe"
+        Write-Host "Double-click that file. It stays in the tray and starts with Windows by default."
+    }
+} finally {
+    if ($signingCert) { $signingCert.Dispose() }
+    if ($Restart -and (Test-Path -LiteralPath $outDir)) {
+        Remove-Item -LiteralPath $outDir -Recurse -Force -ErrorAction Continue
+    }
 }
-
-Get-ChildItem $outDir -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
-
-$signingCert = Get-SigningCertificate
-$certStore = [System.Security.Cryptography.X509Certificates.X509Store]::new("My", "CurrentUser")
-$certStore.Open([System.Security.Cryptography.X509Certificates.OpenFlags]::ReadWrite)
-$certStore.Add($signingCert)
-$certStore.Close()
-$signTool = Find-SignTool
-@(
-    "IcarusSaveBackup.exe",
-    "IcarusSaveBackup.dll"
-) | ForEach-Object {
-    Sign-BuildFile -Path (Join-Path $outDir $_) -Certificate $signingCert -SignTool $signTool
-}
-
-Write-Host ""
-Write-Host "Published: $outDir\IcarusSaveBackup.exe"
-Write-Host "Double-click that file. It stays in the tray and starts with Windows by default."

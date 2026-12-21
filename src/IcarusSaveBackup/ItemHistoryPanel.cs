@@ -32,62 +32,42 @@ public sealed class ItemHistoryPanel : Panel
         Dock = DockStyle.Fill;
         Padding = new Padding(4, 0, 0, 0);
 
+        // Keep the wrapping checkbox rows in the fixed-width table with the results.
+        // A nested AutoSize table measures them at its preferred width instead.
         var root = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 1,
-            RowCount = 4
+            RowCount = 7
         };
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (var i = 0; i < 5; i++)
+        {
+            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        }
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
-        var title = new Label
-        {
-            AutoSize = true,
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
-            Text = "Item history",
-            Margin = new Padding(0, 0, 0, 2)
-        };
-        var hint = new Label
-        {
-            AutoSize = true,
-            ForeColor = SystemColors.GrayText,
-            MaximumSize = new Size(640, 0),
-            Margin = new Padding(0, 0, 0, 8),
-            Text = "What appeared, left, moved, or changed count between backups. Kept for 3 years in this app, not in the zip list. Zip rotation does not delete it."
-        };
-
-        var header = new TableLayoutPanel
+        var rowMargin = new Padding(3, 0, 3, 4);
+        var timeRow = new TableLayoutPanel
         {
             AutoSize = true,
             Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            Margin = new Padding(0)
+            ColumnCount = 3,
+            RowCount = 1,
+            Margin = rowMargin
         };
-        header.Controls.Add(title, 0, 0);
-        header.Controls.Add(hint, 0, 1);
-
-        var filters = new TableLayoutPanel
-        {
-            AutoSize = true,
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            Margin = new Padding(0, 0, 0, 8)
-        };
-
-        var timeRow = new FlowLayoutPanel
-        {
-            AutoSize = true,
-            WrapContents = true,
-            Margin = new Padding(0, 0, 0, 4)
-        };
+        timeRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26));
+        timeRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 37));
+        timeRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 37));
+        const AnchorStyles stretch = AnchorStyles.Left | AnchorStyles.Right;
+        var fieldMargin = new Padding(0, 0, 8, 0);
         _range = new ComboBox
         {
+            AccessibleName = "Item history time range",
             DropDownStyle = ComboBoxStyle.DropDownList,
-            Width = 140,
-            Margin = new Padding(0, 0, 8, 4)
+            Anchor = stretch,
+            Margin = fieldMargin
         };
         _range.Items.AddRange(
         [
@@ -111,43 +91,32 @@ public sealed class ItemHistoryPanel : Panel
         {
             Format = DateTimePickerFormat.Custom,
             CustomFormat = "yyyy-MM-dd HH:mm",
-            Width = 148,
-            Margin = new Padding(0, 0, 8, 4)
+            Anchor = stretch,
+            Margin = fieldMargin
         };
         _to = new DateTimePicker
         {
             Format = DateTimePickerFormat.Custom,
             CustomFormat = "yyyy-MM-dd HH:mm",
-            Width = 148,
-            Margin = new Padding(0, 0, 8, 4)
+            Anchor = stretch,
+            Margin = Padding.Empty
         };
         _from.ValueChanged += (_, _) => MarkCustom();
         _to.ValueChanged += (_, _) => MarkCustom();
-        _prospect = new ComboBox
-        {
-            DropDownStyle = ComboBoxStyle.DropDownList,
-            Width = 220,
-            Margin = new Padding(0, 0, 8, 4)
-        };
+        _prospect = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         _prospect.Items.Add(AllProspects);
         _prospect.SelectedIndex = 0;
         _prospect.SelectedIndexChanged += ProspectChanged;
-        timeRow.Controls.Add(new Label
-        {
-            AutoSize = true,
-            Text = "Time",
-            Margin = new Padding(0, 6, 6, 0)
-        });
         timeRow.Controls.Add(_range);
         timeRow.Controls.Add(_from);
         timeRow.Controls.Add(_to);
-        timeRow.Controls.Add(_prospect);
 
         _places = new FlowLayoutPanel
         {
+            Dock = DockStyle.Fill,
             AutoSize = true,
             WrapContents = true,
-            Margin = new Padding(0, 0, 0, 4)
+            Margin = rowMargin
         };
         foreach (var place in PlaceNames)
         {
@@ -165,9 +134,10 @@ public sealed class ItemHistoryPanel : Panel
 
         _kinds = new FlowLayoutPanel
         {
+            Dock = DockStyle.Fill,
             AutoSize = true,
             WrapContents = true,
-            Margin = new Padding(0, 0, 0, 4)
+            Margin = rowMargin
         };
         foreach (var category in ItemCategory.All)
         {
@@ -184,20 +154,10 @@ public sealed class ItemHistoryPanel : Panel
             _kinds.Controls.Add(box);
         }
 
-        var searchRow = new TableLayoutPanel
-        {
-            AutoSize = true,
-            Dock = DockStyle.Fill,
-            ColumnCount = 2,
-            Margin = new Padding(0)
-        };
-        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        var toggle = new ItemFilterToggle(this, _places, _kinds);
         _filter = new TextBox
         {
-            Dock = DockStyle.Fill,
-            PlaceholderText = "Filter by item, place, prospect, or zip",
-            Margin = new Padding(0, 0, 8, 0)
+            PlaceholderText = "Filter by item, place, prospect, or zip"
         };
         _filter.KeyDown += (_, e) =>
         {
@@ -207,21 +167,8 @@ public sealed class ItemHistoryPanel : Panel
                 Search();
             }
         };
-        _search = new Button
-        {
-            Text = "Show",
-            AutoSize = false,
-            Size = new Size(88, 28),
-            Margin = new Padding(0)
-        };
+        _search = new Button { Text = "Show" };
         _search.Click += (_, _) => Search();
-        searchRow.Controls.Add(_filter, 0, 0);
-        searchRow.Controls.Add(_search, 1, 0);
-
-        filters.Controls.Add(timeRow, 0, 0);
-        filters.Controls.Add(_places, 0, 1);
-        filters.Controls.Add(_kinds, 0, 2);
-        filters.Controls.Add(searchRow, 0, 3);
 
         _list = new ListView
         {
@@ -242,6 +189,7 @@ public sealed class ItemHistoryPanel : Panel
         _list.Columns.Add("From", 160);
         _list.Columns.Add("To", 160);
         _list.Columns.Add("Prospect", 140);
+        _list.SelectedIndexChanged += (_, _) => MapChanged?.Invoke();
         _list.DoubleClick += (_, _) => OpenSelectedZip();
         _list.KeyDown += (_, e) =>
         {
@@ -259,10 +207,13 @@ public sealed class ItemHistoryPanel : Panel
             Text = "Choose a timeframe and Show. Double-click a row to jump to that backup if it is still on disk."
         };
 
-        root.Controls.Add(header, 0, 0);
-        root.Controls.Add(filters, 0, 1);
-        root.Controls.Add(_list, 0, 2);
-        root.Controls.Add(_status, 0, 3);
+        root.Controls.Add(timeRow, 0, 0);
+        root.Controls.Add(ItemFilterToggle.FieldRow(_prospect, toggle), 0, 1);
+        root.Controls.Add(_places, 0, 2);
+        root.Controls.Add(_kinds, 0, 3);
+        root.Controls.Add(ItemFilterToggle.FieldRow(_filter, _search), 0, 4);
+        root.Controls.Add(_list, 0, 5);
+        root.Controls.Add(_status, 0, 6);
         Controls.Add(root);
         Resize += (_, _) => SizeColumns();
         ApplyRange();
@@ -274,6 +225,10 @@ public sealed class ItemHistoryPanel : Panel
             }
         };
     }
+
+    internal event Action? MapChanged;
+    internal ItemChange? SelectedChange => _list.SelectedItems.Count == 0 ? null : _list.SelectedItems[0].Tag as ItemChange;
+    internal string? MapProspect => _prospect.SelectedIndex > 0 ? _prospect.SelectedItem as string : null;
 
     public void Reload()
     {
@@ -499,6 +454,7 @@ public sealed class ItemHistoryPanel : Panel
         }
 
         _list.EndUpdate();
+        MapChanged?.Invoke();
     }
 
     private static string ActionLabel(string action) => action switch
