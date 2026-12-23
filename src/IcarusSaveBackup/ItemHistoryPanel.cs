@@ -189,7 +189,17 @@ public sealed class ItemHistoryPanel : Panel
         _list.Columns.Add("From", 160);
         _list.Columns.Add("To", 160);
         _list.Columns.Add("Prospect", 140);
-        _list.SelectedIndexChanged += (_, _) => MapChanged?.Invoke();
+        var findLost = new Button { Text = "Find lost items", Enabled = false };
+        findLost.Click += (_, _) =>
+        {
+            if (SelectedChange is { } change)
+                FindLostRequested?.Invoke(change.Name, change.Kind, change.Prospect);
+        };
+        _list.SelectedIndexChanged += (_, _) =>
+        {
+            findLost.Enabled = _list.SelectedIndices.Count == 1;
+            MapChanged?.Invoke();
+        };
         _list.DoubleClick += (_, _) => OpenSelectedZip();
         _list.KeyDown += (_, e) =>
         {
@@ -211,7 +221,7 @@ public sealed class ItemHistoryPanel : Panel
         root.Controls.Add(ItemFilterToggle.FieldRow(_prospect, toggle), 0, 1);
         root.Controls.Add(_places, 0, 2);
         root.Controls.Add(_kinds, 0, 3);
-        root.Controls.Add(ItemFilterToggle.FieldRow(_filter, _search), 0, 4);
+        root.Controls.Add(ItemFilterToggle.FieldRow(_filter, _search, findLost), 0, 4);
         root.Controls.Add(_list, 0, 5);
         root.Controls.Add(_status, 0, 6);
         Controls.Add(root);
@@ -227,6 +237,7 @@ public sealed class ItemHistoryPanel : Panel
     }
 
     internal event Action? MapChanged;
+    internal event Action<string, string, string>? FindLostRequested;
     internal ItemChange? SelectedChange => _list.SelectedItems.Count == 0 ? null : _list.SelectedItems[0].Tag as ItemChange;
     internal string? MapProspect => _prospect.SelectedIndex > 0 ? _prospect.SelectedItem as string : null;
 

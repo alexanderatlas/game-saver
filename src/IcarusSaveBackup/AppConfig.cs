@@ -15,6 +15,20 @@ public sealed class AppSettings
     public bool IncludeGameBackups { get; set; }
     public bool StartWithWindows { get; set; } = true;
     public bool BackupOnStart { get; set; } = true;
+    public bool UseSqlite { get; set; } = true;
+    public bool BackupDatabaseDaily { get; set; } = true;
+    public int DatabaseCopies { get; set; } = 7;
+    public bool ProtectDeath { get; set; } = true;
+    public bool ProtectMountLoss { get; set; } = true;
+    public bool ProtectInventoryLoss { get; set; } = true;
+    public bool ProtectBuildingLoss { get; set; }
+    public int LossPercent { get; set; } = 30;
+    public bool ProtectFirstProspect { get; set; } = true;
+    public bool ProtectSessionStart { get; set; }
+    public bool ProtectSessionEnd { get; set; } = true;
+    public bool ProtectLevelUp { get; set; }
+    public int AutoProtectCount { get; set; } = 20;
+    public int AutoProtectDays { get; set; } = 30;
     public bool HoldBackups { get; set; }
     public bool ShowAutosaveOverlay { get; set; } = true;
     public int ManageWidth { get; set; }
@@ -48,10 +62,12 @@ public sealed class AppSettings
 
 public static class AppPaths
 {
-    public static string AppDataFolder { get; } =
+    public static string AppDataFolder { get; internal set; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "IcarusSaveBackup");
 
     public static string SettingsFile => Path.Combine(AppDataFolder, "settings.json");
+    public static string DatabaseFile => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IcarusSaveBackup", "icarus.db");
     public static string LogFile => Path.Combine(AppDataFolder, "backup.log");
     public static string LastHashFile => Path.Combine(AppDataFolder, "last-hash.txt");
     public static string LastHashesFile => Path.Combine(AppDataFolder, "last-hashes.json");
@@ -128,6 +144,10 @@ public static class AppConfig
 
         settings.DebounceSeconds = Math.Clamp(settings.DebounceSeconds, 2, 120);
         settings.KeepCount = Math.Clamp(settings.KeepCount, 1, 5000);
+        settings.DatabaseCopies = Math.Clamp(settings.DatabaseCopies, 1, 365);
+        settings.LossPercent = Math.Clamp(settings.LossPercent, 1, 100);
+        settings.AutoProtectCount = Math.Clamp(settings.AutoProtectCount, 1, 5000);
+        settings.AutoProtectDays = Math.Clamp(settings.AutoProtectDays, 1, 3650);
         if (settings.ManageWidth > 0)
         {
             settings.ManageWidth = Math.Clamp(settings.ManageWidth, 1100, 8000);

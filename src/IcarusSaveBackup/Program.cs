@@ -17,17 +17,6 @@ internal static class Program
         AppConfig.Normalize(settings);
         ItemKinds.Flush();
         var backup = new BackupService(settings);
-        ThreadPool.QueueUserWorkItem(_ =>
-        {
-            try
-            {
-                ItemHistory.EnsureBackfill(AppConfig.BackupFolder(settings));
-            }
-            catch (Exception ex)
-            {
-                AppLog.Warn($"Item history backfill failed: {ex.Message}");
-            }
-        });
 
         if (backupNow)
         {
@@ -43,7 +32,9 @@ internal static class Program
                 return 1;
             }
 
+            StartHistory(backup, interactive: false, oneShot: true);
             var result = backup.Run("command-line");
+            DatabaseBackup.RunDaily(settings);
             Console.WriteLine(result.Message);
             if (!headless)
             {
@@ -73,7 +64,12 @@ internal static class Program
         }
 
         Directory.CreateDirectory(AppConfig.BackupFolder(settings));
-        backup.MigrateLooseZips();
+        // Keep automatic backups running even if nobody answers the first-run prompt at login.
+        var waitingForSetup = !headless && settings.UseSqlite && !File.Exists(AppPaths.DatabaseFile);
+        var tray = waitingForSetup ? new TrayApp(settings, backup) : null;
+        StartHistory(backup, interactive: !headless);
+        using var daily = new System.Threading.Timer(_ => DatabaseBackup.RunDaily(backup.Settings),
+            null, TimeSpan.FromHours(1), TimeSpan.FromHours(1));
         AppLog.Info(headless ? "Started headless watcher." : "Started tray watcher.");
 
         if (headless)
@@ -95,7 +91,48 @@ internal static class Program
             return 0;
         }
 
-        Application.Run(new TrayApp(settings, backup));
+        Application.Run(tray ?? new TrayApp(settings, backup));
         return 0;
+    }
+
+    private static void StartHistory(BackupService backup, bool interactive, bool oneShot = false)
+    {
+        var settings = backup.Settings;
+        if (settings.UseSqlite)
+        {
+            var path = AppPaths.DatabaseFile;
+            var missing = !File.Exists(path);
+            var initialize = !missing || (interactive && MessageBox.Show(
+                $"Initialize a local SQLite database for item history and inventory?\n\n{path}\n\n" +
+                "Yes imports existing files and saves future inventories and item history in SQLite. " +
+                "No uses files for this session. ZIP backups stay independent.",
+                "Icarus Save Backup · Database setup", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question) == DialogResult.Yes);
+
+            if (initialize && !ItemHistory.StartDatabase(path, create: missing) && interactive)
+            {
+                MessageBox.Show("SQLite could not start. ZIP backups will continue. File mode may show incomplete history. " +
+                    $"Keep the original database.\n\nSee {AppPaths.LogFile} for details.",
+                    "Icarus Save Backup", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        var folder = AppConfig.BackupFolder(settings);
+        backup.ConsolidateHistory();
+        void Prepare()
+        {
+            try
+            {
+                ItemHistory.EnsureBackfill(folder);
+                if (!oneShot) InventoryReader.ImportInventories(folder);
+            }
+            catch (Exception ex)
+            {
+                AppLog.Warn($"Item data import failed: {ex.Message}");
+            }
+            if (!oneShot) DatabaseBackup.RunDaily(backup.Settings);
+        }
+        if (oneShot) Prepare();
+        else ThreadPool.QueueUserWorkItem(_ => Prepare());
     }
 }

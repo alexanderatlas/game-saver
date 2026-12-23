@@ -23,6 +23,7 @@ public sealed class InventoryPanel : Panel
     private readonly TableLayoutPanel _content;
     private string? _zipPath;
     private string _zipName = "";
+    private RestoreGroup? _scope;
     private IReadOnlyList<InventoryItem> _items = [];
     private IReadOnlyList<InventoryItem>? _pending;
     private int _pendingLoad;
@@ -140,7 +141,17 @@ public sealed class InventoryPanel : Panel
         _list.Columns.Add("Grid", 56);
         _list.Columns.Add("Location", 160);
         _list.Columns.Add("Prospect", 140);
-        _list.SelectedIndexChanged += (_, _) => MapChanged?.Invoke();
+        var findLost = new Button { Text = "Find lost items", Enabled = false };
+        findLost.Click += (_, _) =>
+        {
+            if (SelectedItem is { } item)
+                FindLostRequested?.Invoke(item.Name, item.Kind, item.Prospect);
+        };
+        _list.SelectedIndexChanged += (_, _) =>
+        {
+            findLost.Enabled = _list.SelectedIndices.Count == 1;
+            MapChanged?.Invoke();
+        };
 
         var toggle = new ItemFilterToggle(this, _places, _kinds);
         _content = new TableLayoutPanel
@@ -158,7 +169,7 @@ public sealed class InventoryPanel : Panel
         _content.Controls.Add(ItemFilterToggle.FieldRow(_prospect, toggle), 0, 0);
         _content.Controls.Add(_places, 0, 1);
         _content.Controls.Add(_kinds, 0, 2);
-        _content.Controls.Add(_filter, 0, 3);
+        _content.Controls.Add(ItemFilterToggle.FieldRow(_filter, findLost), 0, 3);
         _content.Controls.Add(_status, 0, 4);
         _content.Controls.Add(_list, 0, 5);
         Controls.Add(_content);
@@ -178,6 +189,7 @@ public sealed class InventoryPanel : Panel
     }
 
     internal event Action? MapChanged;
+    internal event Action<string, string, string>? FindLostRequested;
     internal InventoryItem? SelectedItem => _list.SelectedItems.Count == 0 ? null : _list.SelectedItems[0].Tag as InventoryItem;
     internal string? MapProspect => _ready ? SelectedProspect() : null;
 
@@ -198,8 +210,9 @@ public sealed class InventoryPanel : Panel
         _status.Text = "";
     }
 
-    public void ShowForZip(string zipPath, string zipName)
+    internal void ShowForZip(string zipPath, string zipName, RestoreGroup? scope = null)
     {
+        _scope = scope;
         _zipPath = zipPath;
         _zipName = zipName;
         _items = [];
@@ -246,7 +259,9 @@ public sealed class InventoryPanel : Panel
             }
 
             _pending = null;
-            _items = items;
+            _items = _scope == null ? items : items.Where(item => _scope.IsUserData
+                ? string.IsNullOrWhiteSpace(item.Prospect)
+                : string.Equals(_scope.Prospect, item.Prospect, StringComparison.OrdinalIgnoreCase)).ToList();
             _ready = true;
             SetFiltersEnabled(true);
             FillProspectFilter();
@@ -293,7 +308,7 @@ public sealed class InventoryPanel : Panel
 
         if (!_ready && _zipPath is not null && _pending is null)
         {
-            ShowForZip(_zipPath, _zipName);
+            ShowForZip(_zipPath, _zipName, _scope);
             return;
         }
 
@@ -308,7 +323,7 @@ public sealed class InventoryPanel : Panel
         _filter.Enabled = enabled;
         _places.Enabled = enabled;
         _kinds.Enabled = enabled;
-        _prospect.Enabled = enabled;
+        _prospect.Enabled = enabled && _scope == null;
     }
 
     private void ApplyFilter()
@@ -382,6 +397,12 @@ public sealed class InventoryPanel : Panel
         {
             var previous = _prospect.SelectedItem as string;
             _prospect.Items.Clear();
+            if (_scope != null)
+            {
+                _prospect.Items.Add(_scope.Prospect ?? "User data");
+                _prospect.SelectedIndex = 0;
+                return;
+            }
             _prospect.Items.Add(AllProspects);
             foreach (var name in _items
                          .Select(item => item.Prospect)

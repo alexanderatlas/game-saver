@@ -46,6 +46,27 @@ public static class ItemHistory
 
     public static DateTime MinAt => DateTime.Now - MaxAge;
 
+    internal static bool StartDatabase(string path, bool create)
+    {
+        lock (Gate)
+        {
+            if (!SqliteIndex.Start(path, create)) return false;
+            // A backup may have completed in file mode while the prompt was open.
+            _loaded = false;
+            try
+            {
+                Ensure();
+                return SqliteIndex.Enabled;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Warn($"Could not load SQLite item history: {ex.Message}");
+                SqliteIndex.UseFiles();
+                return false;
+            }
+        }
+    }
+
     public static void AppendFromZip(string zipPath)
     {
         if (string.IsNullOrWhiteSpace(zipPath) || !File.Exists(zipPath))
@@ -83,7 +104,7 @@ public static class ItemHistory
                 return;
             }
 
-            AppendLocked(zipPath, items, at, persistState: true);
+            AppendLocked(zipPath, items, at);
         }
     }
 
@@ -117,7 +138,8 @@ public static class ItemHistory
             or ItemCategory.Alteration or ItemCategory.Attachment;
     }
 
-    private static void AppendLocked(string zipPath, IReadOnlyList<InventoryItem> items, DateTime at, bool persistState)
+    private static void AppendLocked(string zipPath, IReadOnlyList<InventoryItem> items, DateTime at,
+        Dictionary<string, DateTime>? recordedThrough = null)
     {
         _lastChanges = [];
         if (items.Count == 0)
@@ -148,7 +170,8 @@ public static class ItemHistory
                 continue;
             }
 
-            if (previous is { Stacks.Count: > 0 })
+            if (previous is { Stacks.Count: > 0 } &&
+                (recordedThrough == null || at > recordedThrough.GetValueOrDefault(prospect)))
             {
                 var changes = Diff(previous.Stacks, stacks);
                 if (changes.Count > 0)
@@ -172,26 +195,17 @@ public static class ItemHistory
             };
         }
 
-        if (batches.Count > 0)
-        {
-            WriteBatches(batches);
-            _lastChanges = ToChanges(batches);
-        }
-
-        if (persistState)
-        {
-            SaveState();
-        }
+        _lastChanges = ToChanges(batches).ToList();
+        Persist(batches, _lastChanges);
     }
 
-    private static List<ItemChange> ToChanges(List<HistoryBatch> batches)
+    private static IEnumerable<ItemChange> ToChanges(IEnumerable<HistoryBatch> batches)
     {
-        var rows = new List<ItemChange>();
         foreach (var batch in batches)
         {
             foreach (var change in batch.Changes)
             {
-                rows.Add(new ItemChange(
+                yield return new ItemChange(
                     batch.At,
                     batch.From,
                     batch.Zip,
@@ -203,11 +217,9 @@ public static class ItemHistory
                     change.Before,
                     change.After,
                     change.From,
-                    change.To));
+                    change.To);
             }
         }
-
-        return rows;
     }
 
     public static void EnsureBackfill(string backupFolder, IProgress<string>? progress = null)
@@ -228,21 +240,35 @@ public static class ItemHistory
 
             _backfilling = true;
             _state.Last.Clear();
-            try
-            {
-                if (File.Exists(AppPaths.ItemHistoryFile))
-                {
-                    File.Delete(AppPaths.ItemHistoryFile);
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLog.Warn($"Could not reset item history log: {ex.Message}");
-            }
         }
 
         try
         {
+            // A lost state file or interrupted backfill must not erase history from rotated ZIPs.
+            var recordedThrough = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+            void Remember(string prospect, DateTime at)
+            {
+                if (at > recordedThrough.GetValueOrDefault(prospect))
+                {
+                    recordedThrough[prospect] = at;
+                }
+            }
+
+            if (SqliteIndex.Enabled)
+            {
+                if (!SqliteIndex.VisitHistory(DateTime.MinValue, DateTime.MaxValue, null, row => Remember(row.Prospect, row.At)))
+                {
+                    throw new IOException("Could not check existing SQLite history for backfill.");
+                }
+            }
+            else
+            {
+                foreach (var batch in ReadBatches())
+                {
+                    Remember(batch.Prospect, batch.At);
+                }
+            }
+
             if (string.IsNullOrWhiteSpace(backupFolder) || !Directory.Exists(backupFolder))
             {
                 FinishBackfill(progress, 0);
@@ -252,7 +278,7 @@ public static class ItemHistory
             List<FileInfo> zips;
             try
             {
-                zips = Directory.GetFiles(backupFolder, "IcarusSave_*.zip", SearchOption.AllDirectories)
+                zips = Directory.GetFiles(backupFolder, "IcarusSave_*.zip")
                     .Select(path => new FileInfo(path))
                     .OrderBy(info => info.LastWriteTimeUtc)
                     .ToList();
@@ -274,7 +300,7 @@ public static class ItemHistory
                     lock (Gate)
                     {
                         Ensure();
-                        AppendLocked(zip.FullName, items, zip.LastWriteTime, persistState: false);
+                        AppendLocked(zip.FullName, items, zip.LastWriteTime, recordedThrough);
                     }
                 }
                 catch (Exception ex)
@@ -305,7 +331,7 @@ public static class ItemHistory
             _backfilling = false;
             pending = Pending.ToList();
             Pending.Clear();
-            SaveState();
+            Persist([], []);
             Monitor.PulseAll(Gate);
         }
 
@@ -344,75 +370,74 @@ public static class ItemHistory
             .ToList();
     }
 
+    private static IEnumerable<ItemChange> ReadAllChanges() => ToChanges(ReadBatches());
+
+    private static IEnumerable<HistoryBatch> ReadBatches()
+    {
+        var path = AppPaths.ItemHistoryFile;
+        if (!File.Exists(path))
+        {
+            yield break;
+        }
+
+        foreach (var line in File.ReadLines(path))
+        {
+            if (string.IsNullOrWhiteSpace(line))
+            {
+                continue;
+            }
+
+            HistoryBatch? batch;
+            try
+            {
+                batch = JsonSerializer.Deserialize<HistoryBatch>(line, JsonOptions);
+            }
+            catch (JsonException)
+            {
+                continue;
+            }
+
+            if (batch?.Changes is { Count: > 0 })
+            {
+                yield return batch;
+            }
+        }
+    }
+
     // The finder only needs the latest sightings, not a sorted copy of every change.
     internal static void Visit(ItemHistoryQuery query, Action<ItemChange> visit)
     {
-        var from = query.From < MinAt ? MinAt : query.From;
-        var to = query.To;
+        var min = MinAt;
+        var from = query.From < min ? min : query.From;
         lock (Gate)
         {
             Ensure();
-            var path = AppPaths.ItemHistoryFile;
-            if (!File.Exists(path))
+            void Accept(ItemChange row)
             {
+                if (Matches(row, query))
+                {
+                    visit(row);
+                }
+            }
+
+            if (SqliteIndex.Enabled)
+            {
+                if (!SqliteIndex.VisitHistory(from, query.To, query.Prospect, Accept))
+                {
+                    throw new IOException("Could not read SQLite item history. Check the backup log.");
+                }
                 return;
             }
 
             try
             {
-                foreach (var line in File.ReadLines(path))
+                var batches = ReadBatches().Where(batch =>
+                    batch.At >= from && batch.At <= query.To &&
+                    (string.IsNullOrWhiteSpace(query.Prospect) ||
+                     string.Equals(batch.Prospect, query.Prospect, StringComparison.OrdinalIgnoreCase)));
+                foreach (var row in ToChanges(batches))
                 {
-                    if (string.IsNullOrWhiteSpace(line))
-                    {
-                        continue;
-                    }
-
-                    HistoryBatch? batch;
-                    try
-                    {
-                        batch = JsonSerializer.Deserialize<HistoryBatch>(line, JsonOptions);
-                    }
-                    catch
-                    {
-                        continue;
-                    }
-
-                    if (batch is null || batch.Changes.Count == 0)
-                    {
-                        continue;
-                    }
-
-                    if (batch.At < from || batch.At > to)
-                    {
-                        continue;
-                    }
-
-                    if (!string.IsNullOrWhiteSpace(query.Prospect) &&
-                        !string.Equals(batch.Prospect, query.Prospect, StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    foreach (var change in batch.Changes)
-                    {
-                        var row = new ItemChange(
-                            batch.At,
-                            batch.From,
-                            batch.Zip,
-                            batch.Prospect,
-                            change.Name,
-                            change.Kind,
-                            change.Action,
-                            change.Delta,
-                            change.Before,
-                            change.After,
-                            change.From,
-                            change.To);
-                        if (Matches(row, query))
-                        {
-                            visit(row);
-                        }
-                    }
+                    Accept(row);
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -668,6 +693,28 @@ public static class ItemHistory
     private static string ProspectOf(InventoryItem item) =>
         string.IsNullOrWhiteSpace(item.Prospect) ? "Account" : item.Prospect;
 
+    private static void Persist(List<HistoryBatch> batches, IReadOnlyList<ItemChange> changes)
+    {
+        _state.Version = StateVersion;
+        if (SqliteIndex.Enabled)
+        {
+            // Never advance the persisted diff baseline without committing its changes.
+            if (SqliteIndex.SaveHistory(JsonSerializer.SerializeToUtf8Bytes(_state, JsonOptions), changes))
+            {
+                return;
+            }
+            SqliteIndex.UseFiles();
+        }
+        if (batches.Count > 0)
+        {
+            WriteBatches(batches);
+        }
+        if (!_backfilling)
+        {
+            SaveState();
+        }
+    }
+
     private static void WriteBatches(List<HistoryBatch> batches)
     {
         Directory.CreateDirectory(AppPaths.AppDataFolder);
@@ -749,9 +796,40 @@ public static class ItemHistory
             return;
         }
 
-        Directory.CreateDirectory(AppPaths.AppDataFolder);
-        _state = LoadState();
+        if (SqliteIndex.Enabled && SqliteIndex.LoadHistory(ReadAllChanges, MergeLegacyState) is { } bytes)
+        {
+            _state = DecodeState(bytes);
+        }
+        else
+        {
+            if (SqliteIndex.Enabled) SqliteIndex.UseFiles();
+            _state = LoadState();
+        }
+        _state.Last = new(_state.Last, StringComparer.OrdinalIgnoreCase);
         _loaded = true;
+    }
+
+    private static HistoryState DecodeState(byte[] bytes) =>
+        JsonSerializer.Deserialize<HistoryState>(bytes, JsonOptions)
+        ?? throw new InvalidDataException("Invalid SQLite history state.");
+
+    private static byte[] MergeLegacyState(byte[]? previous)
+    {
+        var files = LoadState();
+        var state = previous == null ? files : DecodeState(previous);
+        if (previous != null)
+        {
+            state.Last = new(state.Last, StringComparer.OrdinalIgnoreCase);
+            foreach (var (prospect, snapshot) in files.Last)
+            {
+                if (!state.Last.TryGetValue(prospect, out var current) || snapshot.At > current.At)
+                {
+                    state.Last[prospect] = snapshot;
+                }
+            }
+            state.Backfilled |= files.Backfilled;
+        }
+        return JsonSerializer.SerializeToUtf8Bytes(state, JsonOptions);
     }
 
     private static HistoryState LoadState()
@@ -777,7 +855,6 @@ public static class ItemHistory
     {
         try
         {
-            _state.Version = StateVersion;
             Directory.CreateDirectory(AppPaths.AppDataFolder);
             File.WriteAllText(
                 AppPaths.ItemHistoryStateFile,

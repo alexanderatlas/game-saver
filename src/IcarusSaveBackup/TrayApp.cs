@@ -75,6 +75,9 @@ public sealed class TrayApp : ApplicationContext
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_holdItem);
         menu.Items.Add(_backupNowItem);
+        var databaseBackup = menu.Items.Add("Back up database now...");
+        menu.Opening += (_, _) => databaseBackup.Enabled = SqliteIndex.Enabled && !_watcher.IsHeld && !_copyingDatabase;
+        databaseBackup.Click += async (_, _) => await BackupDatabaseAsync();
         menu.Items.Add("Icarus game saves management...", null, (_, _) => ShowRestore());
         menu.Items.Add("Open backup folder", null, (_, _) => OpenFolder(AppConfig.BackupFolder(_settings)));
         menu.Items.Add("Open Icarus saves", null, (_, _) => OpenFolder(AppConfig.WatchFolder(_settings)));
@@ -182,6 +185,7 @@ public sealed class TrayApp : ApplicationContext
         {
             if (result.Success && result.SkippedUnchanged)
             {
+                if (result.ProtectionChanged) _restoreForm?.NotifyBackup();
                 _statusItem.Text = _watcher.IsHeld
                     ? "On hold — not watching"
                     : "Watching; last save already backed up";
@@ -233,6 +237,26 @@ public sealed class TrayApp : ApplicationContext
         Apply();
     }
 
+    private bool _copyingDatabase;
+
+    private async Task BackupDatabaseAsync()
+    {
+        _copyingDatabase = true;
+        try
+        {
+            var settings = _settings;
+            var path = await Task.Run(() => DatabaseBackup.Create(settings, manual: true));
+            MessageBox.Show($"Database ZIP verified.\n\n{path}", "Icarus Save Backup",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Warn($"Manual database backup failed: {ex.Message}");
+            MessageBox.Show(ex.Message, "Database backup failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally { _copyingDatabase = false; }
+    }
+
     private void ShowSettings()
     {
         if (_settingsForm is { Visible: true })
@@ -252,6 +276,7 @@ public sealed class TrayApp : ApplicationContext
             _syncingHold = false;
             ApplyHoldUi();
             _watcher.UpdateSettings(_settings);
+            ThreadPool.QueueUserWorkItem(_ => DatabaseBackup.RunDaily(_settings));
             RefreshOverlay();
         }
 

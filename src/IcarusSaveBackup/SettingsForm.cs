@@ -52,7 +52,7 @@ public sealed class SettingsForm : Form
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             ColumnCount = 3,
-            RowCount = 7
+            RowCount = 9
         };
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -107,7 +107,7 @@ public sealed class SettingsForm : Form
         AddRow(fields, 1, "Icarus save folder", _watch, Browse(_watch));
         AddRow(fields, 2, "Backup folder", _backup, Browse(_backup));
         AddRow(fields, 3, "Wait after save (sec)", _debounce, null);
-        AddRow(fields, 4, "Zips per prospect", _keep, null);
+        AddRow(fields, 4, "Unprotected ZIPs to keep", _keep, null);
 
         var checks = new FlowLayoutPanel
         {
@@ -174,6 +174,40 @@ public sealed class SettingsForm : Form
         mapGroup.Controls.Add(mapRows);
         fields.Controls.Add(mapGroup, 0, 6);
         fields.SetColumnSpan(mapGroup, 3);
+
+        var rules = Section(fields, 7, "Automatic protection · reasons appear in backup notes");
+        var death = Check("Before character death", Settings.ProtectDeath);
+        var mount = Check("Before a mount disappears", Settings.ProtectMountLoss);
+        var items = Check("Before inventory loss", Settings.ProtectInventoryLoss);
+        var pieces = Check("Before building loss", Settings.ProtectBuildingLoss);
+        var first = Check("First backup of a prospect", Settings.ProtectFirstProspect);
+        var level = Check("After reaching a new level", Settings.ProtectLevelUp);
+        var start = Check("First save of a game session", Settings.ProtectSessionStart);
+        var end = Check("Last save of a game session", Settings.ProtectSessionEnd);
+        rules.Controls.Add(death, 0, 0);
+        rules.Controls.Add(mount, 1, 0);
+        rules.Controls.Add(items, 0, 1);
+        rules.Controls.Add(pieces, 1, 1);
+        rules.Controls.Add(first, 0, 2);
+        rules.Controls.Add(level, 1, 2);
+        rules.Controls.Add(start, 0, 3);
+        rules.Controls.Add(end, 1, 3);
+        var threshold = NumberBox(Settings.LossPercent, 1, 100);
+        var count = NumberBox(Settings.AutoProtectCount, 1, 5000);
+        var days = NumberBox(Settings.AutoProtectDays, 1, 3650);
+        AddRow(rules, 4, "Inventory or building loss (%)", threshold, null);
+        AddRow(rules, 5, "Auto-protected saves to keep", count, null);
+        AddRow(rules, 6, "Protection duration (days)", days, null);
+
+        var database = Section(fields, 8, "SQLite storage and backups");
+        var useSqlite = Check("Use SQLite for item history and inventory (next startup)", Settings.UseSqlite);
+        database.Controls.Add(useSqlite, 0, 0);
+        database.SetColumnSpan(useSqlite, 2);
+        var daily = Check("Back up daily as a ZIP in the DatabaseBackups folder", Settings.BackupDatabaseDaily);
+        database.Controls.Add(daily, 0, 1);
+        database.SetColumnSpan(daily, 2);
+        var copies = NumberBox(Settings.DatabaseCopies, 1, 365);
+        AddRow(database, 2, "Daily copies to keep", copies, null);
         body.Controls.Add(fields);
 
         var buttons = new FlowLayoutPanel
@@ -217,10 +251,47 @@ public sealed class SettingsForm : Form
             Settings.StartWithWindows = _startWithWindows.Checked;
             Settings.BackupOnStart = _backupOnStart.Checked;
             Settings.ShowAutosaveOverlay = _showOverlay.Checked;
+            Settings.UseSqlite = useSqlite.Checked;
+            Settings.BackupDatabaseDaily = daily.Checked;
+            Settings.DatabaseCopies = (int)copies.Value;
+            Settings.ProtectDeath = death.Checked;
+            Settings.ProtectMountLoss = mount.Checked;
+            Settings.ProtectInventoryLoss = items.Checked;
+            Settings.ProtectBuildingLoss = pieces.Checked;
+            Settings.ProtectFirstProspect = first.Checked;
+            Settings.ProtectLevelUp = level.Checked;
+            Settings.ProtectSessionStart = start.Checked;
+            Settings.ProtectSessionEnd = end.Checked;
+            Settings.LossPercent = (int)threshold.Value;
+            Settings.AutoProtectCount = (int)count.Value;
+            Settings.AutoProtectDays = (int)days.Value;
             Settings.ManageMapPosition = manageMap.SelectedItem is MapPosition position ? position : MapPosition.Bottom;
             Settings.ShowLossMap = lossMap.SelectedIndex == 0;
             AppConfig.Normalize(Settings);
+            if (BackupHashes.InsideWatchFolder(Settings))
+            {
+                DialogResult = DialogResult.None;
+                MessageBox.Show(this, "Choose a backup folder outside the Icarus save folder so backups and hashes stay separate from game files.",
+                    "Backup folder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _backup.Focus();
+            }
         };
+    }
+
+    private static TableLayoutPanel Section(TableLayoutPanel fields, int row, string text)
+    {
+        var group = new GroupBox
+        {
+            Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Fill, Margin = new Padding(0, 10, 0, 0), Padding = new Padding(12, 6, 12, 8)
+        };
+        var layout = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 2 };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        group.Controls.Add(layout);
+        fields.Controls.Add(group, 0, row);
+        fields.SetColumnSpan(group, 3);
+        return layout;
     }
 
     private static void AddRow(TableLayoutPanel layout, int row, string label, Control field, Control? extra)

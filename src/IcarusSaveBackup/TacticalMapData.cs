@@ -10,10 +10,34 @@ internal sealed record MapSource(string Prospect, string? Archive = null, string
 internal sealed class TacticalMapData(string prospect)
 {
     internal sealed record Cave(PointF Position, string? Biome);
+    internal enum PlayerModel { Unknown, Male, Female }
+    internal sealed record Marker(PointF Position, string Name, PlayerModel Model);
+    internal sealed record House(PointF Position, BaseSite Site, bool Estimated, int EquipmentCount)
+    {
+        public int BuildingCount { get; init; } = 1;
+        public string Offset => $"{Position.X % 1:P0} across, {Position.Y % 1:P0} down";
+        public string Counts => $"{BuildingCount} {(BuildingCount == 1 ? "building" : "buildings")} · Equipment: {EquipmentCount}";
+
+        public string Description
+        {
+            get
+            {
+                var detail = Site.Kind switch
+                {
+                    BaseKind.Player => Counts,
+                    BaseKind.Unknown => "Nearby equipment with no confirmed base link.",
+                    _ => "Structure recorded in the save."
+                };
+                var count = Site.Kind != BaseKind.Player && EquipmentCount > 0 ? $"\nMapped objects: {EquipmentCount}" : "";
+                return $"{Site.Label} · {Square(Position)}\n{Offset}{(Estimated ? " (est.)" : "")}\n{detail}{count}";
+            }
+        }
+    }
 
     internal sealed class Sector
     {
-        public List<string> Markers { get; } = [];
+        public List<Marker> Markers { get; } = [];
+        public List<House> Houses { get; } = [];
         public HashSet<BaseSite> Sites { get; } = [];
         public List<InventoryItem> Items { get; } = [];
     }
@@ -24,14 +48,66 @@ internal sealed class TacticalMapData(string prospect)
     public List<Cave> Caves { get; } = [];
     public string? Player => Locate("Player");
     private readonly Dictionary<string, string?> _hosts = new(StringComparer.OrdinalIgnoreCase);
+    private List<House>? _overview;
 
     public static string Square(PointF point) => $"{(char)('A' + (int)point.X)}{(int)point.Y + 1}";
 
-    public void AddSite(string square, BaseSite site) => SectorAt(square).Sites.Add(site);
-
-    public void AddMarker(string square, string name)
+    public void AddHouse(House house)
     {
-        SectorAt(square).Markers.Add(name);
+        _overview = null;
+        var sector = SectorAt(Square(house.Position));
+        sector.Houses.Add(house);
+        sector.Sites.Add(house.Site);
+    }
+
+    public IEnumerable<House> Houses(bool detailed) => detailed
+        ? Sectors.Values.SelectMany(s => s.Houses)
+        : _overview ??= BuildOverview();
+
+    // Group before clipping to the viewport so panning never moves a settlement.
+    // The underlying sectors and their inventory remain unchanged.
+    private List<House> BuildOverview()
+    {
+        const float radius = 100f / InventoryReader.MetersPerSquare;
+        var result = new List<House>();
+        var remaining = new List<House>();
+        foreach (var house in Sectors.Values.SelectMany(s => s.Houses))
+        {
+            if (house.Site.Kind == BaseKind.Player) remaining.Add(house);
+            else result.Add(house);
+        }
+
+        while (remaining.Count > 0)
+        {
+            var group = new List<House> { remaining[^1] };
+            remaining.RemoveAt(remaining.Count - 1);
+            for (var i = 0; i < group.Count; i++)
+            {
+                var from = group[i].Position;
+                for (var j = remaining.Count - 1; j >= 0; j--)
+                {
+                    var to = remaining[j].Position;
+                    var dx = from.X - to.X;
+                    var dy = from.Y - to.Y;
+                    if (dx * dx + dy * dy > radius * radius) continue;
+                    group.Add(remaining[j]);
+                    remaining.RemoveAt(j);
+                }
+            }
+            result.Add(group.Count == 1 ? group[0] : group[0] with
+            {
+                Position = new PointF(group.Average(h => h.Position.X), group.Average(h => h.Position.Y)),
+                BuildingCount = group.Count,
+                EquipmentCount = group.Sum(h => h.EquipmentCount)
+            });
+        }
+        return result;
+    }
+
+    public void AddMarker(PointF position, string name, PlayerModel model = PlayerModel.Unknown)
+    {
+        var square = Square(position);
+        SectorAt(square).Markers.Add(new(position, name, model));
         // Several players or mounts can share the same inventory label.
         if (!_hosts.TryAdd(name, square) && _hosts[name] != square)
         {

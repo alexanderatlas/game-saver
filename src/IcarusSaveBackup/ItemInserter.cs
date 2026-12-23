@@ -967,16 +967,13 @@ public static class ItemInserter
     private static string? ReadZipProspect(string zipPath, ItemLoss loss)
     {
         using var zip = ZipFile.OpenRead(zipPath);
-        var entry = zip.Entries.FirstOrDefault(item =>
-            NamesMatch(Path.GetFileNameWithoutExtension(item.Name), loss) &&
-            (item.FullName.Contains("Prospects/", StringComparison.OrdinalIgnoreCase) ||
-             item.FullName.Contains(@"Prospects\", StringComparison.OrdinalIgnoreCase)));
-        if (entry is null)
-        {
-            return null;
-        }
+        var plan = new RestorePlan(zip);
+        var group = plan.Groups.FirstOrDefault(g => g.Prospect != null && NamesMatch(g.Prospect, loss));
+        var file = group?.Files.FirstOrDefault(path => path.EndsWith(".json", StringComparison.OrdinalIgnoreCase));
+        if (group == null || file == null) return null;
+        BackupHashes.Verify(zipPath, plan, [group]);
 
-        using var stream = entry.Open();
+        using var stream = plan.Entry(file).Open();
         using var reader = new StreamReader(stream);
         return reader.ReadToEnd();
     }

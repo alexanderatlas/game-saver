@@ -1,6 +1,4 @@
 using System.IO.Compression;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 namespace IcarusSaveBackup;
@@ -9,25 +7,27 @@ public sealed class BackupResult
 {
     public bool Success { get; init; }
     public bool SkippedUnchanged { get; init; }
+    public bool ProtectionChanged { get; init; }
     public string? ZipPath { get; init; }
     public string Message { get; init; } = "";
     public long Bytes { get; init; }
     public DateTime Time { get; init; } = DateTime.Now;
 }
 
-public sealed class BackupService
+public sealed partial class BackupService
 {
     private readonly object _gate = new();
     private readonly Dictionary<string, string> _hashes = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<string> _pinned = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ZipMarkSet _pinned;
     private readonly ZipMarkSet _restored;
     private AppSettings _settings;
-    private string? _pinnedFolder;
 
     public BackupService(AppSettings settings)
     {
         _settings = settings;
-        _restored = new ZipMarkSet(_gate, "restored.json", () => Path.GetFullPath(AppConfig.BackupFolder(_settings)));
+        string Folder() => Path.GetFullPath(AppConfig.BackupFolder(_settings));
+        _pinned = new ZipMarkSet(_gate, "pinned.json", Folder);
+        _restored = new ZipMarkSet(_gate, "restored.json", Folder);
         LoadHashes();
     }
 
@@ -53,16 +53,14 @@ public sealed class BackupService
             return [];
         }
 
-        MigrateLooseZips();
+        ConsolidateHistory();
 
-        return Directory.GetFiles(dest, "IcarusSave_*.zip", SearchOption.AllDirectories)
-            .Select(path => new FileInfo(path))
-            .OrderByDescending(info => info.LastWriteTimeUtc)
+        return Snapshots(dest)
             .Select(info =>
             {
                 var stats = SaveStats.FromZip(info.FullName);
                 var prospect = new ProspectSnapshot(stats.ProspectId, stats.Map, stats.HasDeadPlayer);
-                return new HistoryZip(
+                return WithProtection(new HistoryZip(
                     info.FullName,
                     info.Name,
                     info.LastWriteTime,
@@ -71,9 +69,9 @@ public sealed class BackupService
                     prospect.HasDeadPlayer,
                     prospect.GroupKey,
                     stats,
-                    IsPinned(info.FullName),
+                    _pinned.Contains(info.FullName),
                     _restored.Contains(info.FullName),
-                    ReadNote(info.FullName));
+                    ReadNote(info.FullName)));
             })
             .ToList();
     }
@@ -81,90 +79,108 @@ public sealed class BackupService
     public IReadOnlyList<HistoryZip> ListHistoryKeys()
     {
         var dest = AppConfig.BackupFolder(Settings);
-        if (!Directory.Exists(dest))
-        {
-            return [];
-        }
-
-        MigrateLooseZips();
-
-        return Directory.GetFiles(dest, "IcarusSave_*.zip", SearchOption.AllDirectories)
-            .Select(path => new FileInfo(path))
-            .OrderByDescending(info => info.LastWriteTimeUtc)
-            .Select(info =>
-            {
-                var prospect = InventoryReader.PeekProspect(info.FullName) ?? "";
-                var snapshot = new SaveSnapshot
-                {
-                    ZipName = info.Name,
-                    ProspectId = prospect
-                };
-                return new HistoryZip(
-                    info.FullName,
-                    info.Name,
-                    info.LastWriteTime,
-                    info.Length,
-                    prospect,
-                    false,
-                    prospect,
-                    snapshot,
-                    IsPinned(info.FullName),
-                    _restored.Contains(info.FullName),
-                    ReadNote(info.FullName));
-            })
-            .ToList();
+        if (!Directory.Exists(dest)) return [];
+        ConsolidateHistory();
+        // LossFinder reads each stack's actual prospect, including inactive worlds.
+        return Snapshots(dest).Select(info => new HistoryZip(info.FullName, info.Name, info.LastWriteTime,
+            info.Length, "", false, "", new SaveSnapshot { ZipName = info.Name })).ToList();
     }
 
-    public int MigrateLooseZips()
-    {
-        var dest = AppConfig.BackupFolder(Settings);
-        if (!Directory.Exists(dest))
-        {
-            return 0;
-        }
+    internal const string ArchiveFolderName = "_LegacyArchive";
+    private const string Pattern = "IcarusSave_*.zip";
 
-        var moved = 0;
-        foreach (var path in Directory.GetFiles(dest, "IcarusSave_*.zip"))
+    private static IOrderedEnumerable<FileInfo> Snapshots(string folder) =>
+        new DirectoryInfo(folder).EnumerateFiles(Pattern)
+            .OrderByDescending(info => info.LastWriteTimeUtc)
+            .ThenByDescending(info => info.Name, StringComparer.OrdinalIgnoreCase);
+
+    // Only old releases wrote ZIPs in individual prospect folders. Flatten them once,
+    // keeping overflow outside the managed history so an upgrade never rotates it away.
+    internal void ConsolidateHistory()
+    {
+        lock (_gate)
         {
+            var dest = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppConfig.BackupFolder(_settings)));
+            if (!Directory.Exists(dest) || BackupHashes.InsideWatchFolder(_settings)) return;
+            ConsolidateFolders(dest);
+            BackupHashes.InitializeExisting(dest);
+        }
+    }
+
+    private void ConsolidateFolders(string dest)
+    {
+        var old = new DirectoryInfo(dest).EnumerateDirectories()
+            .Where(dir => !dir.Name.Equals(ArchiveFolderName, StringComparison.OrdinalIgnoreCase) &&
+                !dir.Name.Equals(BackupHashes.FolderName, StringComparison.OrdinalIgnoreCase) &&
+                !dir.Name.Equals("DatabaseBackups", StringComparison.OrdinalIgnoreCase) && dir.LinkTarget == null)
+            .SelectMany(dir => dir.EnumerateFiles(Pattern)).ToList();
+        if (old.Count == 0) return;
+
+        var unprotected = 0;
+        var archived = 0;
+        var moved = 0;
+        foreach (var info in old.Concat(Snapshots(dest)).OrderByDescending(file => file.LastWriteTimeUtc)
+                     .ThenByDescending(file => file.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var path = info.FullName;
+            var overflow = !IsProtected(path) && ++unprotected > _settings.KeepCount;
+            var targetFolder = overflow
+                ? Path.Combine(dest, ArchiveFolderName, Path.GetRelativePath(dest, info.DirectoryName!))
+                : dest;
+            if (info.DirectoryName!.Equals(targetFolder, StringComparison.OrdinalIgnoreCase)) continue;
             try
             {
-                var prospect = ProspectInfo.FromZip(path);
-                var dir = Path.Combine(dest, prospect.Slug);
-                Directory.CreateDirectory(dir);
-                var target = UniqueZipPath(dir, Path.GetFileName(path));
-                if (string.Equals(Path.GetFullPath(path), Path.GetFullPath(target), StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                File.Move(path, target);
-                MoveOrDeleteNote(path, target);
-                RemapPin(path, target);
-                _restored.Remap(path, target);
-                InventoryReader.MoveSidecar(path, target);
-                moved++;
-                AppLog.Info($"Moved {Path.GetFileName(path)} into {prospect.Slug}\\.");
+                Directory.CreateDirectory(targetFolder);
+                var target = UniqueZipPath(targetFolder, info.Name);
+                MoveSnapshot(path, target);
+                if (overflow) archived++;
+                else moved++;
             }
             catch (Exception ex)
             {
-                AppLog.Warn($"Could not migrate {Path.GetFileName(path)}: {ex.Message}");
+                AppLog.Warn($"Could not consolidate {path}: {ex.Message}");
             }
         }
+        AppLog.Info($"Consolidated {moved} backups. Moved {archived} older backups into {ArchiveFolderName}.");
+    }
 
-        if (moved > 0)
+    private void MoveSnapshot(string path, string target)
+    {
+        // Keep the original ZIP and its metadata together if a move fails.
+        var moved = new Stack<(string From, string To)>();
+        try
         {
-            AppLog.Info($"Migrated {moved} history zip(s) into prospect folders.");
+            var hashes = BackupHashes.PathFor(path);
+            if (File.Exists(hashes))
+            {
+                var next = BackupHashes.PathFor(target);
+                Directory.CreateDirectory(Path.GetDirectoryName(next)!);
+                File.Move(hashes, next);
+                moved.Push((hashes, next));
+            }
+            foreach (var suffix in new[] { ".note.txt", ".auto.json", ".items.json", "" })
+            {
+                if (suffix.Length > 0 && !File.Exists(path + suffix)) continue;
+                File.Move(path + suffix, target + suffix);
+                moved.Push((path + suffix, target + suffix));
+            }
+            _pinned.Remap(path, target);
+            _restored.Remap(path, target);
+            SqliteIndex.MoveInventory(path, target);
         }
-
-        return moved;
+        catch
+        {
+            foreach (var (from, to) in moved) File.Move(to, from);
+            _pinned.Remap(target, path);
+            _restored.Remap(target, path);
+            throw;
+        }
     }
 
     private bool IsHistoryZip(string full)
     {
-        var dest = Path.GetFullPath(AppConfig.BackupFolder(Settings));
-        var destPrefix = dest.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
-                         + Path.DirectorySeparatorChar;
-        return full.StartsWith(destPrefix, StringComparison.OrdinalIgnoreCase) &&
+        var dest = Path.TrimEndingDirectorySeparator(Path.GetFullPath(AppConfig.BackupFolder(Settings)));
+        return string.Equals(Path.GetDirectoryName(full), dest, StringComparison.OrdinalIgnoreCase) &&
                Path.GetFileName(full).StartsWith("IcarusSave_", StringComparison.OrdinalIgnoreCase) &&
                full.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) &&
                File.Exists(full);
@@ -175,14 +191,16 @@ public sealed class BackupService
         var full = Path.GetFullPath(zipPath);
         lock (_gate)
         {
-            if (!IsHistoryZip(full) || IsPinned(full))
+            if (!IsHistoryZip(full) || IsProtected(full))
             {
                 return false;
             }
 
             File.Delete(full);
-            MoveOrDeleteNote(full);
-            RemovePin(full);
+            DeleteSidecar(NotePath(full));
+            DeleteSidecar(ProtectionPath(full));
+            DeleteSidecar(BackupHashes.PathFor(full));
+            _pinned.Remove(full);
             _restored.Remove(full);
             InventoryReader.DeleteSidecar(full);
         }
@@ -191,7 +209,7 @@ public sealed class BackupService
         return true;
     }
 
-    public const int MaxNoteLength = 120;
+    public const int MaxNoteLength = 500;
 
     private static string NotePath(string zipPath) => zipPath + ".note.txt";
 
@@ -200,7 +218,7 @@ public sealed class BackupService
         var path = NotePath(zipPath);
         try
         {
-            return File.Exists(path) ? File.ReadLines(path).FirstOrDefault()?.Trim() ?? "" : "";
+            return File.Exists(path) ? File.ReadAllText(path).Trim() : "";
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -213,9 +231,9 @@ public sealed class BackupService
     {
         var full = Path.GetFullPath(zipPath);
         note = note.Trim();
-        if (note.Length > MaxNoteLength || note.Contains('\r') || note.Contains('\n'))
+        if (note.Length > MaxNoteLength)
         {
-            throw new ArgumentException($"Use one line of up to {MaxNoteLength} characters.");
+            throw new ArgumentException($"Use up to {MaxNoteLength} characters.");
         }
 
         lock (_gate)
@@ -245,28 +263,12 @@ public sealed class BackupService
         }
     }
 
-    private static void MoveOrDeleteNote(string zipPath, string? target = null)
+    private static void DeleteSidecar(string path)
     {
-        var path = NotePath(zipPath);
-        try
-        {
-            if (!File.Exists(path))
-            {
-                return;
-            }
-
-            if (target is null)
-            {
-                File.Delete(path);
-            }
-            else
-            {
-                File.Move(path, NotePath(target));
-            }
-        }
+        try { File.Delete(path); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            AppLog.Warn($"Could not move or remove note for {Path.GetFileName(zipPath)}: {ex.Message}");
+            AppLog.Warn($"Could not remove {Path.GetFileName(path)}: {ex.Message}");
         }
     }
 
@@ -280,19 +282,8 @@ public sealed class BackupService
                 return false;
             }
 
-            EnsurePinsUnlocked();
-            var key = PinKeyUnlocked(full);
-            if (flagged)
-            {
-                _pinned.Add(key);
-            }
-            else
-            {
-                _pinned.Remove(key);
-                _pinned.Remove(Path.GetFileName(full));
-            }
-
-            SavePinsUnlocked();
+            if (flagged) _pinned.Add(full);
+            else _pinned.Remove(full);
         }
 
         AppLog.Info($"{(flagged ? "Flagged" : "Unflagged")} {Path.GetFileName(full)}.");
@@ -320,42 +311,15 @@ public sealed class BackupService
         return deleted;
     }
 
-    public int DeleteHistoryForProspect(string prospectKey)
-    {
-        if (string.IsNullOrWhiteSpace(prospectKey))
-        {
-            return 0;
-        }
 
-        var deleted = 0;
-        foreach (var zip in ListHistory())
-        {
-            if (!string.Equals(zip.ProspectKey, prospectKey, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+    public RestoreResult Restore(string zipPath) => Restore(zipPath, null);
 
-            try
-            {
-                if (DeleteHistory(zip.Path))
-                {
-                    deleted++;
-                }
-            }
-            catch (Exception ex)
-            {
-                AppLog.Warn($"Could not delete {zip.Name}: {ex.Message}");
-            }
-        }
-
-        return deleted;
-    }
-
-    public RestoreResult Restore(string zipPath)
+    internal RestoreResult Restore(string zipPath, IReadOnlyList<RestoreGroup>? selection)
     {
         var settings = Settings;
         AppConfig.Normalize(settings);
         var watch = AppConfig.WatchFolder(settings);
+        string? safetyFolder = null;
 
         try
         {
@@ -377,9 +341,13 @@ public sealed class BackupService
                 return new RestoreResult { Message = $"Watch folder is missing: {watch}" };
             }
 
-            var safetyFolder = CopyIncrementalSafety(watch, settings);
+            using var zip = ZipFile.OpenRead(zipPath);
+            var plan = new RestorePlan(zip);
+            var (groups, _) = BackupHashes.Verify(zipPath, plan, selection);
+            var files = groups.SelectMany(group => group.Files).ToList();
+            safetyFolder = CopyIncrementalSafety(watch, settings, files);
             CycleDirectories(Path.Combine(watch, RestoreSafetyFolderName), RestoreSafetyKeepCount);
-            ExtractZipSafely(zipPath, watch);
+            ExtractZipSafely(plan, files, watch);
             try
             {
                 RememberLiveHash(watch, settings);
@@ -390,9 +358,11 @@ public sealed class BackupService
             }
 
             _restored.Add(zipPath);
-            var message = safetyFolder is null
-                ? $"Restored {Path.GetFileName(zipPath)}. No live files were present to copy aside."
-                : $"Restored {Path.GetFileName(zipPath)}. Previous live files are in {safetyFolder}";
+            var restored = string.Join(", ", groups.Select(group => group.Label));
+            var fileCount = files.Count == 1 ? "1 file" : $"{files.Count} files";
+            var message = $"SHA-256 verified. Restored {restored} from {Path.GetFileName(zipPath)} ({fileCount})." +
+                (safetyFolder is null ? " No live files were present to copy aside." :
+                    $" Previous live files are in {safetyFolder}");
             AppLog.Info(message);
             return new RestoreResult
             {
@@ -404,11 +374,18 @@ public sealed class BackupService
         catch (Exception ex)
         {
             AppLog.Error($"Restore failed for {zipPath}.", ex);
-            return new RestoreResult { Message = $"Restore failed: {ex.Message}" };
+            return new RestoreResult
+            {
+                SafetyFolder = safetyFolder,
+                Message = $"Restore failed: {ex.Message}" +
+                    (safetyFolder is null ? "" : $" Previous live files are in {safetyFolder}")
+            };
         }
     }
 
-    public BackupResult Run(string reason)
+    public BackupResult Run(string reason) => Run(reason, playing: false, ending: false);
+
+    internal BackupResult Run(string reason, bool playing, bool ending)
     {
         var settings = Settings;
         AppConfig.Normalize(settings);
@@ -425,8 +402,10 @@ public sealed class BackupService
                 });
             }
 
+            if (BackupHashes.InsideWatchFolder(settings))
+                throw new InvalidOperationException("Choose a backup folder outside the Icarus save folder.");
             Directory.CreateDirectory(dest);
-            MigrateLooseZips();
+            ConsolidateHistory();
             var files = LiveFiles(watch, settings);
 
             if (files.Count == 0)
@@ -440,37 +419,38 @@ public sealed class BackupService
             var snapshot = CopySnapshot(watch, files);
             try
             {
-                var prospect = ProspectInfo.FromFolder(snapshot.Root);
-                var hashFiles = FilesForProspect(snapshot.Root, snapshot.Files, prospect);
-                var hash = HashFiles(snapshot.Root, hashFiles);
-                if (string.Equals(hash, HashFor(prospect.GroupKey), StringComparison.OrdinalIgnoreCase))
+                var manifest = BackupHashes.FromSnapshot(snapshot.Root, snapshot.Files);
+                var hash = manifest.SnapshotHash;
+                if (IsUnchanged(dest, hash))
                 {
-                    AppLog.Info($"Skipped unchanged {prospect.GroupKey} save after {reason}.");
+                    AppLog.Info($"Skipped unchanged save after {reason}.");
                     return Finish(new BackupResult
                     {
                         Success = true,
                         SkippedUnchanged = true,
+                        ProtectionChanged = ending && EndSession(settings),
                         Message = "Save unchanged; no new zip."
                     });
                 }
 
-                var prospectDir = Path.Combine(dest, prospect.Slug);
-                Directory.CreateDirectory(prospectDir);
-                CycleOldestZips(dest, prospectDir, prospect, settings.KeepCount);
-
                 var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-                var zipPath = UniqueZipPath(prospectDir, $"IcarusSave_{stamp}.zip");
-                var tempZip = zipPath + ".partial";
-                if (File.Exists(tempZip))
+                var zipPath = UniqueZipPath(dest, $"IcarusSave_{stamp}.zip");
+                PublishSnapshot(snapshot.Root, zipPath, manifest);
+                var counts = new Dictionary<string, WorldCounts>(StringComparer.OrdinalIgnoreCase);
+                InventoryReader.Capture(zipPath, counts);
+
+                // Preserve the previous save before rotation, even when KeepCount is one.
+                try
                 {
-                    File.Delete(tempZip);
+                    ProtectImportantSaves(zipPath, counts, settings, playing, ending);
+                    CycleOldestZips(dest, zipPath, settings.KeepCount);
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Warn($"Could not finish protection and rotation for {zipPath}: {ex.Message}");
                 }
 
-                ZipFile.CreateFromDirectory(snapshot.Root, tempZip, CompressionLevel.SmallestSize, includeBaseDirectory: false);
-                File.Move(tempZip, zipPath, overwrite: false);
-                InventoryReader.Capture(zipPath);
-
-                RememberHash(prospect.GroupKey, hash);
+                RememberHash(Path.GetFullPath(dest), hash);
 
                 var bytes = new FileInfo(zipPath).Length;
                 AppLog.Info($"Backed up {files.Count} files to {zipPath} ({bytes:N0} bytes) after {reason}.");
@@ -523,9 +503,12 @@ public sealed class BackupService
             .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    private string? CopyIncrementalSafety(string watch, AppSettings settings)
+    private string? CopyIncrementalSafety(string watch, AppSettings settings, IReadOnlyList<string> selected)
     {
-        var files = LiveFiles(watch, settings);
+        // Include existing targets even if capture of game backup chains has since been disabled.
+        var files = LiveFiles(watch, settings)
+            .Union(selected.Select(path => Path.Combine(watch, path)).Where(File.Exists), StringComparer.OrdinalIgnoreCase)
+            .ToList();
         if (files.Count == 0)
         {
             return null;
@@ -560,9 +543,7 @@ public sealed class BackupService
             return;
         }
 
-        var prospect = ProspectInfo.FromFolder(watch);
-        var hashFiles = FilesForProspect(watch, files, prospect);
-        RememberHash(prospect.GroupKey, HashFiles(watch, hashFiles));
+        RememberHash(Path.GetFullPath(AppConfig.BackupFolder(settings)), BackupHashes.FromSnapshot(watch, files).SnapshotHash);
     }
 
     private string? HashFor(string key)
@@ -608,7 +589,7 @@ public sealed class BackupService
 
             if (File.Exists(AppPaths.LastHashFile))
             {
-                AppLog.Info("Found legacy last-hash.txt; per-prospect hashes will be written on the next backup.");
+                AppLog.Info("Found legacy last-hash.txt. The next backup will record a full snapshot hash.");
             }
         }
         catch (Exception ex)
@@ -638,104 +619,103 @@ public sealed class BackupService
         }
     }
 
-    private static List<string> FilesForProspect(string root, List<string> files, ProspectSnapshot prospect)
+    private bool IsUnchanged(string dest, string current)
     {
-        if (string.IsNullOrWhiteSpace(prospect.Id))
-        {
-            return files;
-        }
+        var key = Path.GetFullPath(dest);
+        if (HashFor(key) is { } last)
+            return last == current && Directory.EnumerateFiles(dest, Pattern).Any();
 
-        var id = prospect.Id;
-        return files.Where(file =>
+        // On upgrade the saved hashes cover individual prospects. Compare the complete
+        // latest ZIP once so startup cannot evict an older save just to create a duplicate.
+        var latest = Snapshots(dest).FirstOrDefault();
+        if (latest == null) return false;
+        try
         {
-            if (!IsProspectsPath(root, file))
+            using var zip = ZipFile.OpenRead(latest.FullName);
+            var previous = BackupHashes.FromZip(new RestorePlan(zip)).SnapshotHash;
+            if (previous != current) return false;
+            RememberHash(key, current);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            AppLog.Warn($"Could not compare the latest ZIP: {ex.Message}");
+            return false;
+        }
+    }
+
+    private static void PublishSnapshot(string root, string zipPath, BackupHashes manifest)
+    {
+        var partial = zipPath + "." + Guid.NewGuid().ToString("N") + ".partial";
+        try
+        {
+            using (var zip = ZipFile.Open(partial, ZipArchiveMode.Create))
             {
-                return true;
+                manifest.WriteTo(zip);
+                foreach (var file in manifest.Groups.SelectMany(group => group.Files))
+                    zip.CreateEntryFromFile(Path.Combine(root, file.Path), file.Path, CompressionLevel.SmallestSize);
             }
-
-            var name = Path.GetFileName(file);
-            return name.StartsWith(id, StringComparison.OrdinalIgnoreCase);
-        }).ToList();
-    }
-
-    private static bool IsProspectsPath(string root, string file)
-    {
-        var relative = Path.GetRelativePath(root, file);
-        var parts = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        return parts.Any(part => part.Equals("Prospects", StringComparison.OrdinalIgnoreCase));
-    }
-
-    private static string HashFiles(string root, List<string> files)
-    {
-        using var sha = SHA256.Create();
-        foreach (var file in files)
-        {
-            var relative = Path.GetRelativePath(root, file).Replace('\\', '/');
-            sha.TransformBlock(Encoding.UTF8.GetBytes(relative), 0, relative.Length, null, 0);
-            sha.TransformBlock([0], 0, 1, null, 0);
-            var bytes = File.ReadAllBytes(file);
-            sha.TransformBlock(bytes, 0, bytes.Length, null, 0);
+            using (var zip = ZipFile.OpenRead(partial))
+            {
+                var plan = new RestorePlan(zip);
+                BackupHashes.Verify(zipPath, plan);
+            }
+            File.Move(partial, zipPath, overwrite: false);
         }
-
-        sha.TransformFinalBlock([], 0, 0);
-        return Convert.ToHexString(sha.Hash!);
+        catch
+        {
+            DeleteSidecar(partial);
+            throw;
+        }
     }
 
-    private static void ExtractZipSafely(string zipPath, string watch)
+    private static void ExtractZipSafely(RestorePlan plan, IReadOnlyList<string> files, string watch)
     {
         var watchFull = Path.GetFullPath(watch).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                         + Path.DirectorySeparatorChar;
 
-        using var zip = ZipFile.OpenRead(zipPath);
-        foreach (var entry in zip.Entries)
+        // Finish reading every selected file before replacing any live save.
+        var staged = new List<(string Temp, string Destination)>();
+        try
         {
-            if (string.IsNullOrEmpty(entry.Name) && string.IsNullOrEmpty(entry.FullName))
+            foreach (var relative in files)
             {
-                continue;
+                var destination = Path.GetFullPath(Path.Combine(watch, relative));
+                if (!destination.StartsWith(watchFull, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"Zip entry is outside the save folder: {relative}");
+
+                var directory = Path.GetDirectoryName(destination)!;
+                Directory.CreateDirectory(directory);
+                var temp = Path.Combine(directory, $"{Guid.NewGuid():N}.tmp");
+                var entry = plan.Entry(relative);
+                using var input = entry.Open();
+                using var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                staged.Add((temp, destination));
+                input.CopyTo(output);
+                if (output.Length != entry.Length)
+                    throw new InvalidDataException($"Incomplete backup file '{relative}'.");
             }
 
-            var relative = entry.FullName.Replace('/', Path.DirectorySeparatorChar)
-                .Replace('\\', Path.DirectorySeparatorChar)
-                .TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            if (string.IsNullOrWhiteSpace(relative))
-            {
-                continue;
-            }
-
-            var parts = relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            if (parts.Any(part => part is "." or "..") ||
-                parts.Any(part => part.Equals(RestoreSafetyFolderName, StringComparison.OrdinalIgnoreCase)))
-            {
-                continue;
-            }
-
-            var destination = Path.GetFullPath(Path.Combine(watch, relative));
-            if (!destination.StartsWith(watchFull, StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidOperationException($"Zip entry is outside the save folder: {entry.FullName}");
-            }
-
-            if (string.IsNullOrEmpty(entry.Name) || relative.EndsWith(Path.DirectorySeparatorChar))
-            {
-                Directory.CreateDirectory(destination);
-                continue;
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            ExtractEntryWithRetry(entry, destination);
+            if (GameProcess.IsIcarusRunning())
+                throw new InvalidOperationException("Icarus is running. Close the game, then restore.");
+            foreach (var (temp, destination) in staged)
+                ReplaceWithRetry(temp, destination);
+        }
+        finally
+        {
+            foreach (var (temp, _) in staged)
+                File.Delete(temp);
         }
     }
 
-    private static void ExtractEntryWithRetry(ZipArchiveEntry entry, string destination)
+    private static void ReplaceWithRetry(string temp, string destination)
     {
         Exception? last = null;
         for (var attempt = 1; attempt <= 10; attempt++)
         {
             try
             {
-                using var input = entry.Open();
-                using var output = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None);
-                input.CopyTo(output);
+                File.Move(temp, destination, overwrite: true);
                 return;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -745,7 +725,7 @@ public sealed class BackupService
             }
         }
 
-        throw new IOException($"Could not write '{destination}' while Icarus still had it open.", last);
+        throw new IOException($"Could not replace '{destination}'. {last?.Message}", last);
     }
 
     private static (string TempRoot, string Root, List<string> Files) CopySnapshot(string watch, List<string> files)
@@ -791,170 +771,35 @@ public sealed class BackupService
 
     private static string UniqueZipPath(string dest, string name)
     {
-        var path = Path.Combine(dest, name);
-        if (!File.Exists(path))
-        {
-            return path;
-        }
-
         var stem = Path.GetFileNameWithoutExtension(name);
-        for (var i = 2; i < 100; i++)
+        for (var i = 1; ; i++)
         {
-            path = Path.Combine(dest, $"{stem}_{i}.zip");
-            if (!File.Exists(path))
-            {
-                return path;
-            }
+            var path = Path.Combine(dest, i == 1 ? name : $"{stem}_{i}.zip");
+            if (!File.Exists(path) && !Directory.Exists(path) && !File.Exists(NotePath(path)) && !File.Exists(ProtectionPath(path)) &&
+                !File.Exists(InventoryReader.SidecarPath(path)) && !File.Exists(BackupHashes.PathFor(path))) return path;
         }
-
-        return Path.Combine(dest, $"{stem}_{Guid.NewGuid():N}.zip");
     }
 
-    private void CycleOldestZips(string dest, string prospectDir, ProspectSnapshot prospect, int keepCount)
+    private void CycleOldestZips(string dest, string newest, int keepCount)
     {
-        var zips = new List<FileInfo>();
-        if (Directory.Exists(prospectDir))
+        // A clock correction can make the new save look older than existing ones.
+        var room = Math.Max(0, keepCount - (IsProtected(newest) ? 0 : 1));
+        var expired = Snapshots(dest)
+            .Where(info => !info.FullName.Equals(newest, StringComparison.OrdinalIgnoreCase) && !IsProtected(info.FullName))
+            .Skip(room).Reverse().ToList();
+        foreach (var info in expired)
         {
-            zips.AddRange(Directory.GetFiles(prospectDir, "IcarusSave_*.zip").Select(path => new FileInfo(path)));
-        }
-
-        if (Directory.Exists(dest))
-        {
-            foreach (var path in Directory.GetFiles(dest, "IcarusSave_*.zip"))
-            {
-                try
-                {
-                    if (ProspectInfo.FromZip(path).SameGroup(prospect))
-                    {
-                        zips.Add(new FileInfo(path));
-                    }
-                }
-                catch
-                {
-                    // Leave unclassified loose zips alone.
-                }
-            }
-        }
-
-        var rotating = zips
-            .DistinctBy(info => info.FullName, StringComparer.OrdinalIgnoreCase)
-            .Where(info => !IsPinned(info.FullName))
-            .OrderBy(info => info.LastWriteTimeUtc)
-            .ToList();
-
-        var room = Math.Max(0, keepCount - 1);
-        while (rotating.Count > room)
-        {
-            var oldest = rotating[0];
-            rotating.RemoveAt(0);
             try
             {
-                if (DeleteHistory(oldest.FullName))
-                {
-                    AppLog.Info($"Cycled out oldest {prospect.GroupKey} backup {oldest.Name}.");
-                }
+                if (DeleteHistory(info.FullName)) AppLog.Info($"Cycled out {info.Name}.");
             }
             catch (Exception ex)
             {
-                AppLog.Warn($"Could not delete old backup {oldest.Name}: {ex.Message}");
+                AppLog.Warn($"Could not delete old backup {info.Name}: {ex.Message}");
             }
         }
     }
 
-    private bool IsPinned(string zipPath)
-    {
-        lock (_gate)
-        {
-            EnsurePinsUnlocked();
-            var full = Path.GetFullPath(zipPath);
-            return _pinned.Contains(PinKeyUnlocked(full)) ||
-                   _pinned.Contains(Path.GetFileName(full));
-        }
-    }
-
-    private void RemapPin(string oldPath, string newPath)
-    {
-        lock (_gate)
-        {
-            EnsurePinsUnlocked();
-            var oldKey = PinKeyUnlocked(oldPath);
-            var oldName = Path.GetFileName(oldPath);
-            if (!_pinned.Remove(oldKey) && !_pinned.Remove(oldName))
-            {
-                return;
-            }
-
-            _pinned.Add(PinKeyUnlocked(newPath));
-            SavePinsUnlocked();
-        }
-    }
-
-    private void RemovePin(string zipPath)
-    {
-        lock (_gate)
-        {
-            EnsurePinsUnlocked();
-            if (_pinned.Remove(PinKeyUnlocked(zipPath)) || _pinned.Remove(Path.GetFileName(zipPath)))
-            {
-                SavePinsUnlocked();
-            }
-        }
-    }
-
-    private void EnsurePinsUnlocked()
-    {
-        var dest = Path.GetFullPath(AppConfig.BackupFolder(_settings));
-        if (string.Equals(_pinnedFolder, dest, StringComparison.OrdinalIgnoreCase))
-        {
-            return;
-        }
-
-        _pinnedFolder = dest;
-        _pinned.Clear();
-        var file = Path.Combine(dest, "pinned.json");
-        if (!File.Exists(file))
-        {
-            return;
-        }
-
-        try
-        {
-            var loaded = JsonSerializer.Deserialize<List<string>>(File.ReadAllText(file));
-            if (loaded is null)
-            {
-                return;
-            }
-
-            foreach (var item in loaded)
-            {
-                if (!string.IsNullOrWhiteSpace(item))
-                {
-                    _pinned.Add(item.Trim());
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            AppLog.Warn($"Could not read flagged backups: {ex.Message}");
-        }
-    }
-
-    private void SavePinsUnlocked()
-    {
-        var dest = _pinnedFolder ?? Path.GetFullPath(AppConfig.BackupFolder(_settings));
-        Directory.CreateDirectory(dest);
-        File.WriteAllText(
-            Path.Combine(dest, "pinned.json"),
-            JsonSerializer.Serialize(
-                _pinned.OrderBy(key => key, StringComparer.OrdinalIgnoreCase).ToList(),
-                new JsonSerializerOptions { WriteIndented = true }));
-    }
-
-    private string PinKeyUnlocked(string zipPath)
-    {
-        var dest = _pinnedFolder ?? Path.GetFullPath(AppConfig.BackupFolder(_settings));
-        return Path.GetRelativePath(dest, Path.GetFullPath(zipPath));
-    }
 
     private static void CycleDirectories(string root, int keepCount)
     {
@@ -1005,7 +850,7 @@ public sealed class BackupService
             {
                 Ensure();
                 var full = Path.GetFullPath(zipPath);
-                return _items.Contains(Key(full)) || _items.Contains(Path.GetFileName(full));
+                return _items.Contains(Key(full)) || HasLegacyName(full);
             }
         }
 
@@ -1025,8 +870,7 @@ public sealed class BackupService
             {
                 Ensure();
                 var oldKey = Key(oldPath);
-                var oldName = Path.GetFileName(oldPath);
-                if (!_items.Remove(oldKey) && !_items.Remove(oldName))
+                if (!_items.Remove(oldKey) && !(HasLegacyName(oldPath) && _items.Remove(Path.GetFileName(oldPath))))
                 {
                     return;
                 }
@@ -1041,7 +885,7 @@ public sealed class BackupService
             lock (_gate)
             {
                 Ensure();
-                if (_items.Remove(Key(zipPath)) || _items.Remove(Path.GetFileName(zipPath)))
+                if (_items.Remove(Key(zipPath)))
                 {
                     Save();
                 }
@@ -1090,12 +934,21 @@ public sealed class BackupService
         {
             var dest = _loadedFolder ?? _folder();
             Directory.CreateDirectory(dest);
-            File.WriteAllText(
-                Path.Combine(dest, _fileName),
-                JsonSerializer.Serialize(
-                    _items.OrderBy(key => key, StringComparer.OrdinalIgnoreCase).ToList(),
+            var file = Path.Combine(dest, _fileName);
+            var temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(temp, JsonSerializer.Serialize(_items.Order(StringComparer.OrdinalIgnoreCase),
                     new JsonSerializerOptions { WriteIndented = true }));
+                File.Move(temp, file, overwrite: true);
+            }
+            finally { File.Delete(temp); }
         }
+
+        // A bare name belongs to the root ZIP when two prospect folders used the same timestamp.
+        private bool HasLegacyName(string path) =>
+            _items.Contains(Path.GetFileName(path)) &&
+            !File.Exists(Path.Combine(_loadedFolder!, Path.GetFileName(path)));
 
         private string Key(string zipPath) =>
             Path.GetRelativePath(_loadedFolder ?? _folder(), Path.GetFullPath(zipPath));
@@ -1128,7 +981,23 @@ public sealed record HistoryZip(
     SaveSnapshot Stats,
     bool Flagged = false,
     bool Restored = false,
-    string Note = "");
+    string Note = "")
+{
+    public bool AutoProtected { get; init; }
+    public string AutoNote { get; init; } = "";
+    public bool Protected => Flagged || AutoProtected;
+    public DateTime SavedAt
+    {
+        get
+        {
+            var parts = System.IO.Path.GetFileNameWithoutExtension(Name).Split('_');
+            return parts.Length >= 3 && DateTime.TryParseExact(parts[1] + parts[2], "yyyyMMddHHmmss",
+                null, System.Globalization.DateTimeStyles.None, out var stamp) ? stamp : Time;
+        }
+    }
+    public string FullNote => AutoNote.Length == 0 ? Note :
+        Note.Length == 0 ? AutoNote : Note + Environment.NewLine + AutoNote;
+}
 
 public sealed class RestoreResult
 {

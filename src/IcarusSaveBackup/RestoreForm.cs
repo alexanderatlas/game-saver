@@ -1,3 +1,5 @@
+using System.Drawing.Drawing2D;
+
 namespace IcarusSaveBackup;
 
 public sealed class RestoreForm : Form
@@ -11,9 +13,15 @@ public sealed class RestoreForm : Form
     private readonly SaveWatcher _watcher;
     private readonly AppSettings _settings;
     private readonly TreeView _tree;
+    private readonly ContextMenuStrip _groupMenu = new() { ShowImageMargin = false };
+    private readonly BackupFilters _filters = new();
+    private List<HistoryZip> _all = [];
+    private CancellationTokenSource? _search;
     private readonly ContextMenuStrip _backupMenu = new() { ShowImageMargin = false };
     private readonly SplitContainer _split;
     private readonly bool _mapOnRight;
+    private readonly TabControl _pages = new() { Dock = DockStyle.Fill, Padding = new Point(16, 6) };
+    private readonly LossPanel _lost;
     private readonly TabControl _tabs;
     private readonly TacticalMapPanel _map = new();
     private bool _mapUpdateQueued;
@@ -24,7 +32,6 @@ public sealed class RestoreForm : Form
     private readonly Button _restore;
     private readonly Button _delete;
     private readonly ToolStripMenuItem _deleteSelectedItem;
-    private readonly ToolStripMenuItem _deleteProspectItem;
     private readonly ToolStripMenuItem _deleteAllItem;
     private bool _syncingFlags;
 
@@ -52,42 +59,13 @@ public sealed class RestoreForm : Form
             Dock = DockStyle.Fill,
             ColumnCount = 1,
             RowCount = 4,
-            Padding = new Padding(16, 16, 16, 12)
+            Padding = new Padding(12, 10, 12, 8)
         };
+        root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-
-        var header = new FlowLayoutPanel
-        {
-            AutoSize = true,
-            WrapContents = false,
-            Margin = new Padding(0, 0, 0, 8)
-        };
-        header.Controls.Add(new PictureBox
-        {
-            Image = AppIcon.Current.ToBitmap(),
-            SizeMode = PictureBoxSizeMode.Zoom,
-            Size = new Size(32, 32),
-            Margin = new Padding(0, 0, 10, 0)
-        });
-        header.Controls.Add(new Label
-        {
-            Text = WindowTitle,
-            AutoSize = true,
-            Font = new Font("Segoe UI", 12f, FontStyle.Bold),
-            TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(0, 4, 12, 0)
-        });
-        header.Controls.Add(new Label
-        {
-            Text = AppVersion.Display,
-            AutoSize = true,
-            ForeColor = SystemColors.GrayText,
-            TextAlign = ContentAlignment.MiddleLeft,
-            Margin = new Padding(0, 8, 0, 0)
-        });
 
         var treeHost = new TableLayoutPanel
         {
@@ -98,13 +76,16 @@ public sealed class RestoreForm : Form
         };
         treeHost.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         treeHost.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        treeHost.Controls.Add(new Label
+        var treeHint = new Label
         {
             AutoSize = true,
             ForeColor = SystemColors.GrayText,
             Margin = new Padding(0, 0, 0, 6),
-            Text = "Right-click a backup to add a note, restore or delete it. Check the box after the date to protect a save from rotation and deletion. Restored marks a backup already written back to Icarus."
-        }, 0, 0);
+            Text = "Select a dated backup to restore everything. Expand it to choose user data or one prospect. The checkbox flags the entire backup."
+        };
+        treeHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        treeHost.Controls.Add(treeHint, 0, 0);
+        treeHost.Resize += (_, _) => treeHint.MaximumSize = new Size(Math.Max(100, treeHost.ClientSize.Width - 6), 0);
 
         _tree = new TreeView
         {
@@ -120,35 +101,66 @@ public sealed class RestoreForm : Form
             BorderStyle = BorderStyle.FixedSingle
         };
         _tree.DrawNode += OnDrawNode;
+        _groupMenu.Items.Add("Verify SHA-256", null, (_, _) => VerifySelected());
+        _groupMenu.Items.Add("Restore this selection...", null, (_, _) => RestoreSelected());
         _tree.MouseDown += OnTreeMouseDown;
+        _tree.MouseMove += (_, e) =>
+        {
+            var node = _tree.GetNodeAt(e.Location);
+            _tree.Cursor = node?.Tag is HistoryZip zip && IsNoteHit(node, zip, e.Location)
+                ? Cursors.Hand : Cursors.Default;
+        };
+        _tree.NodeMouseClick += (_, e) =>
+        {
+            if (e.Button != MouseButtons.Left || e.Node?.Tag is not HistoryZip zip) return;
+            if (IsNoteHit(e.Node, zip, e.Location)) ShowNote(zip);
+            else if (!IsFlagHit(e.Node, zip, e.Location) && e.Node.Bounds.Contains(e.Location))
+                e.Node.Expand();
+        };
         _tree.AfterSelect += (_, _) =>
         {
+            if (_syncingFlags) return;
             _backupMenu.Close();
+            _groupMenu.Close();
             UpdateButtons();
             ShowSelectedStats();
         };
         _tree.NodeMouseDoubleClick += (_, e) =>
         {
-            if (e.Button == MouseButtons.Left && e.Node?.Tag is HistoryZip zip && !IsFlagHit(e.Node, zip, e.Location))
-            {
-                RestoreSelected();
-            }
+            if (e.Button == MouseButtons.Left && e.Node?.Tag is RestoreGroup) RestoreSelected();
         };
         _tree.KeyDown += OnTreeKeyDown;
-        var noteItem = _backupMenu.Items.Add("Add note...", null, (_, _) => EditSelectedNote());
+        var noteItem = _backupMenu.Items.Add("Add note...", null, (_, _) =>
+        {
+            if (SelectedZip() is { } zip) EditNote(zip);
+        });
         var flagItem = _backupMenu.Items.Add("Flag backup", null, (_, _) =>
         {
-            if (_tree.SelectedNode is { Tag: HistoryZip zip } node)
+            if (_tree.SelectedNode is { Tag: HistoryZip zip })
             {
-                ToggleFlag(node, zip);
+                ToggleFlag(zip);
+            }
+        });
+        var release = _backupMenu.Items.Add("Remove automatic protection", null, (_, _) =>
+        {
+            if (SelectedZip() is not { AutoProtected: true } zip) return;
+            try
+            {
+                _backup.ReleaseProtection(zip.Path);
+                LoadList();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, ex.Message, "Could not remove protection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         });
         _backupMenu.Items.Add(new ToolStripSeparator());
-        _backupMenu.Items.Add("Restore this backup...", null, (_, _) => RestoreSelected());
+        _backupMenu.Items.Add("Verify SHA-256", null, (_, _) => VerifySelected());
+        _backupMenu.Items.Add("Restore entire backup...", null, (_, _) => RestoreSelected());
         var deleteItem = _backupMenu.Items.Add("Delete this backup...", null, (_, _) => DeleteSelected());
         _backupMenu.Opening += (_, e) =>
         {
-            if (SelectedZip() is not { } zip)
+            if (_tree.SelectedNode?.Tag is not HistoryZip zip)
             {
                 e.Cancel = true;
                 return;
@@ -156,9 +168,10 @@ public sealed class RestoreForm : Form
 
             noteItem.Text = zip.Note.Length == 0 ? "Add note..." : "Edit note...";
             flagItem.Text = zip.Flagged ? "Unflag backup" : "Flag backup";
-            deleteItem.Enabled = !zip.Flagged;
+            release.Visible = zip.AutoProtected;
+            deleteItem.Enabled = !zip.Protected;
         };
-        Disposed += (_, _) => _backupMenu.Dispose();
+        Disposed += (_, _) => { _search?.Cancel(); _backupMenu.Dispose(); _groupMenu.Dispose(); };
         treeHost.Controls.Add(_tree, 0, 1);
 
         _stats = new SaveStatsPanel();
@@ -202,8 +215,10 @@ public sealed class RestoreForm : Form
             Size = new Size(900, 650),
             SplitterWidth = 7,
             SplitterDistance = _mapOnRight ? 540 : mapOnTop ? 273 : 370,
-            Panel1MinSize = _mapOnRight ? 450 : mapOnTop ? 150 : 210,
-            Panel2MinSize = _mapOnRight ? 260 : mapOnTop ? 210 : 150
+            // The filter bar can wrap at high DPI. If the two minimums don't fit,
+            // WinForms keeps the old pane bounds and clips the right-hand controls.
+            Panel1MinSize = _mapOnRight ? 450 : mapOnTop ? 100 : 160,
+            Panel2MinSize = _mapOnRight ? 220 : mapOnTop ? 160 : 100
         };
         (mapOnTop ? details.Panel2 : details.Panel1).Controls.Add(_tabs);
         (mapOnTop ? details.Panel1 : details.Panel2).Controls.Add(_map);
@@ -221,7 +236,7 @@ public sealed class RestoreForm : Form
         {
             AutoSize = true,
             MaximumSize = new Size(1000, 0),
-            Text = "Close Icarus first. Current live files are copied into the game folder, then the selected zip overwrites them.",
+            Text = "Close Icarus first. Choose which prospects and user data to restore from the selected ZIP.",
             Margin = new Padding(0, 0, 0, 8)
         };
 
@@ -233,21 +248,17 @@ public sealed class RestoreForm : Form
             AutoSize = true
         };
         var close = ActionButton("Close", DialogResult.Cancel);
-        _restore = ActionButton("Restore", DialogResult.None);
+        _restore = ActionButton("Restore...", DialogResult.None,
+            tip: "Choose individual prospects, shared user data or everything in the selected ZIP.");
         _restore.Click += (_, _) => RestoreSelected();
         _deleteSelectedItem = new ToolStripMenuItem("Selected zip only")
         {
-            ToolTipText = "Remove only the highlighted backup zip. Flagged zips cannot be deleted until you uncheck them."
+            ToolTipText = "Remove the highlighted ZIP after clearing any flag and automatic protection."
         };
         _deleteSelectedItem.Click += (_, _) => DeleteSelected();
-        _deleteProspectItem = new ToolStripMenuItem("All unflagged zips for this prospect")
+        _deleteAllItem = new ToolStripMenuItem("All unprotected history")
         {
-            ToolTipText = "Remove unflagged history zips for this prospect. Flagged zips stay."
-        };
-        _deleteProspectItem.Click += (_, _) => DeleteProspect();
-        _deleteAllItem = new ToolStripMenuItem("All unflagged history")
-        {
-            ToolTipText = "Remove unflagged history zips for every prospect. Flagged zips stay."
+            ToolTipText = "Keep flagged and auto-preserved backups. The separate archive stays untouched."
         };
         _deleteAllItem.Click += (_, _) => DeleteAll();
         var deleteMenu = new ContextMenuStrip
@@ -255,9 +266,9 @@ public sealed class RestoreForm : Form
             ShowImageMargin = false,
             ShowCheckMargin = false
         };
-        deleteMenu.Items.AddRange([_deleteSelectedItem, _deleteProspectItem, _deleteAllItem]);
+        deleteMenu.Items.AddRange([_deleteSelectedItem, _deleteAllItem]);
         _delete = ActionButton("Delete  ▼", DialogResult.None, 118,
-            "Choose what to remove from history. Flagged saves are kept. Live Icarus saves are not changed.");
+            "Remove unprotected backups from history. Live Icarus saves are unchanged.");
         _delete.ContextMenuStrip = deleteMenu;
         _delete.Click += (_, _) => deleteMenu.Show(_delete, new Point(0, _delete.Height));
         var refresh = ActionButton("Refresh", DialogResult.None);
@@ -266,24 +277,53 @@ public sealed class RestoreForm : Form
             LoadList();
             _history.Reload();
         };
-        var lost = ActionButton("Lost items", DialogResult.None, 118,
-            "Find lost or owned items across live prospects, backups and item history. Recover lost items from retained backups.");
-        lost.Click += (_, _) => ShowLostItems();
         var openFolder = ActionButton("Open folder", DialogResult.None);
         openFolder.Click += (_, _) => OpenFolder(AppConfig.BackupFolder(_settings));
         buttons.Controls.Add(close);
         buttons.Controls.Add(_restore);
         buttons.Controls.Add(_delete);
-        buttons.Controls.Add(lost);
         buttons.Controls.Add(refresh);
         buttons.Controls.Add(openFolder);
+        var archive = Path.Combine(AppConfig.BackupFolder(settings), BackupService.ArchiveFolderName);
+        var openArchive = ActionButton("Open archive", DialogResult.None, 140,
+            "Older backups set aside when prospect folders were combined.");
+        openArchive.Click += (_, _) => OpenFolder(archive);
+        buttons.Controls.Add(openArchive);
 
-        root.Controls.Add(header, 0, 0);
+        root.Controls.Add(_filters, 0, 0);
         root.Controls.Add(_split, 0, 1);
         root.Controls.Add(_status, 0, 2);
         root.Controls.Add(buttons, 0, 3);
-        Controls.Add(root);
+        _filters.Changed += ApplyFilters;
+        var backups = new TabPage("Backups");
+        backups.Controls.Add(root);
+        var lostItems = new TabPage("Lost items");
+        _lost = new LossPanel(settings, backup, watcher);
+        lostItems.Controls.Add(_lost);
+        _pages.TabPages.AddRange([backups, lostItems]);
+        Controls.Add(_pages);
         CancelButton = close;
+        _pages.SelectedIndexChanged += (_, _) =>
+        {
+            var inLost = _pages.SelectedTab == lostItems;
+            AcceptButton = inLost ? _lost.SearchButton : null;
+            CancelButton = inLost ? _lost.BackButton : close;
+            if (inLost)
+            {
+                // Assigning a CancelButton sets DialogResult.Cancel, which would close this form.
+                _lost.BackButton.DialogResult = DialogResult.None;
+                _lost.ActivateFor(SelectedProspectKey(), _all);
+            }
+            else
+                _lost.CancelReview();
+        };
+        _lost.BackRequested += () => _pages.SelectedTab = backups;
+        _lost.ViewBackupRequested += TrySelectZip;
+        _map.ExpandButton.Click += (_, _) => ExpandMap(_map);
+        if (_lost.Map is { } lostMap)
+            lostMap.ExpandButton.Click += (_, _) => ExpandMap(lostMap);
+        _inventory.FindLostRequested += FindLostItems;
+        _history.FindLostRequested += FindLostItems;
         Resize += (_, _) => SizeStatus();
         Shown += (_, _) =>
         {
@@ -295,6 +335,7 @@ public sealed class RestoreForm : Form
         FormClosing += (_, _) => RememberBounds();
 
         LoadList();
+        openArchive.Visible = Directory.Exists(archive);
         SizeStatus();
     }
 
@@ -339,7 +380,7 @@ public sealed class RestoreForm : Form
         }
 
         var panel1Min = Math.Min(_mapOnRight ? 300 : 360, Math.Max(80, width / 3));
-        var panel2Min = _mapOnRight ? LogicalToDeviceUnits(720) : Math.Min(500, Math.Max(80, width / 2));
+        var panel2Min = _mapOnRight ? 685 : Math.Min(500, Math.Max(80, width / 2));
         if (panel1Min + panel2Min > width)
         {
             panel1Min = Math.Max(40, width / 2);
@@ -404,81 +445,102 @@ public sealed class RestoreForm : Form
 
     private void LoadList()
     {
+        _all = _backup.ListHistory().ToList();
+        ApplyFilters();
+    }
+
+    private async void ApplyFilters()
+    {
+        _search?.Cancel();
+        _search = null;
+        var zips = _all.Where(_filters.Matches).ToList();
+        var item = _filters.Item;
+        if (item.Length > 0 && zips.Count > 0)
+        {
+            using var search = new CancellationTokenSource();
+            _search = search;
+            _status.Text = $"Checking {zips.Count} inventories…";
+            _tree.Enabled = _restore.Enabled = _delete.Enabled = false;
+            try
+            {
+                var matches = await Task.Run(() => BackupFilters.WithItem(zips, item, search.Token));
+                if (search.IsCancellationRequested) return;
+                zips = matches;
+            }
+            catch (OperationCanceledException) { return; }
+            catch (Exception ex)
+            {
+                if (search.IsCancellationRequested) return;
+                ShowResults([]);
+                _status.Text = $"Inventory search failed: {ex.Message}";
+                return;
+            }
+            finally
+            {
+                if (_search == search) _search = null;
+            }
+        }
+        ShowResults(zips);
+    }
+
+    private void ShowResults(List<HistoryZip> zips)
+    {
+        _tree.Enabled = true;
         _map.ShowSource(null);
         _backupMenu.Close();
+        _groupMenu.Close();
         var selectedPath = SelectedZip()?.Path;
-        var selectedProspect = SelectedProspectKey();
+        var selectedFile = SelectedGroup()?.Files[0];
+        var expanded = _tree.Nodes.Cast<TreeNode>().Where(n => n.IsExpanded)
+            .Select(n => ((HistoryZip)n.Tag!).Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _tree.BeginUpdate();
         _syncingFlags = true;
         try
         {
             _tree.Nodes.Clear();
-            var zips = _backup.ListHistory();
-            var groups = zips
-                .GroupBy(zip => string.IsNullOrWhiteSpace(zip.ProspectKey) ? "unknown" : zip.ProspectKey,
-                    StringComparer.OrdinalIgnoreCase)
-                .OrderBy(group => group.First().Prospect, StringComparer.CurrentCultureIgnoreCase)
-                .ToList();
-
             TreeNode? toSelect = null;
-            foreach (var group in groups)
+            foreach (var zip in zips)
             {
-                var flagged = group.Count(zip => zip.Flagged);
-                var display = string.IsNullOrWhiteSpace(group.First().Prospect) ? group.Key : group.First().Prospect;
-                var title = flagged > 0
-                    ? $"{display}   ({group.Count()} saves, {flagged} flagged)"
-                    : $"{display}   ({group.Count()} saves)";
-                var prospectNode = new TreeNode(title)
+                var root = new TreeNode(BackupText(zip))
                 {
-                    Tag = new ProspectNode(group.Key, display),
-                    NodeFont = new Font(_tree.Font, FontStyle.Bold)
+                    Tag = zip,
+                    ContextMenuStrip = _backupMenu,
+                    ForeColor = zip.Dead ? Color.Firebrick : _tree.ForeColor,
+                    ToolTipText = BackupDescription(zip)
                 };
-
-                foreach (var zip in group.OrderByDescending(item => item.Time))
+                var selected = zip.Path.Equals(selectedPath, StringComparison.OrdinalIgnoreCase);
+                if (selected) toSelect = root;
+                foreach (var group in zip.Stats.Groups)
                 {
-                    var leaf = new TreeNode(LeafText(zip))
+                    var child = new TreeNode(group.Label)
                     {
-                        Tag = zip,
-                        ContextMenuStrip = _backupMenu,
-                        ForeColor = zip.Dead ? Color.Firebrick : _tree.ForeColor,
-                        ToolTipText = BackupDescription(zip)
+                        Tag = group, ContextMenuStrip = _groupMenu,
+                        ToolTipText = string.Join(Environment.NewLine, group.Files)
                     };
-                    prospectNode.Nodes.Add(leaf);
-                    if (selectedPath is not null &&
-                        string.Equals(zip.Path, selectedPath, StringComparison.OrdinalIgnoreCase))
-                    {
-                        toSelect = leaf;
-                    }
+                    root.Nodes.Add(child);
+                    if (selected && group.Files[0].Equals(selectedFile, StringComparison.OrdinalIgnoreCase))
+                        toSelect = child;
                 }
-
-                prospectNode.Expand();
-                _tree.Nodes.Add(prospectNode);
-                if (toSelect is null &&
-                    selectedProspect is not null &&
-                    string.Equals(group.Key, selectedProspect, StringComparison.OrdinalIgnoreCase))
-                {
-                    toSelect = prospectNode;
-                }
+                _tree.Nodes.Add(root);
+                if (expanded.Contains(zip.Path)) root.Expand();
             }
 
-            if (toSelect is not null)
-            {
-                _tree.SelectedNode = toSelect;
-            }
-            else if (_tree.Nodes.Count > 0 && _tree.Nodes[0].Nodes.Count > 0)
-            {
-                _tree.SelectedNode = _tree.Nodes[0].Nodes[0];
-            }
+            _tree.SelectedNode = toSelect ?? _tree.Nodes.Cast<TreeNode>().FirstOrDefault();
+            _tree.SelectedNode?.EnsureVisible();
 
             var flaggedCount = zips.Count(zip => zip.Flagged);
             var restoredCount = zips.Count(zip => zip.Restored);
-            if (zips.Count > 0)
+            if (_filters.Active)
+            {
+                _status.Text = $"{zips.Count} of {_all.Count} backups match. Clear filters to enable bulk deletion.";
+            }
+            else if (zips.Count > 0)
             {
                 _status.Text =
-                    $"Close Icarus first. {zips.Count} history zip(s)" +
+                    $"{zips.Count} backups" +
                     (flaggedCount > 0 ? $", {flaggedCount} flagged" : "") +
                     (restoredCount > 0 ? $", {restoredCount} restored" : "") +
-                    $". Check the box after the date to keep a save through rotation and bulk delete. Current live files are copied into {BackupService.RestoreSafetyFolderName} in the game folder, then the zip overwrites them.";
+                    $", {zips.Count(zip => zip.AutoProtected)} auto-preserved. Close Icarus before restoring.";
             }
             else
             {
@@ -520,8 +582,15 @@ public sealed class RestoreForm : Form
         var box = FlagBoxFromBounds(e.Bounds, dateWidth);
         ControlPaint.DrawCheckBox(e.Graphics, box, zip.Flagged ? ButtonState.Checked : ButtonState.Normal);
 
+        // Reserve the same space on every row, even when the backup has no note.
+        var note = NoteBounds(box, e.Bounds);
+        if (zip.FullNote.Length > 0)
+        {
+            DrawNoteBubble(e.Graphics, note);
+        }
+
         var data = SaveDataText(zip);
-        var dataX = box.Right + 8;
+        var dataX = note.Right + _tree.LogicalToDeviceUnits(4);
         var dataWidth = MeasureWidth(data);
         TextRenderer.DrawText(
             e.Graphics,
@@ -553,29 +622,37 @@ public sealed class RestoreForm : Form
     private void OnTreeMouseDown(object? sender, MouseEventArgs e)
     {
         var node = _tree.GetNodeAt(e.Location);
-        if (node?.Tag is not HistoryZip zip)
-        {
-            return;
-        }
-
+        if (node == null) return;
         if (e.Button == MouseButtons.Right)
+            _tree.SelectedNode = node;
+        else if (e.Button == MouseButtons.Left && node.Tag is HistoryZip zip && IsFlagHit(node, zip, e.Location))
         {
             _tree.SelectedNode = node;
-        }
-        else if (e.Button == MouseButtons.Left && IsFlagHit(node, zip, e.Location))
-        {
-            _tree.SelectedNode = node;
-            ToggleFlag(node, zip);
+            ToggleFlag(zip);
         }
     }
 
-    private void EditSelectedNote()
+    private void ShowNote(HistoryZip zip)
     {
-        if (SelectedZip() is not { } zip)
+        var edit = new TaskDialogButton("Edit note…");
+        var close = TaskDialogButton.Close;
+        var page = new TaskDialogPage
         {
-            return;
+            Caption = "Backup note",
+            Heading = $"{zip.Prospect}  ·  {DisplayTime(zip)}",
+            Text = zip.FullNote,
+            Buttons = { edit, close },
+            DefaultButton = close,
+            AllowCancel = true
+        };
+        if (TaskDialog.ShowDialog(this, page) == edit)
+        {
+            EditNote(zip);
         }
+    }
 
+    private void EditNote(HistoryZip zip)
+    {
         using var dialog = new BackupNoteForm(zip);
         while (dialog.ShowDialog(this) == DialogResult.OK)
         {
@@ -590,20 +667,17 @@ public sealed class RestoreForm : Form
             }
 
             // A new autosave can rebuild the tree while the note dialog is open.
-            if (_tree.SelectedNode is { Tag: HistoryZip current } node &&
-                string.Equals(current.Path, zip.Path, StringComparison.OrdinalIgnoreCase))
+            var index = _all.FindIndex(z => z.Path.Equals(zip.Path, StringComparison.OrdinalIgnoreCase));
+            if (index >= 0)
             {
-                var updated = current with { Note = dialog.Note };
-                node.Tag = updated;
-                node.Text = LeafText(updated);
-                node.ToolTipText = BackupDescription(updated);
-                _tree.Invalidate();
+                _all[index] = _all[index] with { Note = dialog.Note };
+                ApplyFilters();
             }
             return;
         }
     }
 
-    private void ToggleFlag(TreeNode node, HistoryZip zip)
+    private void ToggleFlag(HistoryZip zip)
     {
         if (_syncingFlags)
         {
@@ -617,15 +691,9 @@ public sealed class RestoreForm : Form
         }
 
         var updated = zip with { Flagged = flagged };
-        node.Tag = updated;
-        node.Text = LeafText(updated);
-        if (node.Parent is { Tag: ProspectNode } parent)
-        {
-            RefreshProspectTitle(parent);
-        }
-
-        _tree.Invalidate(node.Bounds);
-        UpdateButtons();
+        var index = _all.IndexOf(zip);
+        if (index >= 0) _all[index] = updated;
+        ApplyFilters();
     }
 
     private bool IsFlagHit(TreeNode node, HistoryZip zip, Point location)
@@ -633,6 +701,45 @@ public sealed class RestoreForm : Form
         var box = FlagBoxFromBounds(node.Bounds, MeasureWidth(DisplayTime(zip)));
         box.Inflate(4, 4);
         return box.Contains(location);
+    }
+
+    private bool IsNoteHit(TreeNode node, HistoryZip zip, Point location)
+    {
+        if (zip.FullNote.Length == 0) return false;
+        var bounds = node.Bounds;
+        var box = FlagBoxFromBounds(bounds, MeasureWidth(DisplayTime(zip)));
+        return NoteBounds(box, bounds).Contains(location);
+    }
+
+    private Rectangle NoteBounds(Rectangle box, Rectangle row) =>
+        new(box.Right + _tree.LogicalToDeviceUnits(5), row.Top, _tree.LogicalToDeviceUnits(20), row.Height);
+
+    private static void DrawNoteBubble(Graphics graphics, Rectangle bounds)
+    {
+        var size = Math.Min(bounds.Width - 2, bounds.Height - 1);
+        if (size < 1) return;
+        var state = graphics.Save();
+        graphics.TranslateTransform(bounds.X + (bounds.Width - size) / 2f, bounds.Y + (bounds.Height - size) / 2f);
+        graphics.ScaleTransform(size / 16f, size / 16f);
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        using var bubble = new GraphicsPath();
+        bubble.AddArc(1, 1, 4, 4, 180, 90);
+        bubble.AddArc(11, 1, 4, 4, 270, 90);
+        bubble.AddArc(11, 8, 4, 4, 0, 90);
+        bubble.AddLine(8, 12, 4, 15);
+        bubble.AddLine(4, 15, 4, 12);
+        bubble.AddArc(1, 8, 4, 4, 90, 90);
+        bubble.CloseFigure();
+        using var fill = new SolidBrush(Color.FromArgb(255, 216, 75));
+        using var ink = new SolidBrush(Color.FromArgb(102, 73, 8));
+        using var outline = new Pen(ink);
+        graphics.FillPath(fill, bubble);
+        graphics.DrawPath(outline, bubble);
+        for (var x = 4; x <= 10; x += 3)
+        {
+            graphics.FillEllipse(ink, x, 5.5f, 2, 2);
+        }
+        graphics.Restore(state);
     }
 
     private int MeasureWidth(string text) =>
@@ -645,19 +752,6 @@ public sealed class RestoreForm : Form
         return new Rectangle(x, y, FlagBoxSize, FlagBoxSize);
     }
 
-    private void RefreshProspectTitle(TreeNode prospectNode)
-    {
-        if (prospectNode.Tag is not ProspectNode prospect)
-        {
-            return;
-        }
-
-        var zips = prospectNode.Nodes.Cast<TreeNode>().Select(node => node.Tag).OfType<HistoryZip>().ToList();
-        var flagged = zips.Count(zip => zip.Flagged);
-        prospectNode.Text = flagged > 0
-            ? $"{prospect.Display}   ({zips.Count} saves, {flagged} flagged)"
-            : $"{prospect.Display}   ({zips.Count} saves)";
-    }
 
     private void ShowSelectedStats()
     {
@@ -670,8 +764,9 @@ public sealed class RestoreForm : Form
             return;
         }
 
-        _stats.ShowStats(zip.Stats, zip.Path);
-        _inventory.ShowForZip(zip.Path, zip.Name);
+        var group = SelectedGroup();
+        _stats.ShowStats(zip.Stats, group);
+        _inventory.ShowForZip(zip.Path, zip.Name, group);
     }
 
     // ListView fires deselection and selection separately. Only load the final snapshot.
@@ -692,8 +787,7 @@ public sealed class RestoreForm : Form
         {
             var lost = change.Action == "lost";
             var time = lost ? change.From : change.At;
-            var matches = _tree.Nodes.Cast<TreeNode>().SelectMany(node => node.Nodes.Cast<TreeNode>())
-                .Select(node => node.Tag).OfType<HistoryZip>()
+            var matches = _all
                 .Where(z => z.Time == time && (lost || z.Name.Equals(change.Zip, StringComparison.OrdinalIgnoreCase)))
                 .Take(2).ToList();
             // A rotated or ambiguous snapshot can still have a recorded grid, but no reliable actors.
@@ -723,94 +817,121 @@ public sealed class RestoreForm : Form
             return;
         }
 
-        foreach (TreeNode prospect in _tree.Nodes)
-        {
-            foreach (TreeNode leaf in prospect.Nodes)
-            {
-                if (leaf.Tag is HistoryZip zip &&
-                    (string.Equals(zip.Name, zipName, StringComparison.OrdinalIgnoreCase) ||
-                     string.Equals(Path.GetFileName(zip.Path), zipName, StringComparison.OrdinalIgnoreCase) ||
-                     string.Equals(zip.Path, zipName, StringComparison.OrdinalIgnoreCase)))
-                {
-                    _tree.SelectedNode = leaf;
-                    leaf.EnsureVisible();
-                    if (_tabs.TabPages.Count > 0)
-                    {
-                        _tabs.SelectedIndex = 0;
-                    }
+        if (!TrySelectZip(zipName))
+            _status.Text = $"{zipName} is no longer in the backup list. Its changes are still in item history.";
+    }
 
-                    return;
-                }
+    private bool TrySelectZip(string zipName)
+    {
+        if (_filters.Active) _filters.ClearFilters();
+        if (!_tree.Enabled) return false;
+        foreach (TreeNode root in _tree.Nodes)
+        {
+            if (root.Tag is HistoryZip zip &&
+                (zip.Name.Equals(zipName, StringComparison.OrdinalIgnoreCase) ||
+                 zip.Path.Equals(zipName, StringComparison.OrdinalIgnoreCase)))
+            {
+                _pages.SelectedIndex = 0;
+                _tabs.SelectedIndex = 0;
+                _tree.SelectedNode = root;
+                root.EnsureVisible();
+                return true;
             }
         }
-
-        MessageBox.Show(
-            this,
-            zipName + " is no longer in the zip list. The change is still in item history. Zip rotation may have removed that backup.",
-            Text,
-            MessageBoxButtons.OK,
-            MessageBoxIcon.Information);
+        return false;
     }
 
     private void UpdateButtons()
     {
-        var hasItems = _tree.Nodes.Count > 0;
-        var zip = SelectedZip();
-        var prospect = SelectedProspectKey();
-        var unflagged = CountUnflagged();
-        _restore.Enabled = zip is not null;
-        _delete.Enabled = hasItems;
-        _deleteSelectedItem.Enabled = zip is { Flagged: false };
-        _deleteProspectItem.Enabled = prospect is not null;
-        _deleteAllItem.Enabled = unflagged > 0;
+        var root = _tree.SelectedNode?.Tag as HistoryZip;
+        _restore.Enabled = SelectedZip()?.Stats.Groups.Count > 0;
+        _restore.Text = SelectedGroup() == null ? "Restore all..." : "Restore...";
+        _delete.Enabled = root != null;
+        _deleteSelectedItem.Enabled = root is { Protected: false };
+        _deleteAllItem.Enabled = !_filters.Active && CountUnprotected() > 0;
     }
 
-    private int CountUnflagged() =>
-        _tree.Nodes.Cast<TreeNode>()
-            .SelectMany(node => node.Nodes.Cast<TreeNode>())
-            .Select(node => node.Tag)
-            .OfType<HistoryZip>()
-            .Count(zip => !zip.Flagged);
+    private int CountUnprotected() => _all.Count(zip => !zip.Protected);
 
-    private HistoryZip? SelectedZip() => _tree.SelectedNode?.Tag as HistoryZip;
+    private HistoryZip? SelectedZip() =>
+        (_tree.SelectedNode?.Parent ?? _tree.SelectedNode)?.Tag as HistoryZip;
+
+    private RestoreGroup? SelectedGroup() => _tree.SelectedNode?.Tag as RestoreGroup;
 
     private string? SelectedProspectKey() =>
-        _tree.SelectedNode?.Tag switch
-        {
-            HistoryZip zip => zip.ProspectKey,
-            ProspectNode prospect => prospect.Key,
-            _ => null
-        };
-
-    private string? SelectedProspectDisplay() =>
-        _tree.SelectedNode?.Tag switch
-        {
-            HistoryZip zip => string.IsNullOrWhiteSpace(zip.Prospect) ? zip.ProspectKey : zip.Prospect,
-            ProspectNode prospect => prospect.Display,
-            _ => null
-        };
+        SelectedGroup() is { } group ? group.Prospect : SelectedZip()?.Stats.ProspectId;
 
     private void OnTreeKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Space && _tree.SelectedNode?.Tag is HistoryZip zip)
         {
-            ToggleFlag(_tree.SelectedNode, zip);
+            ToggleFlag(zip);
             e.Handled = true;
             return;
         }
 
-        if (e.KeyCode == Keys.Delete)
+        if (e.KeyCode == Keys.Enter && _restore.Enabled)
+        {
+            e.SuppressKeyPress = true;
+            RestoreSelected();
+        }
+        else if (e.KeyCode == Keys.Delete && _tree.SelectedNode?.Tag is HistoryZip)
         {
             DeleteSelected();
             e.Handled = true;
         }
     }
 
-    private void ShowLostItems()
+    private void ExpandMap(TacticalMapPanel map)
     {
-        using var form = new LossForm(_settings, _backup, _watcher, SelectedProspectKey());
-        form.ShowDialog(this);
-        LoadList();
+        if (_pages.SelectedTab is not { } page || map.ExpandedView() is not { } view) return;
+        var content = page.Controls[0];
+        var accept = AcceptButton;
+        var cancel = CancelButton;
+        content.Hide();
+        page.Controls.Add(view);
+        AcceptButton = null;
+        CancelButton = view.ExpandButton;
+        view.ExpandButton.DialogResult = DialogResult.None;
+        view.ExpandButton.Click += Return;
+        _pages.Deselecting += Return;
+        view.Select();
+
+        void Return(object? sender, EventArgs e)
+        {
+            _pages.Deselecting -= Return;
+            AcceptButton = accept;
+            CancelButton = cancel;
+            if (cancel == _lost.BackButton) _lost.BackButton.DialogResult = DialogResult.None;
+            map.ApplyView(view);
+            view.Dispose();
+            content.Show();
+            map.ExpandButton.Focus();
+        }
+    }
+
+    private void FindLostItems(string name, string kind, string prospect)
+    {
+        _pages.SelectedIndex = 1;
+        _lost.FindItem(name, kind, string.IsNullOrWhiteSpace(prospect) ? SelectedProspectKey() : prospect);
+    }
+
+    private void VerifySelected()
+    {
+        if (SelectedZip() is not { } zip) return;
+        string report;
+        try
+        {
+            UseWaitCursor = true;
+            report = BackupHashes.VerifyZip(zip.Path, SelectedGroup());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or NotSupportedException)
+        {
+            MessageBox.Show(this, ex.Message, "Backup verification failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        finally { UseWaitCursor = false; }
+        MessageBox.Show(this, report, "Backup verified", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void RestoreSelected()
@@ -832,17 +953,32 @@ public sealed class RestoreForm : Form
             return;
         }
 
+        if (zip.Stats.Groups.Count == 0)
+        {
+            MessageBox.Show(this, "This backup has no readable save files.", WindowTitle,
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+        using var options = new RestoreOptionsForm(zip, SelectedGroup());
+        if (options.ShowDialog(this) != DialogResult.OK) return;
+        var selected = options.SelectedGroups;
+        if (selected.Count == 0) return;
+
         var watch = AppConfig.WatchFolder(_settings);
         var deadNote = zip.Dead ? "This backup has a dead character.\n\n" : "";
+        var shared = selected.Any(group => group.IsUserData)
+            ? "Shared user data will be restored. This can affect characters and their links to other worlds."
+            : "Shared user data will stay unchanged.";
+        var names = string.Join("\n", selected.Select(group => $"• {group.Label}"));
+        var count = selected.Sum(group => group.Files.Count);
         var confirm = MessageBox.Show(
             this,
             deadNote +
-            "Close Icarus before restoring.\n\n" +
-            "This will:\n" +
-            $"1. Copy your current live saves into:\n   {Path.Combine(watch, BackupService.RestoreSafetyFolderName)}\n" +
-            $"2. Overwrite live files from this backup:\n{BackupDescription(zip)}\n\n" +
-            "Continue?",
-            WindowTitle,
+            $"Restore {(count == 1 ? "1 file" : $"{count} files")} from this backup?\n{BackupDescription(zip)}\n\n" +
+            $"{names}\n\n{shared}\nUnselected prospects will stay unchanged.\n\n" +
+            "The app will verify SHA-256 hashes for the selection and stop if verification fails.\n\n" +
+            $"Before replacing files, the app will copy your current saves into\n{Path.Combine(watch, BackupService.RestoreSafetyFolderName)}",
+            "Confirm restore",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning,
             MessageBoxDefaultButton.Button2);
@@ -869,7 +1005,7 @@ public sealed class RestoreForm : Form
         _watcher.PauseWatching();
         try
         {
-            result = _backup.Restore(zip.Path);
+            result = _backup.Restore(zip.Path, selected);
         }
         finally
         {
@@ -880,6 +1016,7 @@ public sealed class RestoreForm : Form
 
         if (result.Success)
         {
+            _lost.InvalidateSearch();
             LoadList();
             _status.Text = result.Message;
             MessageBox.Show(this, result.Message, WindowTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -893,17 +1030,17 @@ public sealed class RestoreForm : Form
 
     private void DeleteSelected()
     {
-        var zip = SelectedZip();
+        var zip = _tree.SelectedNode?.Tag as HistoryZip;
         if (zip is null)
         {
             return;
         }
 
-        if (zip.Flagged)
+        if (zip.Protected)
         {
             MessageBox.Show(
                 this,
-                "This backup is flagged. Uncheck it first if you want to delete it.",
+                "Remove any manual flag and automatic protection before deleting this backup.",
                 "Delete selected",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -912,7 +1049,7 @@ public sealed class RestoreForm : Form
 
         var confirm = MessageBox.Show(
             this,
-            $"Delete this backup{(zip.Note.Length > 0 ? " and its note" : "")} from history?\n\n{BackupDescription(zip)}\n\nOther backups and live Icarus saves are not changed.",
+            $"Delete this backup{(zip.FullNote.Length > 0 ? " and its note" : "")} from history?\n\n{BackupDescription(zip)}\n\nOther backups and live Icarus saves are not changed.",
             "Delete selected",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning,
@@ -948,44 +1085,19 @@ public sealed class RestoreForm : Form
             : $"Deleted {deleted} history zip(s); {failed} could not be removed.";
     }
 
-    private void DeleteProspect()
-    {
-        var key = SelectedProspectKey();
-        var display = SelectedProspectDisplay();
-        if (string.IsNullOrWhiteSpace(key))
-        {
-            return;
-        }
-
-        var confirm = MessageBox.Show(
-            this,
-            $"Delete every unflagged history zip for this prospect:\n\n{display}\n\nFlagged saves for this prospect are kept.\nLive Icarus saves are not changed.",
-            "Delete this prospect",
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Warning,
-            MessageBoxDefaultButton.Button2);
-
-        if (confirm != DialogResult.Yes)
-        {
-            return;
-        }
-
-        var deleted = _backup.DeleteHistoryForProspect(key);
-        LoadList();
-        _status.Text = $"Deleted {deleted} unflagged history zip(s) for {display}.";
-    }
 
     private void DeleteAll()
     {
-        var unflagged = CountUnflagged();
-        if (unflagged == 0)
+        if (_filters.Active || _search != null) return;
+        var unprotected = CountUnprotected();
+        if (unprotected == 0)
         {
             return;
         }
 
         var confirm = MessageBox.Show(
             this,
-            $"Delete all {unflagged} unflagged history zips for every prospect?\n\nFlagged saves are kept.\nLive Icarus saves are not changed.",
+            $"Delete all {unprotected} unprotected backups from the shared history?\n\nFlagged and auto-preserved saves are kept.\nLive Icarus saves are unchanged.",
             "Delete all history",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Warning,
@@ -998,38 +1110,25 @@ public sealed class RestoreForm : Form
 
         var deleted = _backup.DeleteAllHistory();
         LoadList();
-        _status.Text = $"Deleted {deleted} unflagged history zip(s).";
+        _status.Text = $"Deleted {deleted} unprotected history zip(s).";
     }
 
-    private static string LeafText(HistoryZip zip)
+    private static string BackupText(HistoryZip zip)
     {
         var restored = zip.Restored ? "restored" : "";
-        return $"{DisplayTime(zip)}          {SaveDataText(zip)}    {restored}";
+        return $"{DisplayTime(zip)}                  {SaveDataText(zip)}    {restored}";
     }
 
     private static string BackupDescription(HistoryZip zip) =>
-        zip.Note.Length == 0 ? zip.Path : $"{zip.Path}\nNote: {zip.Note}";
+        zip.FullNote.Length == 0 ? zip.Path : $"Note: {zip.FullNote}\n{zip.Path}";
 
     private static string SaveDataText(HistoryZip zip)
     {
         var status = zip.Dead ? "Dead" : "Alive";
-        var note = zip.Note.Length > 36 ? zip.Note[..35] + "…" : zip.Note;
-        var label = note.Length == 0 ? zip.Name : $"{note}    ·    {zip.Name}";
-        return $"{status,-5}    {FormatSize(zip.Bytes),8}    {label}";
+        return $"{status,-5}    {(zip.AutoProtected ? "★ Auto    " : "")}{FormatSize(zip.Bytes),8}    {zip.Name}";
     }
 
-    private static string DisplayTime(HistoryZip zip)
-    {
-        var stem = Path.GetFileNameWithoutExtension(zip.Name);
-        var parts = stem.Split('_');
-        if (parts.Length >= 3 &&
-            DateTime.TryParseExact(parts[1] + parts[2], "yyyyMMddHHmmss", null, System.Globalization.DateTimeStyles.None, out var stamp))
-        {
-            return stamp.ToString("yyyy-MM-dd HH:mm:ss");
-        }
-
-        return zip.Time.ToString("yyyy-MM-dd HH:mm:ss");
-    }
+    private static string DisplayTime(HistoryZip zip) => zip.SavedAt.ToString("yyyy-MM-dd HH:mm:ss");
 
     private static string FormatSize(long bytes)
     {
@@ -1091,5 +1190,4 @@ public sealed class RestoreForm : Form
         }
     }
 
-    private sealed record ProspectNode(string Key, string Display);
 }

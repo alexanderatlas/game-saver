@@ -32,11 +32,26 @@ internal sealed class BackupNoteForm : Form
             AutoSize = true,
             MaximumSize = new Size(460, 0)
         });
+        if (zip.AutoNote.Length > 0)
+        {
+            layout.Controls.Add(new Label
+            {
+                Text = zip.AutoNote,
+                UseMnemonic = false,
+                AutoSize = true,
+                MaximumSize = new Size(460, 0),
+                ForeColor = SystemColors.HotTrack
+            });
+        }
         _note = new TextBox
         {
             Width = 460,
+            Multiline = true,
+            AcceptsReturn = true,
+            ScrollBars = ScrollBars.Vertical,
+            Height = 4 * Font.Height + 8,
             MaxLength = BackupService.MaxNoteLength,
-            Text = zip.Note,
+            Text = zip.Note.ReplaceLineEndings(),
             PlaceholderText = "For example: Before the lava run",
             Margin = new Padding(3, 10, 3, 4)
         };
@@ -46,8 +61,10 @@ internal sealed class BackupNoteForm : Form
             AutoSize = true,
             MaximumSize = new Size(460, 0),
             ForeColor = SystemColors.GrayText,
-            Text = $"Up to {BackupService.MaxNoteLength} characters. Save a blank note to remove it.\n" +
-                (zip.Flagged ? "This backup is flagged." : "Flag this backup to keep it from rotating out.")
+            Text = $"Up to {BackupService.MaxNoteLength} characters. Leave blank to remove your note.\n" +
+                (zip.Flagged ? "This backup is flagged." : zip.AutoProtected ?
+                    "Flag this backup to keep it after automatic protection ends." :
+                    "Flag this backup to keep it from rotating out.")
         });
 
         var save = new Button { Text = "Save", AutoSize = true, DialogResult = DialogResult.OK };

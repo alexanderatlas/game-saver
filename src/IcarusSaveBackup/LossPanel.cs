@@ -1,6 +1,6 @@
 namespace IcarusSaveBackup;
 
-public sealed class LossForm : Form
+internal sealed class LossPanel : Panel
 {
     private const string AllProspects = "All prospects";
 
@@ -26,6 +26,39 @@ public sealed class LossForm : Form
     private readonly ListView _list;
     private readonly Label _status;
     private readonly Button _restoreLive;
+    private readonly Button _viewBackup = new()
+    {
+        Text = "View backup", AutoSize = true, MinimumSize = new Size(118, 34),
+        Margin = new Padding(8, 0, 0, 0), Enabled = false
+    };
+    private readonly RowStyle _resultsRow = new(SizeType.Percent, 60);
+    private readonly RowStyle _destinationsRow = new(SizeType.Percent, 40);
+    private readonly TextBox _review = new()
+    {
+        Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical,
+        BackColor = SystemColors.Window, Visible = false, AccessibleName = "Recovery details"
+    };
+    private readonly CheckBox _acceptRisk = new()
+    {
+        Text = "I understand that a changed save layout can corrupt this prospect.",
+        ForeColor = Color.Firebrick, AutoSize = true, Visible = false
+    };
+    private readonly Button _confirm = new()
+    {
+        Text = "Confirm insert", AutoSize = true, MinimumSize = new Size(150, 34), Visible = false,
+        Margin = new Padding(8, 0, 0, 0)
+    };
+    private sealed record Recovery(List<ItemLoss> Losses, InsertTargetChoice Target, bool SchemaChanged);
+    private Recovery? _pending;
+    private bool _showingReview;
+    private bool _recovered;
+    private string? _backupProspect;
+    private string[] _knownProspects = [];
+    internal Button SearchButton => _search;
+    internal TacticalMapPanel? Map => _map;
+    internal Button BackButton { get; }
+    internal event Action? BackRequested;
+    internal event Func<string, bool>? ViewBackupRequested;
     private IReadOnlyList<ItemLoss> _losses = [];
     private int _load;
     private int _targetLoad;
@@ -35,35 +68,24 @@ public sealed class LossForm : Form
     private bool _selectionQueued;
     private bool _sizing;
 
-    public LossForm(
+    public LossPanel(
         AppSettings settings,
         BackupService backup,
-        SaveWatcher watcher,
-        string? startProspect)
+        SaveWatcher watcher)
     {
         _settings = settings;
         _backup = backup;
         _watcher = watcher;
         AppConfig.Normalize(_settings);
 
-        Text = "Lost items";
-        Icon = AppIcon.Current;
-        ShowIcon = true;
-        FormBorderStyle = FormBorderStyle.Sizable;
-        MinimizeBox = false;
-        StartPosition = FormStartPosition.CenterParent;
-        AutoScaleMode = AutoScaleMode.Dpi;
-        Font = new Font("Segoe UI", 9f);
-        MinimumSize = new Size(940, 600);
-        var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-        Size = new Size(Math.Min(1460, area.Width), Math.Min(820, area.Height));
+        Dock = DockStyle.Fill;
 
         var root = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = settings.ShowLossMap ? 2 : 1,
-            RowCount = 7,
-            Padding = new Padding(16, 16, 16, 12)
+            RowCount = 8,
+            Padding = new Padding(12, 10, 12, 8)
         };
         root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, settings.ShowLossMap ? 70 : 100));
         if (settings.ShowLossMap)
@@ -73,9 +95,10 @@ public sealed class LossForm : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 60));
+        root.RowStyles.Add(_resultsRow);
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 40));
+        root.RowStyles.Add(_destinationsRow);
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         var searchRow = new TableLayoutPanel
@@ -100,11 +123,7 @@ public sealed class LossForm : Form
             Margin = new Padding(0, 0, 8, 0)
         };
         _prospect.Items.Add(AllProspects);
-        if (!string.IsNullOrWhiteSpace(startProspect))
-        {
-            _prospect.Items.Add(startProspect);
-        }
-        _prospect.SelectedIndex = _prospect.Items.Count - 1;
+        _prospect.SelectedIndex = 0;
         _prospect.SelectedIndexChanged += ProspectChanged;
         _itemName = new TextBox
         {
@@ -121,7 +140,7 @@ public sealed class LossForm : Form
         };
         _availability.Items.AddRange(["Lost only", "Still owned", "All items"]);
         _availability.SelectedIndex = 0;
-        var filterHeight = Math.Max(_itemName.PreferredHeight, _availability.PreferredHeight);
+        var filterHeight = Math.Max(_itemName.PreferredHeight, _availability.PreferredHeight) + 5;
         _search = new Button
         {
             Text = "Search",
@@ -233,7 +252,11 @@ public sealed class LossForm : Form
         };
         targetPanel.Controls.Add(_targets);
         targetPanel.Controls.Add(_targetMessage);
+        targetPanel.Controls.Add(_review);
+        _review.BringToFront();
         root.Controls.Add(targetPanel, 0, 5);
+        root.Controls.Add(_acceptRisk, 0, 6);
+        _acceptRisk.CheckedChanged += (_, _) => _confirm.Enabled = _acceptRisk.Checked;
 
         _status = new Label
         {
@@ -244,48 +267,64 @@ public sealed class LossForm : Form
         var buttons = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
-            ColumnCount = 3,
+            ColumnCount = 5,
             Margin = new Padding(0, 10, 0, 0),
             AutoSize = true
         };
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         buttons.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        var close = new Button
+        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        buttons.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        BackButton = new Button
         {
-            Text = "Close",
-            AutoSize = false,
-            Size = new Size(118, 34),
-            Margin = new Padding(8, 0, 0, 0),
-            DialogResult = DialogResult.Cancel
+            Text = "Back to backups",
+            AutoSize = true,
+            MinimumSize = new Size(130, 34),
+            Margin = new Padding(8, 0, 0, 0)
+        };
+        BackButton.Click += (_, _) =>
+        {
+            if (_showingReview) CancelReview();
+            else BackRequested?.Invoke();
         };
         _restoreLive = new Button
         {
             Text = "Insert selected",
-            AutoSize = false,
-            Size = new Size(150, 34),
+            AccessibleDescription = "Review the selected items and destination before confirming the insert.",
+            AutoSize = true,
+            MinimumSize = new Size(150, 34),
             Margin = new Padding(8, 0, 0, 0),
             Enabled = false
         };
-        _restoreLive.Click += (_, _) => RestoreSelected();
+        _restoreLive.Click += (_, _) => ReviewRecovery();
+        _confirm.Click += (_, _) => ConfirmRecovery();
+        _viewBackup.Click += (_, _) =>
+        {
+            if (SelectedLoss() is not { } loss) return;
+            if (!File.Exists(loss.LastSeenPath))
+                _status.Text = "The backup is no longer available. Search again to update results.";
+            else if (ViewBackupRequested?.Invoke(loss.LastSeenPath) != true)
+                _status.Text = "Backup not shown. Check the filters on Backups or refresh the list.";
+        };
         buttons.Controls.Add(_status, 0, 0);
-        buttons.Controls.Add(_restoreLive, 1, 0);
-        buttons.Controls.Add(close, 2, 0);
-        root.Controls.Add(buttons, 0, 6);
+        buttons.Controls.Add(_viewBackup, 1, 0);
+        buttons.Controls.Add(_restoreLive, 2, 0);
+        buttons.Controls.Add(BackButton, 3, 0);
+        buttons.Controls.Add(_confirm, 4, 0);
+        root.Controls.Add(buttons, 0, 7);
         if (settings.ShowLossMap)
         {
             _map = new TacticalMapPanel { Margin = new Padding(12, 0, 0, 0) };
             root.SetColumnSpan(searchRow, 2);
             root.SetColumnSpan(filters, 2);
             root.SetColumnSpan(buttons, 2);
+            root.SetColumnSpan(_acceptRisk, 2);
             root.Controls.Add(_map, 1, 2);
             root.SetRowSpan(_map, 4);
-            Shown += (_, _) => ShowMap(null);
         }
 
         Controls.Add(root);
-        CancelButton = close;
-        AcceptButton = _search;
         _list.SelectedIndexChanged += ResultSelectionChanged;
         _list.Resize += (_, _) => SizeColumns();
         _list.DoubleClick += (_, _) => OpenLastSeenBackup();
@@ -305,6 +344,39 @@ public sealed class LossForm : Form
         {
             box.CheckedChanged += FiltersChanged;
         }
+    }
+
+    internal void ActivateFor(string? prospect, IEnumerable<HistoryZip> backups)
+    {
+        _knownProspects = backups.SelectMany(zip => zip.Stats.Groups
+                .Select(group => group.Prospect).OfType<string>().Append(zip.Stats.ProspectId))
+            .Where(key => !string.IsNullOrWhiteSpace(key)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        // Follow a new tree selection, but keep a manual filter when just switching tabs.
+        var changed = !string.Equals(prospect, _backupProspect, StringComparison.OrdinalIgnoreCase);
+        _backupProspect = prospect;
+        FillProspects(changed ? prospect ?? AllProspects : null);
+        if (changed && _losses.Count > 0) ApplyFilter();
+        else if (_losses.Count == 0) ShowMap(null);
+        if (_restoreLive.Enabled && SelectedLosses().Any(loss => !loss.CanInsert))
+            LoadTargets();
+    }
+
+    internal void FindItem(string name, string kind, string? prospect)
+    {
+        _itemName.Text = name;
+        _availability.SelectedIndex = 0;
+        _kindBoxes[ItemCategory.Of(name, kind)].Checked = true;
+        _player.Checked = _mount.Checked = _base.Checked = true;
+        FillProspects(string.IsNullOrWhiteSpace(prospect) ? AllProspects : prospect);
+        Scan(saveFilters: false);
+    }
+
+    internal void InvalidateSearch()
+    {
+        ++_load;
+        _search.Enabled = true;
+        DropFindings();
+        _status.Text = "The live save has changed. Search again to refresh the results.";
     }
 
     private static Label Heading(string text) => new()
@@ -429,21 +501,24 @@ public sealed class LossForm : Form
         ReplaceResults([]);
     }
 
-    private void Scan()
+    private void Scan(bool saveFilters = true)
     {
         var query = CurrentQuery();
         if (!query.AnyKind || !query.AnyPlace)
         {
-            MessageBox.Show(
-                this,
-                "Select at least one item type and one place (player, mount, or base).",
-                Text,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
+            _status.Text = "Select at least one category and one place (player, mount, or base).";
             return;
         }
 
-        SaveQuery();
+        if (saveFilters)
+        {
+            try { SaveQuery(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _status.Text = "Could not save search preferences: " + ex.Message;
+                return;
+            }
+        }
         var load = ++_load;
         _search.Enabled = false;
         DropFindings();
@@ -474,12 +549,7 @@ public sealed class LossForm : Form
                 if (error is not null)
                 {
                     _status.Text = "Search failed: " + error;
-                    MessageBox.Show(
-                        this,
-                        "Search failed:\n" + error,
-                        Text,
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    ShowTargetMessage(_status.Text);
                 }
             });
         });
@@ -489,7 +559,7 @@ public sealed class LossForm : Form
     {
         PostUi(load, () =>
         {
-            if (!_search.Enabled)
+            if (!_search.Enabled && !_showingReview)
             {
                 _status.Text = text;
             }
@@ -530,15 +600,16 @@ public sealed class LossForm : Form
         }
     }
 
-    private void FillProspects()
+    private void FillProspects(string? prospect = null)
     {
-        var previous = _prospect.SelectedItem as string ?? AllProspects;
+        var previous = prospect ?? _prospect.SelectedItem as string ?? AllProspects;
 
         _prospect.SelectedIndexChanged -= ProspectChanged;
         _prospect.Items.Clear();
         _prospect.Items.Add(AllProspects);
         // Keep the chosen prospect even when this search found items only elsewhere.
         foreach (var name in _losses.Select(loss => loss.ProspectKey)
+                     .Concat(_knownProspects)
                      .Prepend(previous)
                      .Where(name => name != AllProspects)
                      .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -551,7 +622,11 @@ public sealed class LossForm : Form
         _prospect.SelectedIndexChanged += ProspectChanged;
     }
 
-    private void ProspectChanged(object? sender, EventArgs e) => ApplyFilter();
+    private void ProspectChanged(object? sender, EventArgs e)
+    {
+        if (_losses.Count > 0) ApplyFilter();
+        else ShowMap(null);
+    }
 
     private void ApplyFilter()
     {
@@ -642,9 +717,11 @@ public sealed class LossForm : Form
 
     private void UpdateButtons()
     {
+        if (_showingReview) return;
         var selected = SelectedLosses();
         var target = SelectedTarget();
         var needed = selected.Sum(loss => loss.Quantity);
+        _viewBackup.Enabled = selected.Count == 1 && File.Exists(selected[0].LastSeenPath);
         _restoreLive.Enabled = target is { Full: false } && needed > 0 && target.Free >= needed &&
             selected.All(loss => loss.CanInsert &&
                 string.Equals(loss.ProspectKey, _listedProspect, StringComparison.OrdinalIgnoreCase));
@@ -671,18 +748,18 @@ public sealed class LossForm : Form
 
     private void ResultSelectionChanged(object? sender, EventArgs e)
     {
-        if (_updatingResults || _selectionQueued || !IsHandleCreated || Disposing)
+        if (_updatingResults || _selectionQueued || _showingReview || !IsHandleCreated || Disposing)
         {
             return;
         }
 
         // Changing rows raises separate deselect and select events.
-        _restoreLive.Enabled = false;
+        _viewBackup.Enabled = _restoreLive.Enabled = false;
         _selectionQueued = true;
         BeginInvoke(() =>
         {
             _selectionQueued = false;
-            if (!IsDisposed)
+            if (!IsDisposed && !_showingReview)
             {
                 LoadTargets();
             }
@@ -861,144 +938,123 @@ public sealed class LossForm : Form
         }
     }
 
-    private void RestoreSelected()
+    private void ReviewRecovery()
     {
         var losses = SelectedLosses();
-        if (_selectionQueued || losses.Count == 0 || losses.Any(loss => !loss.CanInsert ||
-            !string.Equals(loss.ProspectKey, _listedProspect, StringComparison.OrdinalIgnoreCase)))
+        var target = SelectedTarget();
+        if (_selectionQueued || SelectionProblem(losses) != null ||
+            !string.Equals(losses[0].ProspectKey, _listedProspect, StringComparison.OrdinalIgnoreCase) ||
+            target is null || target.Full || target.Free < losses.Sum(loss => loss.Quantity))
         {
-            UpdateButtons();
+            LoadTargets();
             return;
         }
 
         if (GameProcess.IsIcarusRunning())
         {
-            MessageBox.Show(
-                this,
-                "Icarus is running. Close the game, then restore.",
-                Text,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning);
+            _status.Text = "Close Icarus before recovering items.";
             return;
         }
 
-        var target = SelectedTarget();
-        if (target is null)
-        {
-            MessageBox.Show(
-                this,
-                "Select a backpack, pouch, or chest first.",
-                Text,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-            return;
-        }
+        var report = ItemInserter.InspectStructure(AppConfig.WatchFolder(_settings), losses);
+        ShowReview(losses, target, report);
+    }
 
-        var needed = losses.Sum(loss => loss.Quantity);
-        if (target.Full || target.Free < needed)
-        {
-            MessageBox.Show(
-                this,
-                target.Full
-                    ? $"{target.Place} is full. Choose another container."
-                    : $"{target.Place} has {target.Free} free slot(s); this insert needs {needed}.",
-                Text,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information);
-            return;
-        }
-
-        var watch = AppConfig.WatchFolder(_settings);
-        var report = ItemInserter.InspectStructure(watch, losses);
+    private void ShowReview(List<ItemLoss> losses, InsertTargetChoice target, StructureReport report)
+    {
         if (!report.RoundTripOk)
         {
-            MessageBox.Show(
-                this,
-                report.Summary + "\n\nNo files were changed.",
-                Text,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning);
+            ShowDetails("Recovery blocked", report.Summary + "\r\n\r\nNo files were changed.");
             return;
         }
 
-        var acceptStructure = false;
-        if (report.SchemaChanged)
+        var lines = losses.Select(loss =>
+            $"• {loss.Quantity:N0} × {LossFinder.DisplayName(loss.Name)} ({loss.Kind}, {loss.Location}) from {loss.LastSeenZip}");
+        var warning = report.SchemaChanged
+            ? $"{report.Summary} New fields in live save: {report.Added.Count}. Fields only in backup: {report.Removed.Count}.\r\n\r\n"
+            : "";
+        var needed = losses.Sum(loss => loss.Quantity);
+        ShowDetails($"Review insert  ·  {losses[0].ProspectKey}",
+            $"{target.Display}  ·  {needed:N0} slot(s) needed\r\n" +
+            $"Only {report.LiveFile} will change. A safety copy will be kept in {BackupService.RestoreSafetyFolderName}.\r\n\r\n" +
+            warning + string.Join("\r\n", lines),
+            new Recovery(losses, target, report.SchemaChanged));
+    }
+
+    private void ShowDetails(string title, string details, Recovery? pending = null)
+    {
+        _showingReview = true;
+        _pending = pending;
+        _resultsRow.Height = 40;
+        _destinationsRow.Height = 60;
+        _search.Enabled = _list.Enabled = false;
+        _viewBackup.Visible = false;
+        _targetFilter.Visible = _targets.Visible = _targetMessage.Visible = _restoreLive.Visible = false;
+        _targetTitle.Text = title;
+        _review.Text = details;
+        _review.Visible = true;
+        _review.Select(0, 0);
+        _review.ScrollToCaret();
+        _acceptRisk.Checked = false;
+        _acceptRisk.Visible = pending is { SchemaChanged: true };
+        _confirm.Visible = pending != null;
+        _confirm.Enabled = pending is { SchemaChanged: false };
+        BackButton.Text = pending == null ? "Back to results" : "Cancel";
+        _status.Text = pending == null ? title : pending.SchemaChanged
+            ? "Save layout changed. Review the warning before confirming."
+            : "Check the items and destination, then click Confirm insert.";
+        BackButton.Focus();
+    }
+
+    internal void CancelReview()
+    {
+        if (!_showingReview) return;
+        _pending = null;
+        _showingReview = false;
+        _resultsRow.Height = 60;
+        _destinationsRow.Height = 40;
+        _review.Visible = _confirm.Visible = _acceptRisk.Visible = false;
+        _acceptRisk.Checked = false;
+        _viewBackup.Visible = true;
+        _search.Enabled = _list.Enabled = _targetFilter.Visible = _restoreLive.Visible = true;
+        BackButton.Text = "Back to backups";
+        if (_recovered)
         {
-            var extra = report.Added.Count == 0 && report.Removed.Count == 0
-                ? ""
-                : $"\n\nNew fields in live: {report.Added.Count}\nFields only in backup: {report.Removed.Count}";
-            var warn = MessageBox.Show(
-                this,
-                report.Summary + extra +
-                "\n\nInserting into a save whose layout changed (for example after a game update) can corrupt the prospect.\n\nInsert anyway?",
-                Text,
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning,
-                MessageBoxDefaultButton.Button2);
-            if (warn != DialogResult.Yes)
-            {
-                return;
-            }
-
-            acceptStructure = true;
-        }
-
-        var lines = losses.Take(12)
-            .Select(loss => $"• {loss.Quantity:N0} {loss.Name} ({loss.Kind}, {loss.Location}) from {loss.LastSeenZip}");
-        var more = losses.Count > 12 ? $"\n• and {losses.Count - 12} more" : "";
-        var confirm = MessageBox.Show(
-            this,
-            $"Insert {needed:N0} stack(s) into:\n{target.Display}\n\n" +
-            string.Join("\n", lines) + more +
-            "\n\nThis does not replace your live folder. Only the current prospect file is edited. A copy of that file is kept under _IcarusSaveBackup.\n\nContinue?",
-            Text,
-            MessageBoxButtons.YesNo,
-            MessageBoxIcon.Warning,
-            MessageBoxDefaultButton.Button2);
-
-        if (confirm != DialogResult.Yes)
-        {
+            _recovered = false;
+            Scan(saveFilters: false);
             return;
         }
+        _targetTitle.Text = $"Insert into  ·  {_listedProspect}  ·  {_targets.Items.Count:N0} destinations";
+        _targets.Visible = true;
+        UpdateButtons();
+    }
 
+    private void ConfirmRecovery()
+    {
+        if (_pending is not { } pending || (pending.SchemaChanged && !_acceptRisk.Checked)) return;
         if (GameProcess.IsIcarusRunning())
         {
-            MessageBox.Show(
-                this,
-                "Icarus is still running. Close the game, then restore.",
-                Text,
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Warning);
+            _status.Text = "Icarus is running. Close the game before confirming.";
             return;
         }
 
-        _restoreLive.Enabled = false;
+        _confirm.Enabled = false;
         UseWaitCursor = true;
         RestoreResult result;
         _watcher.PauseWatching();
         try
         {
-            result = ItemInserter.InsertIntoLive(watch, losses, target.Id, acceptStructure);
+            result = ItemInserter.InsertIntoLive(AppConfig.WatchFolder(_settings),
+                pending.Losses, pending.Target.Id, pending.SchemaChanged);
         }
         finally
         {
             _watcher.ResumeWatching();
             UseWaitCursor = false;
-            UpdateButtons();
         }
 
-        _status.Text = result.Message;
-        MessageBox.Show(
-            this,
-            result.Message,
-            Text,
-            MessageBoxButtons.OK,
-            result.Success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
-        if (result.Success)
-        {
-            _listedProspect = null;
-            Scan();
-        }
+        _recovered = result.Success;
+        ShowDetails(result.Success ? "Recovery complete" : "Recovery failed", result.Message);
     }
 
     private void SizeColumns()
@@ -1018,8 +1074,9 @@ public sealed class LossForm : Form
             var location = flexible * 37 / 100;
             SetWidths(_list, [name, Px(78), Px(50), Px(90), location,
                 flexible - name - location, Px(133), Px(96)]);
-            SetWidths(_targets, [Math.Max(Px(220), _targets.ClientSize.Width - Px(356) - 2),
-                Px(132), Px(100), Px(124)]);
+            var available = _targets.ClientSize.Width - SystemInformation.VerticalScrollBarWidth - 2;
+            SetWidths(_targets, [Math.Max(Px(140), available - Px(300)),
+                Px(116), Px(86), Px(98)]);
         }
         finally
         {

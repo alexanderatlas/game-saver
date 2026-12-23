@@ -17,10 +17,9 @@ public static class GameProcess
         {
             try
             {
-                if (Process.GetProcessesByName(name).Length > 0)
-                {
-                    return true;
-                }
+                var matches = Process.GetProcessesByName(name);
+                foreach (var process in matches) process.Dispose();
+                if (matches.Length > 0) return true;
             }
             catch
             {

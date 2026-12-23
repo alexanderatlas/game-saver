@@ -3,13 +3,13 @@ namespace IcarusSaveBackup;
 // Leave room for the results and map when the category checkboxes wrap to several lines.
 internal sealed class ItemFilterToggle : Button
 {
-    public static TableLayoutPanel FieldRow(Control field, Button button)
+    public static TableLayoutPanel FieldRow(Control field, Button button, Button? findLost = null)
     {
         var row = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             AutoSize = true,
-            ColumnCount = 2,
+            ColumnCount = findLost is null ? 2 : 3,
             RowCount = 1,
             Margin = new Padding(3, 0, 3, 4)
         };
@@ -20,11 +20,18 @@ internal sealed class ItemFilterToggle : Button
         field.Margin = new Padding(0, 0, 8, 0);
         button.AutoSize = true;
         button.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        button.MinimumSize = new Size(172, 0);
+        if (button is ItemFilterToggle) button.MinimumSize = new Size(172, 0);
         button.Anchor = AnchorStyles.Left | AnchorStyles.Right;
         button.Margin = Padding.Empty;
         row.Controls.Add(field, 0, 0);
         row.Controls.Add(button, 1, 0);
+        if (findLost != null)
+        {
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            findLost.AutoSize = true;
+            findLost.Margin = new Padding(6, 0, 0, 0);
+            row.Controls.Add(findLost, 2, 0);
+        }
         return row;
     }
 

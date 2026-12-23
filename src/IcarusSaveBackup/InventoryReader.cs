@@ -56,10 +56,48 @@ public static partial class InventoryReader
 
     public static string SidecarPath(string zipPath) => zipPath + ".items.json";
 
+    private static string? InventoryStamp(string zipPath)
+    {
+        if (!SqliteIndex.Enabled)
+        {
+            return null;
+        }
+
+        var stamp = SqliteIndex.Stamp(zipPath);
+        return stamp.Length == 0 ? null : stamp;
+    }
+
+    // Resume interrupted imports without rereading inventories already in SQLite.
+    internal static void ImportInventories(string folder)
+    {
+        if (!SqliteIndex.Enabled || !Directory.Exists(folder)) return;
+        var imported = 0;
+        foreach (var path in Directory.EnumerateFiles(folder, "IcarusSave_*.zip"))
+        {
+            if (!SqliteIndex.Enabled) return;
+            try
+            {
+                if (InventoryStamp(path) is not { } stamp || SqliteIndex.HasInventory(path, stamp)) continue;
+                ForZip(path);
+                if (SqliteIndex.HasInventory(path, stamp)) imported++;
+            }
+            catch (Exception ex)
+            {
+                AppLog.Warn($"Could not import inventory for {Path.GetFileName(path)}: {ex.Message}");
+            }
+        }
+        AppLog.Info($"SQLite inventory import complete: {imported} added.");
+    }
+
     public static string? PeekProspect(string zipPath)
     {
         try
         {
+            if (InventoryStamp(zipPath) is { } stamp && SqliteIndex.Prospect(zipPath, stamp) is { } cached)
+            {
+                return cached;
+            }
+
             var sidecar = SidecarPath(zipPath);
             if (!File.Exists(sidecar))
             {
@@ -100,11 +138,20 @@ public static partial class InventoryReader
         return string.IsNullOrWhiteSpace(folder) ? null : folder.Replace('_', ' ');
     }
 
+    internal static bool ContainsItem(string zipPath, string item)
+    {
+        if (item.All(char.IsAscii) && InventoryStamp(zipPath) is { } stamp &&
+            SqliteIndex.ContainsItem(zipPath, stamp, SidecarVersion, item) is bool found)
+            return found;
+
+        return ForZip(zipPath).Any(stack => stack.Name.Contains(item, StringComparison.OrdinalIgnoreCase));
+    }
+
     public static IReadOnlyList<InventoryItem> ForZip(string zipPath, bool includeSites = false)
     {
-        if (!TryLoad(SidecarPath(zipPath), includeSites, out var items))
+        if (!TryLoad(zipPath, includeSites, out var items))
         {
-            items = FromZip(zipPath);
+            if (!TryReadZip(zipPath, out items)) return [];
             ItemKinds.Flush();
             TrySave(zipPath, items);
         }
@@ -120,11 +167,13 @@ public static partial class InventoryReader
             .Select(group => group.First() with { Site = null, Count = group.Sum(item => item.Count) })
             .ToList();
 
-    public static bool Capture(string zipPath)
+    public static bool Capture(string zipPath) => Capture(zipPath, null);
+
+    internal static bool Capture(string zipPath, Dictionary<string, WorldCounts>? counts)
     {
         try
         {
-            var items = FromZip(zipPath);
+            if (!TryReadZip(zipPath, out var items, counts)) return false;
             ItemKinds.Flush();
             var saved = TrySave(zipPath, items);
             ItemHistory.Append(zipPath, WithoutSites(items), File.GetLastWriteTime(zipPath));
@@ -139,6 +188,7 @@ public static partial class InventoryReader
 
     public static void MoveSidecar(string oldZipPath, string newZipPath)
     {
+        SqliteIndex.MoveInventory(oldZipPath, newZipPath);
         var from = SidecarPath(oldZipPath);
         var to = SidecarPath(newZipPath);
         try
@@ -155,9 +205,9 @@ public static partial class InventoryReader
                 return;
             }
 
-            if (File.Exists(newZipPath) && !File.Exists(to))
+            if (!SqliteIndex.Enabled && File.Exists(newZipPath) && !File.Exists(to))
             {
-                Capture(newZipPath);
+                ForZip(newZipPath);
             }
         }
         catch (Exception ex)
@@ -168,6 +218,7 @@ public static partial class InventoryReader
 
     public static void DeleteSidecar(string zipPath)
     {
+        SqliteIndex.ForgetInventory(zipPath);
         try
         {
             var path = SidecarPath(zipPath);
@@ -182,17 +233,23 @@ public static partial class InventoryReader
         }
     }
 
-    public static IReadOnlyList<InventoryItem> FromZip(string zipPath)
+    public static IReadOnlyList<InventoryItem> FromZip(string zipPath) =>
+        TryReadZip(zipPath, out var items) ? items : [];
+
+    internal static bool TryReadZip(string zipPath, out IReadOnlyList<InventoryItem> items,
+        Dictionary<string, WorldCounts>? counts = null)
     {
         try
         {
             using var zip = ZipFile.OpenRead(zipPath);
-            return Read(zip);
+            items = Read(zip, counts);
+            return true;
         }
         catch (Exception ex)
         {
             AppLog.Warn($"Could not read inventory from {Path.GetFileName(zipPath)}: {ex.Message}");
-            return [];
+            items = [];
+            return false;
         }
     }
 
@@ -230,25 +287,37 @@ public static partial class InventoryReader
         }
     }
 
-    private static bool TryLoad(string sidecar, bool includeSites, out IReadOnlyList<InventoryItem> items)
+    private static bool TryLoad(string zipPath, bool includeSites, out IReadOnlyList<InventoryItem> items)
     {
+        var sidecar = SidecarPath(zipPath);
         items = [];
         try
         {
-            if (!File.Exists(sidecar))
+            var stamp = InventoryStamp(zipPath);
+            var compatibleVersion = includeSites ? SidecarVersion : 11;
+            var stacks = stamp == null ? null : SqliteIndex.Inventory(zipPath, stamp, SidecarVersion, compatibleVersion);
+            if (stacks == null)
             {
-                return false;
+                if (!File.Exists(sidecar) ||
+                    (stamp != null && File.GetLastWriteTimeUtc(sidecar) < File.GetLastWriteTimeUtc(zipPath)))
+                {
+                    return false;
+                }
+                var file = JsonSerializer.Deserialize<InventoryFile>(File.ReadAllText(sidecar), JsonOptions);
+                if (file?.Items == null || (file.Version != SidecarVersion && file.Version != compatibleVersion))
+                {
+                    return false;
+                }
+
+                stacks = file.Items;
+                if (stamp != null && stamp == InventoryStamp(zipPath))
+                {
+                    SqliteIndex.StoreInventory(zipPath, stamp, file.Version, stacks);
+                }
             }
 
-            var json = File.ReadAllText(sidecar);
-            var file = JsonSerializer.Deserialize<InventoryFile>(json, JsonOptions);
-            if (file?.Items is not null && (file.Version == SidecarVersion || (!includeSites && file.Version == 11)))
-            {
-                items = file.Items
-                    .Select(item => item with { Kind = ItemKinds.Resolve(item.Name, item.Kind) })
-                    .ToList();
-                return true;
-            }
+            items = stacks.Select(item => item with { Kind = ItemKinds.Resolve(item.Name, item.Kind) }).ToList();
+            return true;
         }
         catch (Exception ex)
         {
@@ -262,6 +331,12 @@ public static partial class InventoryReader
     {
         try
         {
+            if (SqliteIndex.Enabled)
+            {
+                // A failed database write is recoverable from the ZIP itself.
+                return InventoryStamp(zipPath) is { } stamp &&
+                       SqliteIndex.StoreInventory(zipPath, stamp, SidecarVersion, items);
+            }
             var sidecar = SidecarPath(zipPath);
             var file = new InventoryFile
             {
@@ -289,7 +364,7 @@ public static partial class InventoryReader
         public List<InventoryItem> Items { get; set; } = [];
     }
 
-    private static IReadOnlyList<InventoryItem> Read(ZipArchive zip)
+    private static IReadOnlyList<InventoryItem> Read(ZipArchive zip, Dictionary<string, WorldCounts>? counts)
     {
         var bags = new Dictionary<StackKey, int>(64);
 
@@ -332,9 +407,15 @@ public static partial class InventoryReader
         foreach (var entry in ProspectEntries(zip))
         {
             var prospect = Path.GetFileNameWithoutExtension(entry.Name);
+            WorldCounts? world = null;
+            if (counts != null)
+            {
+                world = new WorldCounts(prospect);
+                counts[entry.FullName.Replace('\\', '/')] = world;
+            }
             foreach (var raw in ReadProspectBlob(entry))
             {
-                AddWorldItems(bags, raw, prospect);
+                AddWorldItems(bags, raw, prospect, counts: world);
             }
         }
 
@@ -480,6 +561,15 @@ public static partial class InventoryReader
 
     private readonly record struct WorldItem(string Name, int Count, int? Link);
 
+    private static TacticalMapData.PlayerModel CharacterModel(List<WorldItem> items)
+    {
+        // Only trust the character's head skin, not clothing or other carried gear.
+        var male = items.Any(i => i.Name.StartsWith("Skin_Head_Male_", StringComparison.OrdinalIgnoreCase));
+        var female = items.Any(i => i.Name.StartsWith("Skin_Head_Female_", StringComparison.OrdinalIgnoreCase));
+        if (male == female) return TacticalMapData.PlayerModel.Unknown;
+        return female ? TacticalMapData.PlayerModel.Female : TacticalMapData.PlayerModel.Male;
+    }
+
     private readonly record struct ActorSpan(string Class, int Start, int End);
 
     private readonly record struct ContainerBag(int Index, string Info, List<WorldItem> Items);
@@ -499,7 +589,7 @@ public static partial class InventoryReader
     }
 
     private static bool AddWorldItems(Dictionary<StackKey, int> bags, byte[] raw, string prospect,
-        TacticalMapData? map = null, bool includeSites = true)
+        TacticalMapData? map = null, bool includeSites = true, WorldCounts? counts = null)
     {
         var actors = FindActors(raw);
         var sites = includeSites ? new SiteIndex(raw, actors, map) : null;
@@ -527,6 +617,7 @@ public static partial class InventoryReader
             var position = GridPosition(ReadTranslation(raw, actor.Start, actor.End));
             var grid = position is { } point ? TacticalMapData.Square(point) : "";
             var place = PlaceFor(actor.Class, grid);
+            var items = ReadItems(raw, actor.Start, actor.End);
             if (map is not null && position is { } at)
             {
                 const string cavePrefix = "BP_CaveEntrance_";
@@ -535,16 +626,19 @@ public static partial class InventoryReader
                     var code = actor.Class[cavePrefix.Length..].Split('_', 2)[0];
                     map.Caves.Add(new(at, BiomeTokens.GetValueOrDefault(code)));
                 }
-                else if (place == "Player" || place.StartsWith("Mount · ", StringComparison.Ordinal))
+                else if (place == "Player")
                 {
-                    map.AddMarker(grid, place);
+                    map.AddMarker(at, place, CharacterModel(items));
+                }
+                else if (place.StartsWith("Mount · ", StringComparison.Ordinal))
+                {
+                    map.AddMarker(at, place);
                 }
                 else if (actor.Class == "BP_DropShip_C")
                 {
-                    map.AddMarker(grid, "Dropship");
+                    map.AddMarker(at, "Dropship");
                 }
             }
-            var items = ReadItems(raw, actor.Start, actor.End);
             // Empty storage, beds and benches still mark a base when their foundation is known.
             if (items.Count == 0)
             {
@@ -554,12 +648,14 @@ public static partial class InventoryReader
                      actor.Class.Contains("CraftingBench", StringComparison.Ordinal) ||
                      actor.Class.Contains("_Crate_", StringComparison.Ordinal)))
                 {
-                    var emptySite = sites.Classify(raw, actor);
-                    if (emptySite.Kind != BaseKind.Unknown) map.AddSite(grid, emptySite);
+                    sites.Classify(raw, actor, position, hasItems: false);
                 }
                 continue;
             }
-            var site = place.StartsWith("Base · ", StringComparison.Ordinal) ? sites?.Classify(raw, actor) : null;
+            var equipmentPosition = map != null && actor.Class != "BP_DropShip_C" ? position : null;
+            var site = place.StartsWith("Base · ", StringComparison.Ordinal)
+                ? sites?.Classify(raw, actor, equipmentPosition, hasItems: true)
+                : null;
             foreach (var item in items)
             {
                 Add(bags, item.Name, place, item.Count, prospect, site);
@@ -567,6 +663,7 @@ public static partial class InventoryReader
             }
         }
 
+        if (map != null) sites?.AddHouses(map);
         foreach (var queue in pouchQueues.Values)
         {
             while (queue.Count > 0)
@@ -584,6 +681,14 @@ public static partial class InventoryReader
             }
         }
 
+        if (actors.Count > 0 && counts != null && prospect.Equals(counts.Prospect, StringComparison.OrdinalIgnoreCase))
+        {
+            counts.Pieces = sites?.PlayerPieceCount;
+            counts.Mounts = actors.Where(a => a.Class.Contains("BP_Mount_", StringComparison.Ordinal))
+                .GroupBy(a => MountName(a.Class)).ToDictionary(g => g.Key, g => g.Count());
+            counts.Items = bags.Where(pair => pair.Key.Prospect.Equals(prospect, StringComparison.OrdinalIgnoreCase))
+                .Sum(pair => (long)pair.Value);
+        }
         return actors.Count > 0;
     }
 
@@ -967,6 +1072,8 @@ public static partial class InventoryReader
         return int.TryParse(value.AsSpan(1), out var row) && row is >= 1 and <= 16;
     }
 
+    internal const float MetersPerSquare = 504f;
+
     private static PointF? GridPosition((float X, float Y)? at)
     {
         if (at is null)
@@ -975,9 +1082,8 @@ public static partial class InventoryReader
         }
 
         const float halfMapM = 4032f;
-        const float squareM = 504f;
-        var x = (at.Value.X / 100f + halfMapM) / squareM;
-        var y = (at.Value.Y / 100f + halfMapM) / squareM;
+        var x = (at.Value.X / 100f + halfMapM) / MetersPerSquare;
+        var y = (at.Value.Y / 100f + halfMapM) / MetersPerSquare;
         return x is >= 0 and < 16 && y is >= 0 and < 16 ? new PointF(x, y) : null;
     }
 

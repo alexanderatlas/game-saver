@@ -42,9 +42,36 @@ public static partial class InventoryReader
     // IDs are local to a single prospect snapshot. Never assign a whole sector to one site.
     private sealed class SiteIndex
     {
-        private readonly Dictionary<int, (string Class, BaseSite Site)> _members = [];
-        private readonly HashSet<int> _buildingPieces = [];
+        // Keep identity separate from BaseSite value equality: two buildings can have the same name.
+        private sealed class Building(BaseSite site, PointF? anchor = null)
+        {
+            public BaseSite Site { get; } = site;
+            public PointF? Anchor { get; } = anchor;
+            public PointF Center { get; private set; }
+            public int Count { get; private set; }
+
+            public bool IsNearby(PointF point)
+            {
+                const float radius = 25f / MetersPerSquare;
+                var dx = point.X - Center.X;
+                var dy = point.Y - Center.Y;
+                return (int)point.X == (int)Center.X && (int)point.Y == (int)Center.Y &&
+                    dx * dx + dy * dy <= radius * radius;
+            }
+
+            public void Include(PointF point)
+            {
+                Count++;
+                Center = new(Center.X + (point.X - Center.X) / Count, Center.Y + (point.Y - Center.Y) / Count);
+            }
+        }
+
+        private readonly Dictionary<int, (string Class, Building Building)> _members = [];
+        private readonly Dictionary<int, Building> _buildingPieces = [];
+        private readonly List<Building> _buildings = [];
+        private readonly List<Building> _unclassified = [];
         private readonly bool _incomplete;
+        public int? PlayerPieceCount => _incomplete ? null : _buildingPieces.Count;
 
         public SiteIndex(byte[] raw, List<ActorSpan> actors, TacticalMapData? map)
         {
@@ -61,11 +88,9 @@ public static partial class InventoryReader
                     _incomplete = true;
                     continue;
                 }
-                var site = BaseSite.FromName(name);
-                if (map != null && GridPosition(ReadTranslation(raw, actor.Start, actor.End)) is { } point)
-                {
-                    map.AddSite(TacticalMapData.Square(point), site);
-                }
+                var building = new Building(BaseSite.FromName(name),
+                    map == null ? null : GridPosition(ReadTranslation(raw, actor.Start, actor.End)));
+                _buildings.Add(building);
 
                 // Each record stores the actor class and its numeric ID together.
                 while (p < actor.End)
@@ -86,9 +111,9 @@ public static partial class InventoryReader
                         _incomplete = true;
                         continue;
                     }
-                    if (!_members.TryAdd(id, (cls, site)) && _members[id] != (cls, site))
+                    if (!_members.TryAdd(id, (cls, building)) && _members[id] != (cls, building))
                     {
-                        _members[id] = ("", BaseSite.Unknown);
+                        _members[id] = ("", new Building(BaseSite.Unknown));
                     }
                 }
             }
@@ -100,6 +125,8 @@ public static partial class InventoryReader
                 if (actor.Class != "BP_Grid_Base_C") continue;
                 var gridId = ActorId(raw, actor, "IcarusActorGUID\0"u8);
                 if (gridId <= 0 || _members.ContainsKey(gridId)) continue;
+                var building = new Building(BaseSite.LikelyPlayer);
+                _buildings.Add(building);
                 var p = actor.Start;
                 ReadOnlySpan<byte> piece = "\u000a\0\0\0IcarusUID\0"u8;
                 while (p < actor.End)
@@ -108,25 +135,55 @@ public static partial class InventoryReader
                     if (offset < 0) break;
                     p += offset + piece.Length;
                     var id = ReadId(raw, ref p, actor.End);
-                    if (id > 0 && !_members.ContainsKey(id)) _buildingPieces.Add(id);
+                    if (id > 0 && !_members.ContainsKey(id)) _buildingPieces.TryAdd(id, building);
                 }
             }
         }
 
-        public BaseSite Classify(byte[] raw, ActorSpan actor)
+        private Building? FindBuilding(byte[] raw, ActorSpan actor)
         {
             var id = ActorId(raw, actor, "IcarusActorGUID\0"u8);
-            if (id <= 0) return BaseSite.Unknown;
+            if (id <= 0) return null;
             if (_members.TryGetValue(id, out var member))
             {
-                return actor.Class == member.Class ? member.Site : BaseSite.Unknown;
+                return actor.Class == member.Class ? member.Building : null;
             }
             if (_incomplete || actor.Class.StartsWith("BP_NPC_", StringComparison.Ordinal))
             {
-                return BaseSite.Unknown;
+                return null;
             }
             var foundation = ActorId(raw, actor, "FoundationActorIcarusUID\0"u8);
-            return _buildingPieces.Contains(foundation) ? BaseSite.LikelyPlayer : BaseSite.Unknown;
+            return _buildingPieces.GetValueOrDefault(foundation);
+        }
+
+        public BaseSite Classify(byte[] raw, ActorSpan actor, PointF? mapPosition, bool hasItems)
+        {
+            var building = FindBuilding(raw, actor);
+            if (mapPosition is { } point)
+            {
+                if (building == null && hasItems)
+                {
+                    // Group nearby unlinked objects for display only. Never infer ownership from distance.
+                    building = _unclassified.FirstOrDefault(b => b.IsNearby(point));
+                    if (building == null)
+                    {
+                        building = new Building(BaseSite.Unknown);
+                        _unclassified.Add(building);
+                    }
+                }
+                building?.Include(point);
+            }
+            return building?.Site ?? BaseSite.Unknown;
+        }
+
+        public void AddHouses(TacticalMapData map)
+        {
+            foreach (var building in _buildings.Concat(_unclassified))
+            {
+                if (building.Anchor == null && building.Count == 0) continue;
+                map.AddHouse(new(building.Anchor ?? building.Center, building.Site,
+                    building.Anchor == null, building.Count));
+            }
         }
 
         private static int ActorId(byte[] raw, ActorSpan actor, ReadOnlySpan<byte> tag)

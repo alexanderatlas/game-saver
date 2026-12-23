@@ -48,6 +48,12 @@ public static class SaveFilter
             return false;
         }
 
+        // A manually unpacked ZIP can leave its metadata in the root of PlayerData.
+        if (path.Contains(BackupHashes.FolderName, StringComparison.OrdinalIgnoreCase) &&
+            BackupHashes.IsMetadataPath(Path.IsPathRooted(path)
+                ? Path.GetRelativePath(AppConfig.WatchFolder(settings), path) : path))
+            return false;
+
         var isGameBackup = name.Contains(".backup", StringComparison.OrdinalIgnoreCase) ||
                            name.EndsWith(".old", StringComparison.OrdinalIgnoreCase) ||
                            name.EndsWith(".org", StringComparison.OrdinalIgnoreCase);

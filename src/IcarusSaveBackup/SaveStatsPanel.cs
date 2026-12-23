@@ -68,7 +68,7 @@ public sealed class SaveStatsPanel : Panel
         _empty.Visible = true;
     }
 
-    public void ShowStats(SaveSnapshot stats, string _)
+    internal void ShowStats(SaveSnapshot stats, RestoreGroup? group)
     {
         _empty.Visible = false;
         _grid.SuspendLayout();
@@ -77,41 +77,53 @@ public sealed class SaveStatsPanel : Panel
         _grid.RowCount = 0;
         _title.Text = string.IsNullOrWhiteSpace(stats.ZipName) ? "Statistics" : stats.ZipName;
 
-        AddHeader("Character");
-        AddRow("Name", SaveStats.OrDash(stats.CharacterName));
-        AddRow("XP", SaveStats.FormatNumber(stats.Xp));
-        AddRow("Level tracker", SaveStats.FormatNumber(stats.Level));
-        AddRow("Status", stats.HasDeadPlayer ? "Dead" : stats.Abandoned ? "Abandoned" : "Alive",
-            stats.HasDeadPlayer ? Color.Firebrick : SystemColors.ControlText);
-        AddRow("Last played", stats.LastPlayed?.ToString("yyyy-MM-dd HH:mm") ?? "—");
-        AddRow("Talents", SaveStats.FormatNumber(stats.TalentCount));
-        AddRow("Location", SaveStats.OrDash(stats.Location));
+        if (group?.Prospect == null)
+        {
+            AddHeader("Character");
+            AddRow("Name", SaveStats.OrDash(stats.CharacterName));
+            AddRow("XP", SaveStats.FormatNumber(stats.Xp));
+            AddRow("Level tracker", SaveStats.FormatNumber(stats.Level));
+            AddRow("Status", stats.HasDeadPlayer ? "Dead" : stats.Abandoned ? "Abandoned" : "Alive",
+                stats.HasDeadPlayer ? Color.Firebrick : SystemColors.ControlText);
+            AddRow("Last played", stats.LastPlayed?.ToString("yyyy-MM-dd HH:mm") ?? "—");
+            AddRow("Talents", SaveStats.FormatNumber(stats.TalentCount));
+            AddRow("Location", SaveStats.OrDash(stats.Location));
+        }
+        if (group?.IsUserData != true)
+        {
+            AddHeader(group == null ? "Active prospect" : "Prospect");
+            AddRow("Name", SaveStats.OrDash(group?.Prospect ?? stats.ProspectId));
+            if (group == null || stats.ProspectId.Equals(group.Prospect, StringComparison.OrdinalIgnoreCase))
+            {
+                AddRow("Map", SaveStats.OrDash(stats.Map));
+                AddRow("Biome", SaveStats.OrDash(stats.Biome));
+                AddRow("Difficulty", SaveStats.OrDash(stats.Difficulty));
+                AddRow("State", SaveStats.OrDash(stats.State));
+                AddRow("Time in world", SaveStats.FormatDuration(stats.ElapsedSeconds));
+                AddRow("Host", SaveStats.OrDash(stats.Host));
+            }
+            else
+                AddRow("Details", "Only the active prospect has statistics in this backup.");
+        }
+        if (group?.Prospect == null)
+        {
+            AddHeader("Workshop");
+            AddRow("Credits", SaveStats.FormatNumber(stats.Credits));
+            AddRow("Exotics", SaveStats.FormatNumber(stats.Exotics));
+            AddRow("Biomass", SaveStats.FormatNumber(stats.Biomass));
+            AddRow("Refunds", SaveStats.FormatNumber(stats.Refunds));
+            AddRow("Loadouts", SaveStats.FormatNumber(stats.Loadouts));
 
-        AddHeader("Prospect");
-        AddRow("Name", SaveStats.OrDash(stats.ProspectId));
-        AddRow("Map", SaveStats.OrDash(stats.Map));
-        AddRow("Biome", SaveStats.OrDash(stats.Biome));
-        AddRow("Difficulty", SaveStats.OrDash(stats.Difficulty));
-        AddRow("State", SaveStats.OrDash(stats.State));
-        AddRow("Time in world", SaveStats.FormatDuration(stats.ElapsedSeconds));
-        AddRow("Host", SaveStats.OrDash(stats.Host));
-
-        AddHeader("Workshop");
-        AddRow("Credits", SaveStats.FormatNumber(stats.Credits));
-        AddRow("Exotics", SaveStats.FormatNumber(stats.Exotics));
-        AddRow("Biomass", SaveStats.FormatNumber(stats.Biomass));
-        AddRow("Refunds", SaveStats.FormatNumber(stats.Refunds));
-        AddRow("Loadouts", SaveStats.FormatNumber(stats.Loadouts));
-
-        AddHeader("Account-wide trackers");
-        AddRow("Time survived", SaveStats.FormatHours(stats.TimeSurvived));
-        AddRow("Distance", SaveStats.FormatDistance(stats.Distance));
-        AddRow("Trees felled", SaveStats.FormatNumber(stats.TreesFelled));
-        AddRow("Wood collected", SaveStats.FormatNumber(stats.WoodCollected));
-        AddRow("Stone mined", SaveStats.FormatNumber(stats.StoneMined));
-        AddRow("Wolf kills", SaveStats.FormatNumber(stats.WolfKills));
-        AddRow("Accolades", SaveStats.FormatNumber(stats.Accolades));
-        AddRow("Bestiary", Bestiary(stats));
+            AddHeader("Account-wide trackers");
+            AddRow("Time survived", SaveStats.FormatHours(stats.TimeSurvived));
+            AddRow("Distance", SaveStats.FormatDistance(stats.Distance));
+            AddRow("Trees felled", SaveStats.FormatNumber(stats.TreesFelled));
+            AddRow("Wood collected", SaveStats.FormatNumber(stats.WoodCollected));
+            AddRow("Stone mined", SaveStats.FormatNumber(stats.StoneMined));
+            AddRow("Wolf kills", SaveStats.FormatNumber(stats.WolfKills));
+            AddRow("Accolades", SaveStats.FormatNumber(stats.Accolades));
+            AddRow("Bestiary", Bestiary(stats));
+        }
 
         _grid.Visible = true;
         _grid.ResumeLayout();

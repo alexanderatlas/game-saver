@@ -7,10 +7,12 @@ namespace IcarusSaveBackup;
 public sealed class SaveSnapshot
 {
     public string ZipName { get; init; } = "";
+    internal IReadOnlyList<RestoreGroup> Groups { get; init; } = [];
     public string CharacterName { get; init; } = "";
     public long? Xp { get; init; }
     public long? Level { get; init; }
     public bool HasDeadPlayer { get; init; }
+    internal Dictionary<string, bool> CharacterDeaths { get; init; } = new(StringComparer.OrdinalIgnoreCase);
     public bool Abandoned { get; init; }
     public DateTime? LastPlayed { get; init; }
     public int? TalentCount { get; init; }
@@ -56,7 +58,8 @@ public static class SaveStats
 
     private static SaveSnapshot Read(ZipArchive zip, string zipName)
     {
-        var character = ReadCharacter(zip);
+        var deaths = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        var character = ReadCharacter(zip, deaths);
         var prospect = ReadProspect(zip);
         var workshop = ReadWorkshop(zip);
         var trackers = ReadTrackers(zip);
@@ -65,10 +68,12 @@ public static class SaveStats
         return new SaveSnapshot
         {
             ZipName = zipName,
+            Groups = new RestorePlan(zip).Groups,
             CharacterName = character.Name,
             Xp = character.Xp,
             Level = trackers.Level,
             HasDeadPlayer = character.Dead,
+            CharacterDeaths = deaths,
             Abandoned = character.Abandoned,
             LastPlayed = character.LastPlayed,
             TalentCount = character.Talents,
@@ -98,7 +103,7 @@ public static class SaveStats
     }
 
     private static (string Name, long? Xp, bool Dead, bool Abandoned, DateTime? LastPlayed, int? Talents, string Location)
-        ReadCharacter(ZipArchive zip)
+        ReadCharacter(ZipArchive zip, Dictionary<string, bool> deaths)
     {
         string name = "";
         long? xp = null;
@@ -117,7 +122,10 @@ public static class SaveStats
             }
 
             var root = doc.RootElement;
-            name = FirstNonEmpty(name, GetString(root, "CharacterName"));
+            var characterName = GetString(root, "CharacterName");
+            name = FirstNonEmpty(name, characterName);
+            if (characterName.Length > 0)
+                deaths[characterName] = IsTrue(root, "IsDead");
             if (root.TryGetProperty("XP", out var xpEl) && xpEl.TryGetInt64(out var xpVal))
             {
                 xp = xpVal;

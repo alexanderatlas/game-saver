@@ -13,6 +13,7 @@ internal sealed class TacticalMapPanel : UserControl
         UseVisualStyleBackColor = true, ForeColor = SystemColors.ControlText
     };
     private readonly ContextMenuStrip _baseMenu = new() { ShowImageMargin = false, ShowCheckMargin = true };
+    private readonly ToolStripMenuItem _individualBuildings = new("Show individual buildings") { CheckOnClick = true };
     private readonly ListBox _items = new()
     {
         BorderStyle = BorderStyle.None, IntegralHeight = false, HorizontalScrollbar = true,
@@ -35,6 +36,8 @@ internal sealed class TacticalMapPanel : UserControl
         AutoEllipsis = true, UseMnemonic = false, TextAlign = ContentAlignment.MiddleLeft
     };
 
+    internal Button ExpandButton => _expand;
+
     public TacticalMapPanel(bool large = false)
     {
         _large = large;
@@ -44,14 +47,13 @@ internal sealed class TacticalMapPanel : UserControl
         ForeColor = Color.WhiteSmoke;
         _sector.ForeColor = Color.Gold;
         _key.ForeColor = Color.LightSteelBlue;
-        _tips.SetToolTip(_expand, "Open a larger map · Wheel to zoom · Home resets");
+        _tips.SetToolTip(_expand, large ? "Return to the previous view (Esc)" : "Open a larger map · Wheel to zoom · Drag to pan · Home resets");
         _grid.SelectionChanged += ShowSector;
-        _expand.Visible = !large;
-        _expand.Click += (_, _) => ExpandMap();
-        _tips.SetToolTip(_bases, "Show or hide bases and their inventory. Hover over a sector for names or zoom in to read them on the map.");
+        if (large) _expand.Text = "Back";
+        _tips.SetToolTip(_bases, "Show or hide bases and equipment, or switch between settlements and individual buildings.");
         foreach (var kind in Enum.GetValues<BaseKind>())
         {
-            var option = new ToolStripMenuItem($"{TacticalGrid.Symbol(kind)}   {BaseSite.Filter(kind)}")
+            var option = new ToolStripMenuItem(BaseSite.Filter(kind))
             {
                 CheckOnClick = true, Checked = true, Tag = kind
             };
@@ -62,6 +64,13 @@ internal sealed class TacticalMapPanel : UserControl
             };
             _baseMenu.Items.Add(option);
         }
+        _baseMenu.Items.Add(new ToolStripSeparator());
+        _baseMenu.Items.Add(_individualBuildings);
+        _individualBuildings.CheckedChanged += (_, _) =>
+        {
+            _grid.ShowIndividualBuildings(_individualBuildings.Checked);
+            ShowSector();
+        };
         _bases.Click += (_, _) => _baseMenu.Show(_bases, new Point(0, _bases.Height));
         _delay.Tick += async (_, _) => await LoadSource();
         Controls.AddRange([_grid, _title, _sector, _expand, _items, _legend, _key, _bases]);
@@ -82,7 +91,7 @@ internal sealed class TacticalMapPanel : UserControl
         var x = (wide ? side : 0) + 8;
         var y = (wide ? 0 : side) + 4;
         var width = Math.Max(0, w - x - 8);
-        var button = _large ? 0 : line * 3 + 6;
+        var button = line * 3 + 6;
         _expand.SetBounds(w - button - 6, y, button, line + 3);
         _title.SetBounds(x, y, Math.Max(0, width - button - 4), line + 3);
         y += line + 4;
@@ -126,7 +135,7 @@ internal sealed class TacticalMapPanel : UserControl
         _expand.Enabled = _bases.Enabled = false;
         _title.Text = "Tactical map";
         _tips.SetToolTip(_title, null);
-        _key.Text = "Click a sector · Wheel to zoom · Home resets";
+        _key.Text = "Click a sector · Wheel to zoom · Drag to pan · Home resets";
         _tips.SetToolTip(_key, _key.Text);
         _sector.Text = message;
         _tips.SetToolTip(_sector, message);
@@ -181,6 +190,19 @@ internal sealed class TacticalMapPanel : UserControl
         _tips.SetToolTip(_title, $"{_title.Text}\n{Path.GetFileName(_source?.Archive)}".TrimEnd());
         _expand.Enabled = true;
         _bases.Enabled = map.Sectors.Values.Any(s => s.Sites.Count != 0);
+        if (_bases.Enabled)
+        {
+            foreach (var kind in Enum.GetValues<BaseKind>())
+            {
+                _legend.Controls.Add(new Label
+                {
+                    AutoSize = true, Text = kind == BaseKind.Unknown ? "• Unclassified equipment" : $"⌂ {BaseSite.Filter(kind)}",
+                    Margin = new Padding(0, 2, 8, 0),
+                    ForeColor = TacticalGrid.SiteColor(kind)
+                });
+            }
+            _legend.SetFlowBreak(_legend.Controls[^1], true);
+        }
         var biomes = map.Caves.Select(c => c.Biome).OfType<string>().Distinct().Order().ToList();
         if (biomes.Count > 0)
         {
@@ -233,18 +255,22 @@ internal sealed class TacticalMapPanel : UserControl
         {
             _items.Items.Add($"{LossFinder.DisplayName(_item)} · {_location}");
         }
-        if (sector != null)
+        if (square != null)
         {
+            // A settlement's center can fall in a sector with no equipment of its own.
+            sector ??= new TacticalMapData.Sector();
             var visible = sector.Items.Where(item => _grid.Shows(item.Site));
             foreach (var stack in visible.Where(Matches))
             {
                 _items.Items.Add(StackLabel(stack));
             }
-            foreach (var site in sector.Sites.Where(_grid.Shows).OrderBy(s => s.Kind))
+            foreach (var house in _grid.VisibleHouses.Where(h => TacticalMapData.Square(h.Position) == square).OrderBy(h => h.Site.Kind))
             {
-                _items.Items.Add(TacticalGrid.SiteLabel(site));
+                var label = house.Site.Kind == BaseKind.Unknown ? "• Unclassified equipment" : $"⌂ {house.Site.Label}";
+                if (house.Site.Kind == BaseKind.Player) label += $" · {house.Counts}";
+                _items.Items.Add($"{label} · {house.Offset}");
             }
-            foreach (var group in sector.Markers.GroupBy(m => m))
+            foreach (var group in sector.Markers.GroupBy(m => m.Name))
             {
                 _items.Items.Add(group.Count() > 1 ? $"{group.Key} × {group.Count()}" : group.Key);
             }
@@ -252,7 +278,8 @@ internal sealed class TacticalMapPanel : UserControl
             {
                 _items.Items.Add(StackLabel(stack));
             }
-            if (_items.Items.Count == 0 && sector.Sites.Count > 0) _items.Items.Add("Hidden by base filters.");
+            if (_items.Items.Count == 0 && sector.Sites.Count > 0 && !sector.Sites.Any(_grid.Shows))
+                _items.Items.Add("Hidden by base filters.");
         }
         var historyOnly = string.IsNullOrEmpty(_source?.Archive) && _source?.WatchFolder == null;
         if (historyOnly || _items.Items.Count == 0)
@@ -260,30 +287,33 @@ internal sealed class TacticalMapPanel : UserControl
             _items.Items.Add(historyOnly ? "Original snapshot unavailable." : "No mapped inventory here.");
         }
         _items.EndUpdate();
-        _key.Text = historyOnly ? "Grid from history" : "B Base   N NPC   S Pre-built   ? Unknown";
-        _tips.SetToolTip(_key, $"{_key.Text}\nGreen B: estimated player base. Small letters show other types in the same sector.\n▲ Cave   □ Items   P Player   M Mount   D Ship\nClick a sector · Mouse wheel to zoom · Home resets · Arrow keys to move");
+        var hasPlayer = _map.Sectors.Values.Any(s => s.Markers.Any(m => m.Name == "Player"));
+        _key.Text = historyOnly ? "Grid from history" : hasPlayer ? "Blue figure: player   ▲ Cave" : "Player position unavailable";
+        _tips.SetToolTip(_key, $"{_key.Text}\nM Mount   D Ship   Gray dot: unclassified equipment\nBases → Show individual buildings to split settlements.\nHover for details · Wheel to zoom · Drag to pan · Home resets · Arrow keys select");
     }
 
-    private void ExpandMap()
+    private void CopyBaseOptionsFrom(TacticalMapPanel other)
     {
-        if (_map == null || _layer == null) return;
-        var area = Screen.FromControl(this).WorkingArea;
-        using var dialog = new Form
-        {
-            Text = "Tactical map · Wheel to zoom · Home resets · Arrow keys to move",
-            StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false, Icon = AppIcon.Current,
-            MinimumSize = new Size(660, 400), Size = new Size(Math.Min(1180, area.Width), Math.Min(830, area.Height))
-        };
+        foreach (var kind in Enum.GetValues<BaseKind>()) BaseOption(kind).Checked = other.BaseOption(kind).Checked;
+        _individualBuildings.Checked = other._individualBuildings.Checked;
+    }
+
+    internal TacticalMapPanel? ExpandedView()
+    {
+        if (_map == null || _layer == null) return null;
         var view = new TacticalMapPanel(true) { _source = _source, _item = _item, _location = _location, _site = _site };
-        dialog.Controls.Add(view);
-        foreach (var kind in Enum.GetValues<BaseKind>()) view.BaseOption(kind).Checked = BaseOption(kind).Checked;
+        view.CopyBaseOptionsFrom(this);
         view.Display(_map, _layer);
-        view._grid.SelectSquare(_grid.Selected);
-        dialog.ShowDialog(this);
+        view._grid.CopyViewFrom(_grid);
+        return view;
+    }
+
+    internal void ApplyView(TacticalMapPanel view)
+    {
         if (_map == view._map)
         {
-            foreach (var kind in Enum.GetValues<BaseKind>()) BaseOption(kind).Checked = view.BaseOption(kind).Checked;
-            _grid.SelectSquare(view._grid.Selected);
+            CopyBaseOptionsFrom(view);
+            _grid.CopyViewFrom(view._grid);
         }
     }
 

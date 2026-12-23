@@ -9,6 +9,8 @@ public sealed class SaveWatcher : IDisposable
     private System.Threading.Timer? _debounce;
     private System.Threading.Timer? _folderRetry;
     private System.Threading.Timer? _poll;
+    private System.Threading.Timer? _sessionPoll;
+    private volatile bool _gameSeen;
     private AppSettings _settings;
     private bool _backupRunning;
     private bool _pendingBackup;
@@ -186,6 +188,13 @@ public sealed class SaveWatcher : IDisposable
                 RequestBackup("poll");
             }
         }, null, TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(2));
+        // A game exit may follow the last filesystem event by several minutes.
+        _sessionPoll = new System.Threading.Timer(_ =>
+        {
+            if (IsHeld || IsRestorePaused || !(_settings.ProtectSessionStart || _settings.ProtectSessionEnd)) return;
+            if (GameProcess.IsIcarusRunning()) _gameSeen = true;
+            else if (_gameSeen && !SaveStillWriting(_settings)) RunBackup("game exit");
+        }, null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
         AppLog.Info($"Watching {path}");
         SetStatus(CurrentStatus());
     }
@@ -351,7 +360,11 @@ public sealed class SaveWatcher : IDisposable
         try
         {
             SetStatus("Writing zip backup...");
-            _backup.Run(reason);
+            var playing = GameProcess.IsIcarusRunning();
+            if (playing) _gameSeen = true;
+            var ending = !playing && _gameSeen;
+            var result = _backup.Run(reason, playing, ending);
+            if (ending && result.Success) _gameSeen = false;
         }
         finally
         {
@@ -440,6 +453,8 @@ public sealed class SaveWatcher : IDisposable
 
     private void StopPoll()
     {
+        _sessionPoll?.Dispose();
+        _sessionPoll = null;
         _poll?.Dispose();
         _poll = null;
     }
